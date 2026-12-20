@@ -1,0 +1,5 @@
+; Imports of samp.dll from COMCTL32.dll, for the Visual C++ 2003 build.
+; Names carry their __stdcall decoration; the import names are undecorated.
+LIBRARY COMCTL32.dll
+EXPORTS
+    InitCommonControls@0 @17 NONAME

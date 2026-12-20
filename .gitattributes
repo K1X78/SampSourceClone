@@ -1,0 +1,27 @@
+# The evidence is byte exact: no line ending conversion, ever.
+* -text
+*.cpp -text
+*.hpp -text
+*.h -text
+*.py -text
+*.json -text
+*.md -text
+*.md whitespace=cr-at-eol
+*.txt -text
+*.bat -text
+*.ps1 -text
+*.cmd text eol=crlf
+# Preserve the imported CRLF source while allowing end-of-line carriage returns.
+src/client/game/entity.cpp whitespace=cr-at-eol
+src/client/playertags.cpp whitespace=cr-at-eol
+
+# Game install and its large binaries are stored with Git LFS.
+"GTA Sa samp_clone/**" filter=lfs diff=lfs merge=lfs -text
+"GTA Sa samp_clone/Play Clone.cmd" -filter -diff -merge text eol=crlf
+
+# Toolchain binaries (compilers, SDK libraries) are stored with Git LFS.
+toolchains/**/*.[eE][xX][eE] filter=lfs diff=lfs merge=lfs -text
+toolchains/**/*.[dD][lL][lL] filter=lfs diff=lfs merge=lfs -text
+toolchains/**/*.[lL][iI][bB] filter=lfs diff=lfs merge=lfs -text
+toolchains/**/*.[pP][dD][bB] filter=lfs diff=lfs merge=lfs -text
+toolchains/**/*.[oO][bB][jJ] filter=lfs diff=lfs merge=lfs -text

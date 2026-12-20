@@ -1,0 +1,21 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "vc71",
+      "displayName": "samp.dll with VC++ .NET 2003 (byte parity build)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/vc71-cmake",
+      "toolchainFile": "${sourceDir}/cmake/vc71-toolchain.cmake",
+      "cacheVariables": {
+        "SAMP_PARITY_FILL": "ON",
+        "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1751 @@
+#include "game/game.h"
+#include "game/playerped.h"
+#include "game/vehicle.h"
+#include "game/custommodels.h"
+#include "game/keystuff.h"
+#include "game/animation.h"
+#include "game/hooks.h"
+#include "game/patches.h"
+#include <GetTime.h>
+#include "game/object.h"
+// 0x0018e1d8
+__declspec(selectany) BOOL g_gameUsedPlayerSlots[210];
+// 0x002ac9d0
+__declspec(selectany) IDirect3DDevice9* g_gameD3DDevice;
+// 0x002ac9b8
+__declspec(selectany) int g_gameVersion;
+// 0x0018e1c8
+__declspec(selectany) DWORD g_gameMouseDummy;
+// 0x00151908, 0x00151910: patch bytes no code reads
+BYTE g_gameUnusedPatchA[5] = { 0x90, 0x90, 0x90, 0x6A, 0x00 };
+BYTE g_gameUnusedPatchB[5] = { 0x8D, 0x44, 0x24, 0x13, 0x50 };
+// 0x00151918
+extern BYTE g_gameKeyCall[5] = { 0xE8, 0x46, 0xF3, 0xFE, 0xFF };
+// 0x00151920
+BYTE g_gameMouseCallEU[5] = { 0xE8, 0x4, 0x7B, 0x20, 0x0 };
+// 0x00151928
+BYTE g_gameMouseCallUS[5] = { 0xE8, 0xB4, 0x7A, 0x20, 0x0 };
+// 0x0018e1cc
+__declspec(selectany) char* g_gameTextBuffer;
+// 0x002a9270
+__declspec(selectany) DWORD g_gamePhysicalMegabytes;
+// 0x002a9274
+__declspec(selectany) DWORD g_gameStreamingBytes;
+// 0x001a0448
+__declspec(selectany) GameCustomModelBank g_gameCustomModels;
+// 0x0011e664
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameRequestModelCommand = {0x247, "i"}
+;
+// 0x0011e678
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameLoadModelsCommand = {0x38b, ""}
+;
+// 0x0011e6a0
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameModelAvailableCommand = {0x248, "i"}
+;
+// 0x0011e618
+extern __declspec(selectany) const char g_gameModelTimeoutWarning[41] = "Warning: Model %u wouldn't load in time!";
+// 0x0011e68c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameSetWorldTime = {0xc0, "ii"}
+;
+// 0x0011e410
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraFade = {0x16a, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e424
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraRestoreJumpcut = {0x373, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e438
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraPointAt = {0x160, {0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e44c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraRestore = {0x2eb, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e460
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraSet = {0x15f, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e474
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraStop = {0x925, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e488
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraMove = {0x936, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e49c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraTrack = {0x920, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e4b0
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraPersistTrack = {0x92f, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e4c4
+extern __declspec(selectany) const Scripting::OpcodeInfo g_cameraPersistPosition = {0x930, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eaf0
+extern __declspec(selectany) const Scripting::OpcodeInfo g_audioPlay = {0x18c, {0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eb04
+extern __declspec(selectany) const Scripting::OpcodeInfo g_audioLoad = {0x3cf, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eb40
+extern __declspec(selectany) const Scripting::OpcodeInfo g_audioUnload = {0x40d, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eb54
+extern __declspec(selectany) const Scripting::OpcodeInfo g_audioSetPosition = {0x3d7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eb18
+extern __declspec(selectany) const Scripting::OpcodeInfo g_audioIsLoaded = {0x3d0, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eb2c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_audioStart = {0x3d1, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e790
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameDisableTrainTrafficCommand = {0x6d7, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e7e0
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameRequestAnimationCommand = {0x4ed, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e7f4
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameIsAnimationLoadedCommand = {0x4ee, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e6b4
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameDeleteMarkerCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e740
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameIncreaseMoneyCommand = {0x109, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e86c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameZoneDisplayCommand = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e754
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameFindGroundZCommand = {0x2ce, {0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e7cc
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameRefreshRendererCommand = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e77c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameDeleteRacingCheckpointCommand = {0x6d6, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e6dc
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreateMarkerCommand = {0x4ce, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e718
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreateMarkerType1Command = {0x2a8, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e858
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreateMarkerType2Command = {0x570, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e704
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreateMarkerType3Command = {0x2a7, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e6c8
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameMarkerColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e6f0
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameMarkerModeCommand = {0x168, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e768
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreateRacingCheckpointCommand = {0x6d5, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e72c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameLocateCheckpointCommand = {0xfe, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e81c
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameClearTextCommand = {0xbe, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e830
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreatePickupCommand = {0x213, {0x69, 0x69, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011e7a4
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameReleaseModelCommand = {0x249, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
+;
+// 0x0011eae4
+extern __declspec(selectany) const char g_gameParachuteLibrary[10] = {0x50, 0x41, 0x52, 0x41, 0x43, 0x48, 0x55, 0x54, 0x45, 0x0}
+;
+// 0x00118224
+extern __declspec(selectany) const char g_gameVendingLibrary[8] = {0x56, 0x45, 0x4e, 0x44, 0x49, 0x4e, 0x47, 0x0}
+;
+// 0x0011eac4
+extern __declspec(selectany) const char g_gameFightBLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x42, 0x0}
+;
+// 0x0011eabc
+extern __declspec(selectany) const char g_gameFightCLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x43, 0x0}
+;
+// 0x0011eab4
+extern __declspec(selectany) const char g_gameFightDLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x44, 0x0}
+;
+// 0x0011eaac
+extern __declspec(selectany) const char g_gameFightELibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x45, 0x0}
+;
+// 0x0018e520
+__declspec(selectany) BYTE g_frameKeyCycle;
+// 0x0018e524
+__declspec(selectany) DWORD g_frameKeyCycleTick;
+// 0x0018e528
+__declspec(selectany) DWORD g_frameSampleCount;
+// 0x0018e52c
+__declspec(selectany) DWORD g_frameSampleTick;
+// 0x0018e530
+__declspec(selectany) DWORD g_frameSleepTick;
+// 0x0018e534
+__declspec(selectany) float g_frameScale;
+// 0x001181d8
+extern __declspec(selectany) const float g_frameScaleMultiplier = 3.0f;
+// 0x0011c664
+extern __declspec(selectany) const float g_frameScaleNumerator = 50.0f;
+// 0x0011e844
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCreateWeaponPickupCommand = {0x32b, "iiifffv"}
+;
+// 0x0011e808
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameReleaseAnimationCommand = {0x4ef, "s"}
+;
+// 0x0011e8e0
+extern __declspec(selectany) const float g_gameFarClipBase = 1250.0f;
+// 0x0011e8dc
+extern __declspec(selectany) const float g_gameFarClipMinimum = 700.0f;
+// 0x0015196c
+extern float g_gameFarClipDistance;
+// 0x0011ea9c
+extern __declspec(selectany) const char g_gameWeaponName01[15] = "Brass Knuckles";
+// 0x0011ea90
+extern __declspec(selectany) const char g_gameWeaponName02[10] = "Golf Club";
+// 0x0011ea84
+extern __declspec(selectany) const char g_gameWeaponName03[11] = "Nite Stick";
+// 0x0011ea7c
+extern __declspec(selectany) const char g_gameWeaponName04[6] = "Knife";
+// 0x0011ea6c
+extern __declspec(selectany) const char g_gameWeaponName05[13] = "Baseball Bat";
+// 0x0011ea64
+extern __declspec(selectany) const char g_gameWeaponName06[7] = "Shovel";
+// 0x0011ea58
+extern __declspec(selectany) const char g_gameWeaponName07[9] = "Pool Cue";
+// 0x0011ea50
+extern __declspec(selectany) const char g_gameWeaponName08[7] = "Katana";
+// 0x0011ea44
+extern __declspec(selectany) const char g_gameWeaponName09[9] = "Chainsaw";
+// 0x0011ea3c
+extern __declspec(selectany) const char g_gameWeaponName10[6] = "Dildo";
+// 0x0011ea30
+extern __declspec(selectany) const char g_gameWeaponName12[9] = "Vibrator";
+// 0x0011ea28
+extern __declspec(selectany) const char g_gameWeaponName14[8] = "Flowers";
+// 0x0011ea20
+extern __declspec(selectany) const char g_gameWeaponName15[5] = "Cane";
+// 0x0011ea18
+extern __declspec(selectany) const char g_gameWeaponName16[8] = "Grenade";
+// 0x0011ea10
+extern __declspec(selectany) const char g_gameWeaponName17[8] = "Teargas";
+// 0x0011ea08
+extern __declspec(selectany) const char g_gameWeaponName18[8] = "Molotov";
+// 0x0011ea00
+extern __declspec(selectany) const char g_gameWeaponName22[8] = "Colt 45";
+// 0x0011e9f0
+extern __declspec(selectany) const char g_gameWeaponName23[16] = "Silenced Pistol";
+// 0x0011e9e0
+extern __declspec(selectany) const char g_gameWeaponName24[13] = "Desert Eagle";
+// 0x0011e9d8
+extern __declspec(selectany) const char g_gameWeaponName25[8] = "Shotgun";
+// 0x0011e9c4
+extern __declspec(selectany) const char g_gameWeaponName26[17] = "Sawn-off Shotgun";
+// 0x0011e9b4
+extern __declspec(selectany) const char g_gameWeaponName27[15] = "Combat Shotgun";
+// 0x0011e9b0
+extern __declspec(selectany) const char g_gameWeaponName28[4] = "UZI";
+// 0x0011e9ac
+extern __declspec(selectany) const char g_gameWeaponName29[4] = "MP5";
+// 0x0011e9a4
+extern __declspec(selectany) const char g_gameWeaponName30[5] = "AK47";
+// 0x0011e9a0
+extern __declspec(selectany) const char g_gameWeaponName31[3] = "M4";
+// 0x0011e998
+extern __declspec(selectany) const char g_gameWeaponName32[5] = "TEC9";
+// 0x0011e990
+extern __declspec(selectany) const char g_gameWeaponName33[6] = "Rifle";
+// 0x0011e980
+extern __declspec(selectany) const char g_gameWeaponName34[13] = "Sniper Rifle";
+// 0x0011e970
+extern __declspec(selectany) const char g_gameWeaponName35[16] = "Rocket Launcher";
+// 0x0011e964
+extern __declspec(selectany) const char g_gameWeaponName36[12] = "Heat Seaker";
+// 0x0011e954
+extern __declspec(selectany) const char g_gameWeaponName37[13] = "Flamethrower";
+// 0x0011e94c
+extern __declspec(selectany) const char g_gameWeaponName38[8] = "Minigun";
+// 0x0011e938
+extern __declspec(selectany) const char g_gameWeaponName39[19] = "Satchel Explosives";
+// 0x0011e930
+extern __declspec(selectany) const char g_gameWeaponName40[5] = "Bomb";
+// 0x0011e924
+extern __declspec(selectany) const char g_gameWeaponName41[10] = "Spray Can";
+// 0x0011e910
+extern __declspec(selectany) const char g_gameWeaponName42[18] = "Fire Extinguisher";
+// 0x0011e908
+extern __declspec(selectany) const char g_gameWeaponName43[7] = "Camera";
+// 0x0011e8fc
+extern __declspec(selectany) const char g_gameWeaponName46[10] = "Parachute";
+// 0x0011e8f4
+extern __declspec(selectany) const char g_gameWeaponName49[8] = "Vehicle";
+// 0x0011e8ec
+extern __declspec(selectany) const char g_gameWeaponName53[8] = "Drowned";
+// 0x0011e8e4
+extern __declspec(selectany) const char g_gameWeaponName54[6] = "Splat";
+// Eight bytes are read by the native getter; the wrapper also permits8 chars
+// plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
+// 0x00151950
+extern char g_gameEightByteName[9];
+// 0x0018e53c
+__declspec(selectany) BYTE g_gameTimerOverridden;
+// 0x0018eb98
+__declspec(selectany) DWORD g_gamePreviewPed[488];
+// 0x0011e7b8
+extern __declspec(selectany) const Scripting::OpcodeInfo g_gameCurrentInteriorCommand = {0x77e, "v"}
+;
+// 0x0018e538
+__declspec(selectany) IUnknown* g_gameLastReleasedResource;
+// 0x0018e1d0
+__declspec(selectany) HWND g_gameInputCooperativeWindow;
+
+// 0x0009fdc0
+CGame::CGame()
+{
+    m_pAudio = new CAudio;
+    m_pCamera = new CCamera;
+    m_pPlayerPed = 0;
+    m_checkpoints.enabled = 0;
+    m_checkpoints.raceEnabled = 0;
+    m_checkpoints.raceCheckpoint = 0;
+    m_nCursorMode = 0;
+    m_nInputEnableWaitFrames = 0;
+    m_bClockEnabled = FALSE;
+    unknown6d = 0;
+    memset(g_gameUsedPlayerSlots, 0, sizeof(g_gameUsedPlayerSlots));
+    memset(m_aKeepLoadedVehicleModels, 0, sizeof(m_aKeepLoadedVehicleModels));
+    m_nTrackedNameDigestMatches = 0;
+    m_bHeadMove = TRUE;
+    m_nFrameLimiter = 90;
+}
+
+// 0x0009fe50
+void CGame::UpdateKeyCycle()
+{
+    DWORD now = RakNet::GetTime();
+    if (!g_frameKeyCycleTick)
+    {
+        g_frameKeyCycleTick = now;
+        return;
+    }
+    if ((LONG)(now - g_frameKeyCycleTick) > 30)
+    {
+        ++g_frameKeyCycle;
+        if (g_frameKeyCycle == 5)
+            g_frameKeyCycle = 0;
+        g_frameKeyCycleTick = now;
+    }
+    *(BYTE*)0xb7356e = g_frameKeyCycle;
+}
+
+// 0x0009fea0
+void CGame::SetTimeScale(float scale)
+{
+    // GTA SA virtual addresses: paired game time-scale words.
+    *(float*)0xb7cb5c = scale;
+    *(float*)0xb7cb58 = scale;
+    *(float*)&g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
+}
+
+// 0x0009fed0
+void CGame::Sleep(int elapsed, int limit)
+{
+    if (elapsed && limit)
+    {
+        int period = 1000 / limit;
+        if (elapsed < period)
+            ::Sleep((DWORD)period - (DWORD)elapsed - 1u);
+    }
+}
+
+// 0x0009ff00
+BYTE CGame::FindFreePlayerSlot()
+{
+    BYTE slot = 2;
+    while (slot != 210)
+    {
+        if (g_gameUsedPlayerSlots[slot] != 1)
+            return slot;
+        slot++;
+    }
+    return 0;
+}
+
+// 0x0009ff30
+BYTE CGame::CountUsedPlayerSlots()
+{
+    BYTE count = 0;
+    for (WORD player = 2; player < 210; player++)
+        if (g_gameUsedPlayerSlots[player] == 1)
+            ++count;
+    return count;
+}
+
+// 0x0009ff50
+CPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWORD, BOOL playerFlag)
+{
+    BYTE slot = FindFreePlayerSlot();
+    if (!slot)
+        return 0;
+    CPed* ped = new CPed(slot, model, x, y, z, rotation);
+    if (ped && ped->GetGtaActor())
+    {
+        g_gameUsedPlayerSlots[slot] = 1;
+        if (playerFlag)
+            GameSetPlayerFlag(slot, 1);
+        else
+            GameSetPlayerFlag(slot, 0);
+    }
+    // Native returns an allocated wrapper even when its GTA backend is null.
+    return ped;
+}
+
+// 0x000a0050
+BOOL CGame::RemovePed(CPed* ped)
+{
+    if (ped)
+    {
+        BYTE player = ped->m_nPlayerNumber;
+        delete ped;
+        g_gameUsedPlayerSlots[player] = FALSE;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// 0x000a0090
+CVehicle* CGame::CreateVehicle(int model, float x, float y, float z, float rotation, BOOL siren)
+{
+    // Native indexes this+model-0x122 without a model-range check.
+    BOOL keepLoaded = FALSE;
+    if (*((BYTE*)this + model - 0x122))
+        keepLoaded = TRUE;
+    CVehicle* vehicle = new CVehicle(model, x, y, z, rotation, keepLoaded, siren);
+    // Native dereferences even a null allocation; failed backend creation leaks this wrapper.
+    return vehicle->m_pGameVehicle ? vehicle : 0;
+}
+
+// 0x000a0120
+void CGame::SetEightByteName(const char* name)
+{
+    if (name && *name && strlen(name) <= 8)
+        GameSetEightByteName(name);
+}
+
+// 0x000a0150
+BOOL CGame::DeleteEntity(CEntity* entity)
+{
+    if (entity)
+    {
+        delete entity;
+        return TRUE;
+    }
+    else
+        return FALSE;
+}
+
+// 0x000a0170
+CObject* CGame::NewObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE firstHour, BYTE lastHour)
+{
+    return new CObject(model, x, y, z, rotation, drawDistance, 0, firstHour, lastHour);
+}
+
+// 0x000a0210
+int CGame::GetWeaponModel(int weapon)
+{
+    return GameGetWeaponModel(weapon);
+}
+
+// 0x000a0220
+BOOL CGame::IsKeyPressed(int key)
+{
+    KeyPad* keys = KeyStuff::GetInternalKeys();
+    return *((WORD*)keys + key) != 0;
+}
+
+// 0x000a0240
+float CGame::FindGroundZ(float x, float y, float z)
+{
+    Scripting::ProcessCommand(&g_gameFindGroundZCommand, (double)x, (double)y, (double)z, &z);
+    return z;
+}
+
+// 0x000a0280
+void GameReleaseRenderResource()
+{
+    IUnknown* resource = *(IUnknown**)0xc8cfa4;
+    g_gameLastReleasedResource = resource;
+    if (resource)
+    {
+        resource->Release();
+        *(IUnknown**)0xc8cfa4 = 0;
+    }
+}
+
+// 0x000a02a0
+void GameReacquireInputDevice()
+{
+    // GTA SA virtual addresses: DirectInput device slot and main HWND.
+    g_gameLastReleasedResource = *(IUnknown**)0xc8cfa4;
+    g_gameInputCooperativeWindow = *(HWND*)0xc97c1c;
+    if (g_gameLastReleasedResource && g_gameInputCooperativeWindow)
+    {
+        // Native COM slots20/34/1C: Unacquire, SetCooperativeLevel, Acquire.
+        IUnknown* device = g_gameLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[8])(device);
+        device = g_gameLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*, HWND, DWORD))(*(DWORD**)device)[13])(device, g_gameInputCooperativeWindow, 6);
+        device = g_gameLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[7])(device);
+    }
+}
+
+// 0x000a02f0
+void GameClearMouseDelta()
+{
+    *(DWORD*)0xb73424 = 0;
+    *(DWORD*)0xb73428 = 0;
+    _asm mov edx, 0x541bd0
+    _asm call edx
+}
+
+// 0x000a0310
+void GameUpdateMouse()
+{
+    _asm mov edx, 0x541dd0
+    _asm call edx
+}
+
+// 0x000a0320
+void GameDisableMousePointers()
+{
+    memset((void*)0xb7340c, 0, 12);
+    UnFuck((void*)0x53f47a, 4);
+    UnFuck((void*)0x53f49a, 4);
+    UnFuck((void*)0x53f4b3, 4);
+    *(DWORD*)0x53f47a = (DWORD)&g_gameMouseDummy;
+    *(DWORD*)0x53f49a = (DWORD)&g_gameMouseDummy;
+    *(DWORD*)0x53f4b3 = (DWORD)&g_gameMouseDummy;
+}
+
+// 0x000a0370
+void GameRestoreMousePointers()
+{
+    UnFuck((void*)0x53f47a, 4);
+    UnFuck((void*)0x53f49a, 4);
+    UnFuck((void*)0x53f4b3, 4);
+    *(DWORD*)0x53f47a = 0xb73410;
+    *(DWORD*)0x53f49a = 0xb73414;
+    *(DWORD*)0x53f4b3 = 0xb7340c;
+}
+
+// 0x000a03c0
+void GameDisableMouseCalls()
+{
+    UnFuck((void*)0x53f417, 5);
+    memset((void*)0x53f417, 0x90, 5);
+    UnFuck((void*)0x53f41f, 4);
+    *(BYTE*)0x53f41f = 0x33;
+    *(BYTE*)0x53f420 = 0xc0;
+    *(BYTE*)0x53f421 = 0x0f;
+    *(BYTE*)0x53f422 = 0x84;
+}
+
+// 0x000a0410
+void CGame::ProcessInputEnabling()
+{
+    CGame* state = this;
+    if (state->GetCursorMode() == 0)
+    {
+        if (state->m_nInputEnableWaitFrames == 0)
+        {
+            UnFuck((void*)0x541df5, 5);
+            memcpy((void*)0x541df5, g_gameKeyCall, 5);
+            if (g_gameVersion == 1)
+            {
+                UnFuck((void*)0x53f417, 5);
+                memcpy((void*)0x53f417, g_gameMouseCallUS, 5);
+            }
+            else
+            {
+                UnFuck((void*)0x53f417, 5);
+                memcpy((void*)0x53f417, g_gameMouseCallEU, 5);
+            }
+            GameRestoreMousePointers();
+            // Native changes protection at +2, then writes the four-byte instruction.
+            UnFuck((void*)0x53f421, 4);
+            *(BYTE*)0x53f41f = 0x85;
+            *(BYTE*)0x53f420 = 0xc0;
+            *(BYTE*)0x53f421 = 0x0f;
+            *(BYTE*)0x53f422 = 0x8c;
+            GameClearMouseDelta();
+            GameUpdateMouse();
+            GameClearMouseDelta();
+            UnFuck((void*)0x6194a0, 1);
+            *(BYTE*)0x6194a0 = 0xe9;
+            g_gameD3DDevice->ShowCursor(FALSE);
+            --state->m_nInputEnableWaitFrames;
+        }
+        else if (state->m_nInputEnableWaitFrames > 0)
+            --state->m_nInputEnableWaitFrames;
+    }
+}
+
+// 0x000a0530
+void CGame::SetCursorMode(int mode, BOOL immediately)
+{
+    CGame* state = this;
+    if (mode == 2)
+    {
+        UnFuck((void*)0x541df5, 5);
+        memset((void*)0x541df5, 0x90, 5);
+        GameDisableMouseCalls();
+        GameClearMouseDelta();
+        GameUpdateMouse();
+        UnFuck((void*)0x6194a0, 1);
+        *(BYTE*)0x6194a0 = 0xc3;
+        g_gameD3DDevice->ShowCursor(TRUE);
+        state->m_nCursorMode = 2;
+    }
+    else if (mode == 1)
+    {
+        if (state->GetCursorMode() != 1)
+        {
+            UnFuck((void*)0x541df5, 5);
+            memset((void*)0x541df5, 0x90, 5);
+            state->m_nCursorMode = 1;
+        }
+    }
+    else if (mode == 3)
+    {
+        if (state->GetCursorMode() != 3)
+        {
+            GameDisableMouseCalls();
+            GameClearMouseDelta();
+            GameUpdateMouse();
+            UnFuck((void*)0x6194a0, 1);
+            *(BYTE*)0x6194a0 = 0xc3;
+            g_gameD3DDevice->ShowCursor(TRUE);
+            state->m_nCursorMode = 3;
+        }
+    }
+    else if (mode == 4)
+    {
+        if (state->GetCursorMode() != 4)
+        {
+            GameDisableMousePointers();
+            GameClearMouseDelta();
+            GameUpdateMouse();
+            UnFuck((void*)0x6194a0, 1);
+            *(BYTE*)0x6194a0 = 0xc3;
+            state->m_nCursorMode = 4;
+        }
+    }
+    else if (mode == 0 && state->GetCursorMode() != 0)
+    {
+        state->m_nInputEnableWaitFrames = immediately ? 0 : 10;
+        g_gameD3DDevice->ShowCursor(FALSE);
+        state->m_nCursorMode = 0;
+    }
+}
+
+// 0x000a06d0
+void CGame::InitGame()
+{
+    g_gameTextBuffer = (char*)calloc(1, 513);
+    KeyStuff::Initialize();
+    AimStuff::Initialize();
+    PlayerColors::Initialize();
+    if (!GameInitializeVersionPatches())
+    {
+        MessageBoxA(0, "I can't determine your GTA version.\r\nSA-MP only supports GTA:SA v1.0 USA/EU", "Version Error", MB_ICONWARNING);
+        ExitProcess(1);
+    }
+}
+
+// 0x000a0720
+void CGame::StartGame()
+{
+    GameApplyInGamePatches();
+    GameInstallHooks();
+    Scripting::Initialize();
+    GameInitializeAnimationKeys();
+    *(DWORD*)0xc8d4c0 = 8;
+    *(BYTE*)0xba6831 = 1;
+    *(BYTE*)0xba67a4 = 0;
+    *(BYTE*)0xba677b = 0;
+}
+
+// 0x000a0760
+BOOL CGame::IsMenuVisible()
+{
+    return *(DWORD*)0xba67a4 != 0;
+}
+
+// 0x000a0770
+BOOL CGame::IsStarted()
+{
+    return *(BYTE*)0xba6831 == 0;
+}
+
+// 0x000a0780
+void CGame::RequestModel(int model, int loadingStream)
+{
+    (void)loadingStream;
+    Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
+}
+
+// 0x000a07a0
+void CGame::LoadRequestedModels()
+{
+    Scripting::ProcessCommand(&g_gameLoadModelsCommand);
+}
+
+// Invalid IDs report TRUE. Preserve the inclusive upper bound and raw result.
+// 0x000a07b0
+BOOL CGame::IsModelAvailable(int model)
+{
+    if (model <= 20000 && model >= 0)
+        return Scripting::ProcessCommand(&g_gameModelAvailableCommand, model);
+    return TRUE;
+}
+
+// 0x000a07e0
+void CGame::ReleaseModel(int model, BYTE force)
+{
+    if (model >= 0)
+    {
+        if (model >= 20000)
+            return;
+        if (force)
+        {
+            if (Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+            {
+                // GTA SA virtual address: 0x004089a0, cdecl model argument.
+                // clang-format off
+                __asm {
+                    push model
+                    mov edx,0x4089a0
+                    call edx
+                    pop edx
+                }
+                // clang-format on
+            }
+        }
+        else if (Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+        {
+            Scripting::ProcessCommand(&g_gameReleaseModelCommand, model);
+        }
+    }
+    else if (g_customModels && g_customModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
+    {
+        g_customModels->ReleaseObjectEntry(model);
+    }
+}
+
+// 0x000a0870
+BOOL CGame::LoadModelNow(int model)
+{
+    DWORD offset = model * 20;
+    if (model <= 20000 && model >= 0 && !Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+    {
+        // GTA SA virtual addresses: request/load are direct cdecl backends here.
+        // clang-format off
+        __asm {
+            push 2
+            push model
+            mov edx,0x4087e0
+            call edx
+            pop edx
+            pop edx
+            push 0
+            mov edx,0x40ea10
+            call edx
+            pop edx
+        }
+        // clang-format on
+        if (*(BYTE*)(0x8e4cd0 + offset) == 1)
+        {
+        if (*(BYTE*)(0x8e4cc6 + offset) & 2)
+        {
+            // clang-format off
+            __asm {
+                push model
+                mov edx,0x409c10
+                call edx
+                pop edx
+                push model
+                mov edx,0x409c70
+                call edx
+                pop edx
+            }
+            // clang-format on
+        }
+        }
+        else
+            return FALSE;
+    }
+    return TRUE;
+}
+
+// 0x000a08f0
+void CGame::SetWorldTime(int hour, int minute)
+{
+    // GTA SA virtual addresses: minute 0x00b70152, hour 0x00b70153.
+    *(BYTE*)0xb70152 = (BYTE)minute;
+    *(BYTE*)0xb70153 = (BYTE)hour;
+    Scripting::ProcessCommand(&g_gameSetWorldTime, hour, minute);
+}
+
+// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
+// 0x000a0920
+void CGame::GetWorldTime(BYTE* hour, BYTE* minute)
+{
+    *minute = *(BYTE*)0xb70152;
+    *hour = *(BYTE*)0xb70153;
+}
+
+// 0x000a0940
+void CGame::LetTimeGo(char enabled)
+{
+    UnFuck((void*)0x52cf10, 1);
+    if (enabled)
+    {
+        *(BYTE*)0x52cf10 = 0x56;
+        m_bClockEnabled = TRUE;
+    }
+    else
+    {
+        *(BYTE*)0x52cf10 = 0xc3;
+        m_bClockEnabled = FALSE;
+    }
+}
+
+// 0x000a0980
+void CGame::SetWorldWeather(int weather)
+{
+    // GTA SA virtual addresses: 0x00c81318, 0x00c8131c, 0x00c81320.
+    if (!m_bClockEnabled)
+    {
+        *(DWORD*)0xc81318 = weather;
+        *(DWORD*)0xc8131c = weather;
+        *(DWORD*)0xc81320 = weather;
+    }
+    else
+        *(DWORD*)0xc81318 = weather;
+}
+
+// 0x000a09a0
+DWORD CGame::GetWeather()
+{
+    // GTA SA virtual address: raw weather DWORD.
+    return *(DWORD*)0xc81318;
+}
+
+// 0x000a09b0
+BYTE CGame::GetFrontendByteBA6769()
+{
+    // GTA SA virtual address: raw frontend byte; semantic name unestablished.
+    return *(BYTE*)0xba6769;
+}
+
+// 0x000a09c0
+// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
+void __stdcall OfficialUnused_000a09c0(DWORD)
+{
+}
+
+// 0x000a09d0
+BOOL CGame::IsFrontendFlagBA6794Set()
+{
+    // GTA SA virtual address: frontend flag, normalized to BOOL.
+    return *(BYTE*)0xba6794 != 0;
+}
+
+// 0x000a09e0
+void CGame::SetFrontendFlagBA6794()
+{
+    // GTA SA virtual address: native writes exactly one byte.
+    *(BYTE*)0xba6794 = 1;
+}
+
+// 0x000a09f0
+void CGame::SetFrameLimiter(int value)
+{
+    m_nFrameLimiter = value;
+    UnFuck((void*)0xc1704c, 4);
+    *(DWORD*)0xc1704c = 200;
+}
+
+// 0x000a0a20
+void CGame::SetMaxStats()
+{
+    _asm mov eax, 0x4399d0
+    _asm call eax
+    _asm mov eax, 0x439940
+    _asm call eax
+    UnFuck((void*)0x55a070, 1);
+    *(BYTE*)0x55a070 = 0xc3;
+}
+
+// 0x000a0a50
+void CGame::DisableTrainTraffic()
+{
+    Scripting::ProcessCommand(&g_gameDisableTrainTrafficCommand, 0);
+}
+
+// 0x000a0a60
+void CGame::RefreshRenderer(float x, float y)
+{
+    Scripting::ProcessCommand(&g_gameRefreshRendererCommand, (double)x, (double)y);
+}
+
+// 0x000a0a90
+void CGame::RequestAnimation(const char* name)
+{
+    Scripting::ProcessCommand(&g_gameRequestAnimationCommand, name);
+}
+
+// 0x000a0ab0
+DWORD CGame::IsAnimationLoaded(const char* name)
+{
+    return Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, name);
+}
+
+// 0x000a0ad0
+void CGame::ReleaseAnimation(const char* name)
+{
+    if (Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, name))
+        Scripting::ProcessCommand(&g_gameReleaseAnimationCommand, name);
+}
+
+// 0x000a0b00
+void CGame::EnableRadar(BOOL enabled)
+{
+    // GTA SA virtual address: radar-disable byte.
+    *(BYTE*)0xbaa3fb = enabled == 0;
+}
+
+// 0x000a0b20
+void CGame::DisplayGameText(const char* text, int time, int style)
+{
+    if (style <= 200)
+    {
+        Scripting::ProcessCommand(&g_gameClearTextCommand);
+        *(DWORD*)g_gameTextBuffer = 0;
+        strncpy(g_gameTextBuffer, text, 512);
+        // GTA SA virtual address: 0x0069f2b0, cdecl.
+        // clang-format off
+        __asm {
+            push style
+            push time
+            push g_gameTextBuffer
+            mov eax,0x69f2b0
+            call eax
+            add esp,0xc
+        }
+        // clang-format on
+    }
+}
+
+// 0x000a0b80
+void CGame::DeleteRacingCheckpoint()
+{
+    if (m_checkpoints.raceCheckpoint)
+    {
+        Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, m_checkpoints.raceCheckpoint);
+        m_checkpoints.raceCheckpoint = 0;
+    }
+    m_checkpoints.raceEnabled = 0;
+}
+
+// 0x000a0bb0
+DWORD CGame::CreateMarker(int icon, float x, float y, float z, DWORD color, int type)
+{
+    DWORD marker = 0;
+    if (type == 0)
+        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)x, (double)y, (double)z, icon, &marker);
+    else if (type == 1)
+        Scripting::ProcessCommand(&g_gameCreateMarkerType1Command, (double)x, (double)y, (double)z, icon, &marker);
+    else if (type == 2)
+        Scripting::ProcessCommand(&g_gameCreateMarkerType2Command, (double)x, (double)y, (double)z, icon, &marker);
+    else if (type == 3)
+        Scripting::ProcessCommand(&g_gameCreateMarkerType3Command, (double)x, (double)y, (double)z, icon, &marker);
+    else
+        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)x, (double)y, (double)z, icon, &marker);
+    if (icon == 0)
+    {
+        if (color < 1004)
+        {
+            Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, color);
+            Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 2);
+        }
+        else
+        {
+            Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, color);
+            Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+        }
+    }
+    return marker;
+}
+
+// 0x000a0ce0
+void CGame::DeleteMarker(DWORD marker)
+{
+    Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, marker);
+}
+
+// 0x000a0d00
+BYTE CGame::GetCurrentInterior()
+{
+    DWORD interior;
+    Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
+    return (BYTE)interior;
+}
+
+// 0x000a0d20
+void CGame::UpdateFarClippingPlane()
+{
+    BYTE* ped = (BYTE*)GameFindLocalPed();
+    if (ped)
+    {
+        DWORD interior;
+        Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
+        if (!(BYTE)interior)
+        {
+            g_gameFarClipDistance = g_gameFarClipBase - *(float*)(*(BYTE**)(ped + 0x14) + 0x38) * 2.0f;
+            if (g_gameFarClipDistance < g_gameFarClipMinimum)
+                g_gameFarClipDistance = 700.0f;
+        }
+        else
+            g_gameFarClipDistance = 400.0f;
+    }
+    else
+        g_gameFarClipDistance = 1250.0f;
+}
+
+// 0x000a0d90
+void CGame::IncreasePlayerMoney(int amount)
+{
+    Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, amount);
+}
+
+// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
+// 0x000a0db0
+int CGame::GetPlayerMoney()
+{
+    return *(int*)0xb7ce50;
+}
+
+// 0x000a0dc0
+const char* CGame::GetWeaponName(int weapon)
+{
+    switch (weapon)
+    {
+        case 1:
+            return g_gameWeaponName01;
+        case 2:
+            return g_gameWeaponName02;
+        case 3:
+            return g_gameWeaponName03;
+        case 4:
+            return g_gameWeaponName04;
+        case 5:
+            return g_gameWeaponName05;
+        case 6:
+            return g_gameWeaponName06;
+        case 7:
+            return g_gameWeaponName07;
+        case 8:
+            return g_gameWeaponName08;
+        case 9:
+            return g_gameWeaponName09;
+        case 10:
+        case 11:
+            return g_gameWeaponName10;
+        case 12:
+        case 13:
+            return g_gameWeaponName12;
+        case 14:
+            return g_gameWeaponName14;
+        case 15:
+            return g_gameWeaponName15;
+        case 16:
+            return g_gameWeaponName16;
+        case 17:
+            return g_gameWeaponName17;
+        case 18:
+            return g_gameWeaponName18;
+        case 19:
+        case 20:
+        case 21:
+        case 44:
+        case 45:
+        case 47:
+        case 48:
+        case 50:
+        case 51:
+        case 52:
+            return g_pedEmptyDanceAnimation;
+        case 22:
+            return g_gameWeaponName22;
+        case 23:
+            return g_gameWeaponName23;
+        case 24:
+            return g_gameWeaponName24;
+        case 25:
+            return g_gameWeaponName25;
+        case 26:
+            return g_gameWeaponName26;
+        case 27:
+            return g_gameWeaponName27;
+        case 28:
+            return g_gameWeaponName28;
+        case 29:
+            return g_gameWeaponName29;
+        case 30:
+            return g_gameWeaponName30;
+        case 31:
+            return g_gameWeaponName31;
+        case 32:
+            return g_gameWeaponName32;
+        case 33:
+            return g_gameWeaponName33;
+        case 34:
+            return g_gameWeaponName34;
+        case 35:
+            return g_gameWeaponName35;
+        case 36:
+            return g_gameWeaponName36;
+        case 37:
+            return g_gameWeaponName37;
+        case 38:
+            return g_gameWeaponName38;
+        case 39:
+            return g_gameWeaponName39;
+        case 40:
+            return g_gameWeaponName40;
+        case 41:
+            return g_gameWeaponName41;
+        case 42:
+            return g_gameWeaponName42;
+        case 43:
+            return g_gameWeaponName43;
+        case 46:
+            return g_gameWeaponName46;
+        case 49:
+            return g_gameWeaponName49;
+        case 53:
+            return g_gameWeaponName53;
+        case 54:
+            return g_gameWeaponName54;
+        default:
+            return g_pedEmptyDanceAnimation;
+    }
+}
+
+// 0x000a1010
+DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
+{
+    int selected = model;
+    if (!GameModelQueryB4170(selected))
+        selected = 18631;
+    if (!IsModelAvailable(selected))
+    {
+        RequestModel(selected, 2);
+        LoadRequestedModels();
+        while (!IsModelAvailable(selected))
+            ::Sleep(1);
+    }
+    // The native output aliases the original model argument, not the selected fallback.
+    Scripting::ProcessCommand(&g_gameCreatePickupCommand, selected, type, (double)x, (double)y, (double)z, &model);
+    // Byte offset of the pickup in the pool of 32-byte records.
+    int slot = (model & 0xffff) * 32;
+    if (slot)
+        slot /= 32;
+    if (index)
+        *index = slot;
+    return (DWORD)model;
+}
+
+// 0x000a10f0
+DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
+{
+    DWORD pickup;
+    if (!IsModelAvailable(model))
+    {
+        RequestModel(model, 2);
+        LoadRequestedModels();
+        while (!IsModelAvailable(model))
+            ::Sleep(5);
+    }
+    Scripting::ProcessCommand(&g_gameCreateWeaponPickupCommand, model, 4, ammo, (double)x, (double)y, (double)z, &pickup);
+    return pickup;
+}
+
+// 0x000a1190
+IDirect3DDevice9* CGame::GetDevice()
+{
+    // Legacy 0.2x source matches this native body; both RenderWare calls take no stack arguments.
+    IDirect3DDevice9* device = 0;
+    if (g_gameVersion == 1)
+    {
+        // clang-format off
+        __asm mov edx,0x7f9d50
+        __asm call edx
+        __asm mov device,eax
+        // clang-format on
+    }
+    else if (g_gameVersion == 2)
+    {
+        // clang-format off
+        __asm mov edx,0x7f9d90
+        __asm call edx
+        __asm mov device,eax
+        // clang-format on
+    }
+    return device;
+}
+
+// 0x000a11d0
+void CGame::Restart()
+{
+    // GTA SA virtual addresses: restart flags and three no-argument backend calls.
+    *(BYTE*)0xba67a5 = 1;
+    *(BYTE*)0xba67a6 = 1;
+    // clang-format off
+    __asm {
+        mov edx,0x53c550
+        call edx
+        mov edx,0x561aa0
+        call edx
+        mov edx,0x53c680
+        call edx
+    }
+    // clang-format on
+    *(BYTE*)0xba6831 = 1;
+}
+
+// 0x000a1200
+void* CGame::GetWeaponInfo(int weapon, int skill)
+{
+    // GTA SA virtual address: 0x00743c60, cdecl; raw backend pointer.
+    void* info;
+    _asm push skill
+    _asm push weapon
+    _asm mov edx, 0x743c60
+    _asm call edx
+    _asm pop ecx
+    _asm pop ecx
+    _asm mov info, eax
+    return info;
+}
+
+// 0x000a1220
+void CGame::SetWorldGravity(float gravity)
+{
+    // GTA SA virtual address: 0x00863984; store raw float bits without x87 conversion.
+    UnFuck((void*)0x863984, 4);
+    *(DWORD*)0x863984 = *(DWORD*)&gravity;
+}
+
+// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
+// 0x000a1240
+void CGame::SetWantedLevel(BYTE level)
+{
+    *(BYTE*)0x58db60 = level;
+}
+
+// 0x000a1250
+void CGame::SetNumberOfIntroTextLinesThisFrame(WORD value)
+{
+    *(WORD*)0xa44b68 = value;
+}
+
+// 0x000a1260
+void CGame::DrawGangZone(const float* position, DWORD color)
+{
+    // GTA SA virtual addresses: radar flag0x00ba67a4 and cdecl draw0x005853d0.
+    ((void(__cdecl*)(const float*, DWORD*, BYTE))0x5853d0)(position, &color, *(BYTE*)0xba67a4);
+}
+
+// 0x000a1280
+void CGame::EnableClock(bool enable)
+{
+    char format[10] = {'%', '0', '2', 'd', ':', '%', '0', '2', 'd', 0};
+    UnFuck((void*)0x859a6c, 10);
+    if (enable)
+    {
+        UnFuck((void*)0x52cf10, 1);
+        *(BYTE*)0x52cf10 = 0x56;
+        m_bClockEnabled = TRUE;
+        memcpy((void*)0x859a6c, format, 10);
+    }
+    else
+    {
+        UnFuck((void*)0x52cf10, 1);
+        *(BYTE*)0x52cf10 = 0xc3;
+        m_bClockEnabled = FALSE;
+        memset((void*)0x859a6c, 0, 10);
+    }
+}
+
+// 0x000a1340
+void CGame::EnableZoneDisplaying(BYTE enabled)
+{
+    Scripting::ProcessCommand(&g_gameZoneDisplayCommand, (DWORD)enabled);
+}
+
+// 0x000a1360
+void CGame::EnableStuntBonus(BYTE enabled)
+{
+    // GTA SA virtual address: 0x00a4a474.
+    UnFuck((void*)0xa4a474, 4);
+    *(DWORD*)0xa4a474 = enabled;
+}
+
+// 0x000a1380
+void CGame::DisableEnterExits()
+{
+    // GTA SA virtual address: 0x0096a7d8; unchecked native array/count prefix.
+    DWORD pool = *(DWORD*)0x96a7d8;
+    DWORD record = *(DWORD*)pool;
+    DWORD count = 0;
+    // clang-format off
+    __asm {
+        mov ecx,pool
+        mov eax,[ecx+8]
+        mov count,eax
+    }
+    for (DWORD i = 0; i != count; ++i)
+    {
+        DWORD current = record + i * 0x3c;
+        __asm {
+            mov eax,current
+            and word ptr [eax+0x30],0
+        }
+    }
+    // clang-format on
+}
+
+// 0x000a13d0
+void CGame::LoadScene(const char* name)
+{
+    _asm push name
+    _asm mov ebx, 0x5b8700
+    _asm call ebx
+    _asm pop ebx
+}
+
+// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
+// 0x000a13f0
+DWORD CGame::GetUsedMemory()
+{
+    return *(DWORD*)0x8e4cb4;
+}
+
+// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
+// 0x000a1400
+DWORD CGame::GetStreamingMemory()
+{
+    return *(DWORD*)0x8a5a80;
+}
+
+// GTA SA virtual addresses: fixed range8E6C10..8E7C8C, stride20 (211 records).
+// Tests the entire DWORD, never substitute a live vehicle-pool count.
+// 0x000a1410
+int CGame::CountBackendVehicleModelRecords()
+{
+    int count = 0;
+    for (DWORD address = 0x8e6c10; address != 0x8e7c8c; address += 20)
+    {
+        if (*(DWORD*)address)
+            ++count;
+    }
+    return count;
+}
+
+// 0x000a1430
+void CGame::SetRequiredVehicleModels(BYTE* priorities)
+{
+    memset(m_aKeepLoadedVehicleModels, 0, sizeof(m_aKeepLoadedVehicleModels));
+    // CGame::ReleaseModel(model, 0), expanded in place
+    for (int model = 400; model != 612; ++model)
+    {
+        if (model >= 0)
+        {
+            if (model < 20000 && Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+                Scripting::ProcessCommand(&g_gameReleaseModelCommand, model);
+        }
+        else if (g_customModels && g_customModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
+        {
+            g_customModels->ReleaseObjectEntry(model);
+        }
+    }
+    int models[212];
+    for (int i = 0; i != 212; ++i)
+        models[i] = 400 + i;
+    for (int count = 211; count > 0; --count)
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            if (priorities[i + 1] > priorities[i])
+            {
+                BYTE priority = priorities[i];
+                int model = models[i];
+                priorities[i] = priorities[i + 1];
+                models[i] = models[i + 1];
+                priorities[i + 1] = priority;
+                models[i + 1] = model;
+            }
+        }
+    }
+    for (int i = 0; i != 80; ++i)
+    {
+        if (priorities[i] > 0)
+        {
+            int model = models[i];
+            Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
+            Scripting::ProcessCommand(&g_gameLoadModelsCommand);
+            m_aKeepLoadedVehicleModels[model - 400] = true;
+        }
+    }
+}
+
+// 0x000a1570
+void CGame::SetTimer(DWORD value)
+{
+    if (m_bClockEnabled)
+        return;
+    // GTA SA virtual address: native timer word, upper two bits stripped.
+    *(DWORD*)0xb7cb84 = value & 0x3fffffff;
+    g_gameTimerOverridden = 1;
+}
+
+// 0x000a1590
+int CGame::GetTimer()
+{
+    return *(int*)0xb7cb84;
+}
+
+// 0x000a15a0
+DWORD CGame::GetBackendWordB71804()
+{
+    // GTA SA virtual address: raw DWORD; semantic name unestablished.
+    return *(DWORD*)0xb71804;
+}
+
+// 0x000a15b0
+void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color)
+{
+    CVehicle* vehicle = 0;
+    memset(g_gamePreviewPed, 0, sizeof(g_gamePreviewPed));
+    // GTA SA virtual address: native permanent39-byte NOP patch, no restoration.
+    UnFuck((void*)0x4e7529, 39);
+    memset((void*)0x4e7529, 0x90, 39);
+    BYTE* local = (BYTE*)GameFindLocalPed();
+    if (useVehicle && model >= 400 && model < 612)
+    {
+        vehicle = new CVehicle(model, 0, 0, 0, 0, 0, 0);
+        // Native does not handle a failed allocation before this call.
+        vehicle->SetColor(color, -1);
+        vehicle->Remove();
+        // Native aliases within the same preview-ped storage, not new globals.
+        // samp.dll RVAs: vehicle pointer0018f124, flags0018f004.
+        g_gamePreviewPed[0x58c / 4] = (DWORD)vehicle->m_pGameVehicle;
+        g_gamePreviewPed[0x46c / 4] |= 0x100;
+    }
+    if (local)
+    {
+        BYTE* intelligence = *(BYTE**)(local + 0x480);
+        // clang-format off
+        // GTA SA virtual address: thiscall backend(receiver,A4,first,second).
+        __asm {
+            mov ecx,intelligence
+            mov eax,[ecx]
+            lea ecx,[eax+0x21c]
+            push second
+            push first
+            push 0a4h
+            mov edx,4e71e0h
+            call edx
+        }
+        // clang-format on
+    }
+    if (vehicle)
+        delete vehicle;
+}
+
+// 0x000a16c0
+void CGame::LoadAnimationsAndModels()
+{
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameParachuteLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameParachuteLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_pedDrinkLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_pedDrinkLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_pedSmokeLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_pedSmokeLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_pedUrinationLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_pedUrinationLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameVendingLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameVendingLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightBLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightBLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightCLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightCLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightDLibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightDLibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightELibrary))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightELibrary);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 3131))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 3131);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1485))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1485);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1486))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1486);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1543))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1543);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1546))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1546);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 343))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 343);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 342))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 342);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 344))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 344);
+    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 330))
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, 330);
+}
+
+// 0x000a19a0
+void CGame::LoadCollisionFile(const char* name)
+{
+    _asm push 0
+    _asm push name
+    _asm mov edx, 0x5b4e60
+    _asm call edx
+    _asm pop edx
+    _asm pop edx
+}
+
+// 0x000a19c0
+void CGame::LoadCullZone(const char* name)
+{
+    _asm push name
+    _asm mov edx, 0x5b4b40
+    _asm call edx
+    _asm pop edx
+}
+
+// 0x000a19e0
+BOOL CGame::UsingGamepad()
+{
+    return *(BYTE*)0xba6818 != 0;
+}
+
+// 0x000a19f0
+void CGame::DisableAutoAiming()
+{
+    // GTA SA virtual addresses: 0x0060dc50 and 0x0060e530..0x0060e532.
+    UnFuck((void*)0x60dc50, 1);
+    *(BYTE*)0x60dc50 = 0xc3;
+    UnFuck((void*)0x60e530, 3);
+    *(BYTE*)0x60e530 = 0xc2;
+    *(BYTE*)0x60e531 = 8;
+    *(BYTE*)0x60e532 = 0;
+}
+
+// 0x000a1a30
+void CGame::ProcessFrameLimiter()
+{
+    DWORD now = RakNet::GetTime();
+    if (!g_frameSampleTick)
+    {
+        SetTimeScale(1.0f);
+        g_frameSampleTick = RakNet::GetTime();
+        g_frameSleepTick = g_frameSampleTick;
+        return;
+    }
+    UpdateKeyCycle();
+    ++g_frameSampleCount;
+    if ((LONG)(now - g_frameSampleTick) > 250)
+    {
+        int frames = g_frameSampleCount * 4 - 4;
+        if (frames > 16)
+            g_frameScale = g_frameScaleNumerator / frames;
+        else
+            g_frameScale = g_frameScaleMultiplier;
+        SetTimeScale(g_frameScale);
+        g_frameSampleTick = RakNet::GetTime();
+        g_frameSampleCount = 0;
+    }
+    CPed* ped = GetPlayerPed();
+    DWORD elapsed;
+    if (ped && GetPlayerPed()->HasTaskType268())
+    {
+        if (*(BYTE*)0xba6794 && (DWORD)m_nFrameLimiter <= 45)
+        {
+            Sleep((int)(now - g_frameSleepTick), m_nFrameLimiter);
+        }
+        else
+        {
+            elapsed = now - g_frameSleepTick;
+            if (elapsed && (LONG)elapsed < 22)
+                ::Sleep(21u - elapsed);
+        }
+    }
+    else
+    {
+        if (*(BYTE*)0xba6794)
+        {
+            elapsed = now - g_frameSleepTick;
+            int local1 = m_nFrameLimiter;
+            if (elapsed && local1)
+            {
+                int period = 1000 / local1;
+                if ((LONG)elapsed < period)
+                    ::Sleep((DWORD)period - elapsed - 1u);
+            }
+        }
+        else
+        {
+            elapsed = now - g_frameSleepTick;
+            if (elapsed && (LONG)elapsed < 11)
+                ::Sleep(10u - elapsed);
+        }
+    }
+    g_frameSleepTick = RakNet::GetTime();
+}
+
+// 0x000a1bd0
+void CGame::EnableHUD(BOOL enabled)
+{
+    if (enabled)
+    {
+        *(BYTE*)0xba6769 = 1;
+        *(BYTE*)0xbaa3fb = 0;
+    }
+    else
+    {
+        *(BYTE*)0xba6769 = 0;
+        *(BYTE*)0xbaa3fb = 1;
+    }
+}
+
+// 0x000a1c00
+void CGame::SetCheckpoint(const CVector* position, const CVector* size)
+{
+    GameCheckpointState* s = &m_checkpoints;
+    s->position = *position;
+    s->size = *size;
+    if (s->marker)
+    {
+        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, s->marker);
+        s->marker = 0;
+        DWORD marker = 0;
+        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
+        Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
+        Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+        s->marker = marker;
+    }
+}
+
+// 0x000a1cc0
+void CGame::CreateRacingCheckpoint()
+{
+    GameCheckpointState* s = &m_checkpoints;
+    if (s->raceCheckpoint)
+    {
+        Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, s->raceCheckpoint);
+        s->raceCheckpoint = 0;
+    }
+    s->raceEnabled = 0;
+    Scripting::ProcessCommand(&g_gameCreateRacingCheckpointCommand, (DWORD)s->raceType, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z,
+                              (double)s->raceNext.x, (double)s->raceNext.y, (double)s->raceNext.z, (double)s->raceSize, &s->raceCheckpoint);
+    s->raceEnabled = 1;
+}
+
+// 0x000a1d40
+void CGame::ProcessCheckpoints()
+{
+    GameCheckpointState* s = &m_checkpoints;
+    if (s->enabled)
+    {
+        CPed* ped = GetPlayerPed();
+        if (ped)
+        {
+            Scripting::ProcessCommand(&g_gameLocateCheckpointCommand, ped->m_nHandle, (double)s->position.x, (double)s->position.y, (double)s->position.z, (double)s->size.x,
+                                      (double)s->size.y, (double)s->size.z, 1);
+            if (!s->marker)
+            {
+                DWORD marker = 0;
+                Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
+                Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
+                Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+                s->marker = marker;
+            }
+        }
+    }
+    else if (s->marker)
+    {
+        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, s->marker);
+        s->marker = 0;
+    }
+    if (s->raceEnabled)
+    {
+        if (GetPlayerPed() && !s->raceMarker)
+        {
+            DWORD marker = 0;
+            Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z, 0, &marker);
+            Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
+            Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+            s->raceMarker = marker;
+        }
+    }
+    else if (s->raceMarker)
+    {
+        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, s->raceMarker);
+        if (s->raceCheckpoint)
+        {
+            Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, s->raceCheckpoint);
+            s->raceCheckpoint = 0;
+        }
+        s->raceEnabled = 0;
+        s->raceMarker = 0;
+    }
+}
+
+// 0x000a1ee0
+void CGame::ResetMoney()
+{
+    // GTA SA virtual address: 0x00b7ce50.
+    int money = *(int*)0xb7ce50;
+    if (money == 0)
+        return;
+    if (money < 0)
+        Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, abs(money));
+    else
+        Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, -money);
+}
+
+// 0x000a1f20
+void CGame::SetRacingCheckpoint(BYTE type, const CVector* position, const CVector* next, float size)
+{
+    (&m_checkpoints)->racePosition = *position;
+    (&m_checkpoints)->raceNext = *next;
+    (&m_checkpoints)->raceSize = size;
+    (&m_checkpoints)->raceType = type;
+    if ((&m_checkpoints)->raceMarker)
+    {
+        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, (&m_checkpoints)->raceMarker);
+        (&m_checkpoints)->raceMarker = 0;
+        DWORD marker = 0;
+        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)(&m_checkpoints)->racePosition.x, (double)(&m_checkpoints)->racePosition.y, (double)(&m_checkpoints)->racePosition.z, 0, &marker);
+        Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
+        Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+        (&m_checkpoints)->raceMarker = marker;
+    }
+    CreateRacingCheckpoint();
+}

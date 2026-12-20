@@ -1,0 +1,23 @@
+{
+  "source": "https://www.7-zip.org/a/lzma1604.7z",
+  "version": "16.04",
+  "archive_sha256": "edf8690e9d5ae0dbe80751e3df247bb4e1b497b100c4af5b95fc50a5c2e5b04f",
+  "scope": "public-domain ANSI C LZMA codec for samp.dll's custom model blocks (raw lc3/lp0/pb2/dict64K). Unmodified upstream files from C/, built with _7ZIP_ST.",
+  "evidence": "Compiled with Visual C++ 2003, its LzFind, LzmaDec and LzmaEnc functions have the layout of the official samp.dll's LZMA code (0x000bde90-0x000c5200); the 23.01 copy matches 1.1% of those bytes.",
+  "sha256": {
+    "7zTypes.h": "b3a6dd443273a3dc68176ad27f59db6dd68f6b0b78d6e3186dc1edfc6907b9f6",
+    "Alloc.c": "8e8d42e5a32dec76f4b982e884d612fbd01a39266824378682d5b5453d08a52f",
+    "Alloc.h": "b8a7c6444707ee52959fb1ae173a2f5585b4a4957ebedc53b376eb2dc44d35b7",
+    "Compiler.h": "a73756e40d93584ce0746cff660068c8f6b7f796b7c020b89b43cc2816452518",
+    "LzFind.c": "799c60d1af671754bab5b89f30ec7ac74b638d7ed9a16d3a18d64d00b7eb7773",
+    "LzFind.h": "42a24560766fad290cb4c9b611c64a5a02fee1e401762e155b4f7d5aa6ccf138",
+    "LzHash.h": "8303c1c37c1bb07cc91a1300b7b7e7d89070981e030549d63126453194b477b6",
+    "LzmaDec.c": "67b7fbe87f42df55f56d4a6c859196a58345b0b9bf99d5bb6afa263b6c6f915d",
+    "LzmaDec.h": "fe98bfdc892fae1af9113fd1418e387040c32e3e44184c9e6a54b8d8ee8f4180",
+    "LzmaEnc.c": "bf9ad8f260908926261e231a6df75281096782bd0bb0ddb4ac5e3e96957ea66c",
+    "LzmaEnc.h": "7865a7a91214e97b5b50348ff17b5422538a47f35ce70c4c9d5a2c258e5cb073",
+    "LzmaLib.c": "3927497cca9e9cc7eb6b7ad79e1421ad294b2c0f5ec4c06f511661f1f8960e15",
+    "LzmaLib.h": "c84bf13df1163fdd453badff35a473cb3eda8e310c22d5da9a70b273c815ffe3",
+    "Precomp.h": "3850ffe13cb2207dba1c037fe41a803303883aaeec1407052f6038c4e6722ace"
+  }
+}

@@ -1,0 +1,5 @@
+; Imports of samp.dll from DSOUND.dll, for the Visual C++ 2003 build.
+; Names carry their __stdcall decoration; the import names are undecorated.
+LIBRARY DSOUND.dll
+EXPORTS
+    DirectSoundCreate8@12

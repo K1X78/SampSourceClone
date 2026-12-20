@@ -1,0 +1,63 @@
+#include "game/animation.h"
+#include "runutil.h"
+#include <stdio.h>
+#include <string.h>
+#include "NetworkTypes.h"
+// 0x001419d0
+char g_animationNames[1812][36] = {
+#include "game/animation_names.inc"
+};
+// 0x001871a8
+__declspec(selectany) DWORD g_animationKeys[1812];
+
+// 0x0009c870
+WORD GameFindAnimation(const char* library, const char* name)
+{
+    int i = 0;
+    if (!library || !name)
+        return 0xffff;
+    if (strlen(library) + strlen(name) > 36)
+        return 0xffff;
+    char combined[40];
+    sprintf(combined, "%s:%s", library, name);
+    Util_strupr(combined);
+    for (; i != 1812; i++)
+        if (!strcmp(combined, g_animationNames[i]))
+            return (WORD)(i + 1);
+    return 0xffff;
+}
+
+// 0x0009c950
+char* GameGetAnimationName(short index)
+{
+    if (index > 1812 || index < 1)
+        return 0;
+    return g_animationNames[index - 1];
+}
+
+// 0x0009c980
+void GameInitializeAnimationKeys()
+{
+    char library[32], name[32];
+    for (int i = 0; i != 1812; i++)
+    {
+        memset(library, 0, sizeof(library));
+        memset(name, 0, sizeof(name));
+        char* separator = strchr(g_animationNames[i], ':');
+        if (separator)
+        {
+            strncpy(library, g_animationNames[i], separator - g_animationNames[i]);
+            strcpy(name, separator + 1);
+            g_animationKeys[i] = GameAnimationKey(name);
+        }
+    }
+}
+
+// 0x0009ca50
+WORD GameFindAnimationByKey(DWORD key)
+{
+    for (int i = 0; i != 1812; i++)
+        if (g_animationKeys[i] == key)
+            return (WORD)(i + 1);
+    return 0xffff;
+}

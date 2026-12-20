@@ -1,0 +1,11 @@
+# Regenerable compiler output, logs and dumps.
+/build/
+/vc70.pdb
+__pycache__/
+*.py[cod]
+# Logs are not synced.
+*.log
+/launcher-logs/
+/dist/
+/toolchains/ddk-4035/
+/toolchains/

@@ -1,0 +1,26 @@
+; Imports of samp.dll from PSAPI.dll, for the Visual C++ 2003 build.
+; Names carry their __stdcall decoration; the import names are undecorated.
+LIBRARY PSAPI.DLL
+EXPORTS
+    GetProcessMemoryInfo@12
+; Hint padding (tools/parity/defhints.py)
+    Gd000
+    Gd001
+    Gd002
+    Gd003
+    Gd004
+    Gd005
+    Gd006
+    Gd007
+    Gd008
+    Gd009
+    Gd010
+    Gd011
+    Gd012
+    Gd013
+    Gd014
+    Gd015
+    Gd016
+    Gd017
+    Gd018
+    Gd019

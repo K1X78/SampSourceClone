@@ -1,0 +1,50 @@
+; Imports of samp.dll from SHELL32.dll, for the Visual C++ 2003 build.
+; Names carry their __stdcall decoration; the import names are undecorated.
+LIBRARY SHELL32.dll
+EXPORTS
+    ExtractIconA@12
+    ExtractIconW@12
+; Hint padding (tools/parity/defhints.py)
+    Ew000
+    Ew001
+    Ew002
+    Ew003
+    Ew004
+    Ew005
+    Ew006
+    Ew007
+    Ew008
+    Ew009
+    Ew010
+    Ew011
+    Ew012
+    Ew013
+    Ew014
+    Ew015
+    Ew016
+    Ew017
+    Ew018
+    Ew019
+    Ew020
+    Ew021
+    Ew022
+    Ew023
+    Ew024
+    Ew025
+    Ew026
+    Ew027
+    Ew028
+    Ew029
+    Ew030
+    Ew031
+    Ew032
+    Ew033
+    Ew034
+    Ew035
+    Ew036
+    Ew037
+    Ew038
+    Ew039
+    Ew040
+    Ew041
+    Ew042

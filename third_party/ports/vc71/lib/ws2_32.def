@@ -1,0 +1,52 @@
+; Imports of samp.dll from WS2_32.dll, for the Visual C++ 2003 build.
+; Names carry their __stdcall decoration; the import names are undecorated.
+LIBRARY WS2_32.dll
+EXPORTS
+    WSAIoctl@36
+    WSASetLastError@4 @112 NONAME
+    gethostbyaddr@12 @51 NONAME
+    getpeername@12 @5 NONAME
+    getservbyname@8 @55 NONAME
+    getservbyport@8 @56 NONAME
+    getsockopt@20 @7 NONAME
+    ntohl@4 @14 NONAME
+; Hint padding (tools/parity/defhints.py)
+    WR000
+    WR001
+    WR002
+    WR003
+    WR004
+    WR005
+    WR006
+    WR007
+    WR008
+    WR009
+    WR010
+    WR011
+    WR012
+    WR013
+    WR014
+    WR015
+    WR016
+    WR017
+    WR018
+    WR019
+    WR020
+    WR021
+    WR022
+    WR023
+    WR024
+    WR025
+    WR026
+    WR027
+    WR028
+    WR029
+    WR030
+    WR031
+    WR032
+    WR033
+    WR034
+    WR035
+    WR036
+    WR037
+    WR038
