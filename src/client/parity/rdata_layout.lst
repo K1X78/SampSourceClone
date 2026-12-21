@@ -1182,7 +1182,7 @@ __real@453b8000
 ?g_entityTeleportCommand@@3UOpcodeInfo@Scripting@@B
 ?g_gameModelTimeoutWarning@@3QBDB
 __real@47c35000
-?asm_d_5e4c7ae6b4@@3KB
+__real@3c8efa35
 ?g_entityDetachExceptionLabel@@3QBDB
 ?g_gameRequestModelCommand@@3UOpcodeInfo@Scripting@@B
 ?g_gameLoadModelsCommand@@3UOpcodeInfo@Scripting@@B
@@ -1506,7 +1506,7 @@ __real@40000000
 __real@43b40000
 __real@c3960000
 __real@43960000
-?asm_d_86e4783a30@@3KB
+__real@3fc00000
 ?g_rpcScrSetPlayerArmor@@3HB
 ?g_rpcScrDeathMessage@@3HB
 ?g_rpcScrLinkVehicleToInterior@@3HB

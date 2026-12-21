@@ -379,11 +379,3 @@ void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD kill
 {
     AddEntry(killer, victim, killerColor, victimColor, weapon);
 }
-
-// Out-of-line copies the original keeps (nothing calls them); transcribed (see tools: asmgen.py).
-// 0x0006c720
-__declspec(naked) BOOL CDeathWindow::AreAuxiliaryFontsInitialized()
-{
-    __asm _emit 0x8b __asm _emit 0x81 __asm _emit 0x4b __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [ecx + 0x14b]
-    __asm _emit 0xc3  ; ret
-}

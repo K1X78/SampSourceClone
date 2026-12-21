@@ -45,167 +45,37 @@ DWORD __cdecl CustomModelFileCrc(const char* filename)
 }
 
 // 0x00062950
-extern "C" void asm_g_115f28();  // unwind funclets and handler stub, at the end of the file
-extern "C" char asm_d_d7f4aa1866[];
-#pragma comment(linker, "/alternatename:_asm_d_d7f4aa1866=??_C@_02JDPG@rb?$AA@") // @0x10118e1c
-extern "C" void asm_f_52ff5eed70();
-#pragma comment(linker, "/alternatename:_asm_f_52ff5eed70=?Input@ArchiveNameSha1@@QAEXPBDK@Z")
-extern "C" void asm_f_5b5d6acd91();
-#pragma comment(linker, "/alternatename:_asm_f_5b5d6acd91=??1ArchiveNameSha1@@UAE@XZ")
-extern "C" void asm_f_663c37414d();
-#pragma comment(linker, "/alternatename:_asm_f_663c37414d=?Result@ArchiveNameSha1@@QAE_NPAK@Z")
-extern "C" void asm_f_6f9d6c65d9();
-#pragma comment(linker, "/alternatename:_asm_f_6f9d6c65d9=_free")
-extern "C" void asm_f_a92806ff7d();
-#pragma comment(linker, "/alternatename:_asm_f_a92806ff7d=_fopen")
-extern "C" void asm_f_af976ffabd();
-#pragma comment(linker, "/alternatename:_asm_f_af976ffabd=??0ArchiveNameSha1@@QAE@XZ")
-extern "C" void asm_f_be0cf5e32d();
-#pragma comment(linker, "/alternatename:_asm_f_be0cf5e32d=_fclose")
-extern "C" void asm_f_e47a5bdef1();
-#pragma comment(linker, "/alternatename:_asm_f_e47a5bdef1=_fread")
-extern "C" void asm_f_f0601a856a();
-#pragma comment(linker, "/alternatename:_asm_f_f0601a856a=_calloc")
-__declspec(naked) void ArchiveComputeFileDigest(const char* filename, DWORD* digest)
+void ArchiveComputeFileDigest(const char* filename, DWORD* digest)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm push offset asm_g_115f28 + 8  ; 68285f1110
-    __asm _emit 0x64 __asm _emit 0xa1 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr fs:[0]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x25 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], esp
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x68  ; sub esp, 0x68
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x08  ; lea ecx, [esp + 8]
-    __asm call asm_f_af976ffabd
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x00 __asm _emit 0x00  ; push 0x8000
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0xc7 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x80 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x80], 0
-    __asm call asm_f_f0601a856a
-    __asm _emit 0x8b __asm _emit 0xac __asm _emit 0x24 __asm _emit 0x8c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebp, dword ptr [esp + 0x8c]
-    __asm _emit 0x8b __asm _emit 0xf0  ; mov esi, eax
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x8b __asm _emit 0xcd  ; mov ecx, ebp
-    __asm _emit 0x89 __asm _emit 0x01  ; mov dword ptr [ecx], eax
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x04  ; mov dword ptr [ecx + 4], eax
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x08  ; mov dword ptr [ecx + 8], eax
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x85 __asm _emit 0xf6  ; test esi, esi
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x0c  ; mov dword ptr [ecx + 0xc], eax
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x10  ; mov dword ptr [ecx + 0x10], eax
-    __asm _emit 0x75 __asm _emit 0x22  ; jne 0x100629ce
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x08  ; lea ecx, [esp + 8]
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x78 __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov dword ptr [esp + 0x78], 0xffffffff
-    __asm call asm_f_5b5d6acd91
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x68  ; mov ecx, dword ptr [esp + 0x68]
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x0d __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], ecx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x74  ; add esp, 0x74
-    __asm _emit 0xc3  ; ret 
-    __asm _emit 0x8b __asm _emit 0x94 __asm _emit 0x24 __asm _emit 0x80 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esp + 0x80]
-    __asm _emit 0x57  ; push edi
-    __asm push offset asm_d_d7f4aa1866  ; 681c8e1110
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_a92806ff7d
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm _emit 0x74 __asm _emit 0x45  ; je 0x10062a2f
-    __asm _emit 0xf6 __asm _emit 0x47 __asm _emit 0x0c __asm _emit 0x10  ; test byte ptr [edi + 0xc], 0x10
-    __asm _emit 0x75 __asm _emit 0x26  ; jne 0x10062a16
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x00 __asm _emit 0x00  ; push 0x8000
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_e47a5bdef1
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x10  ; add esp, 0x10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x7e __asm _emit 0x0b  ; jle 0x10062a10
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; lea ecx, [esp + 0x14]
-    __asm call asm_f_52ff5eed70
-    __asm _emit 0xf6 __asm _emit 0x47 __asm _emit 0x0c __asm _emit 0x10  ; test byte ptr [edi + 0xc], 0x10
-    __asm _emit 0x74 __asm _emit 0xda  ; je 0x100629f0
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_be0cf5e32d
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; lea ecx, [esp + 0x10]
-    __asm call asm_f_663c37414d
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; lea ecx, [esp + 0xc]
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x7c __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov dword ptr [esp + 0x7c], 0xffffffff
-    __asm call asm_f_5b5d6acd91
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x74  ; mov ecx, dword ptr [esp + 0x74]
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x0d __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], ecx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x74  ; add esp, 0x74
-    __asm _emit 0xc3  ; ret 
+    ArchiveNameSha1 sha;
+    BYTE* buffer = (BYTE*)calloc(1, 0x8000);
+    memset(digest, 0, 20);
+    if (!buffer)
+        return;
+    FILE* file = fopen(filename, "rb");
+    if (file)
+    {
+        while (!feof(file))
+        {
+            int count = (int)fread(buffer, 1, 0x8000, file);
+            if (count > 0)
+                sha.Input((const char*)buffer, count);
+        }
+        fclose(file);
+        free(buffer);
+        sha.Result(digest);
+    }
 }
 
 // 0x00062a60
-extern "C" void asm_g_115f48();  // unwind funclets and handler stub, at the end of the file
-extern "C" void asm_f_52ff5eed70();
-#pragma comment(linker, "/alternatename:_asm_f_52ff5eed70=?Input@ArchiveNameSha1@@QAEXPBDK@Z")
-extern "C" void asm_f_5b5d6acd91();
-#pragma comment(linker, "/alternatename:_asm_f_5b5d6acd91=??1ArchiveNameSha1@@UAE@XZ")
-extern "C" void asm_f_663c37414d();
-#pragma comment(linker, "/alternatename:_asm_f_663c37414d=?Result@ArchiveNameSha1@@QAE_NPAK@Z")
-extern "C" void asm_f_af976ffabd();
-#pragma comment(linker, "/alternatename:_asm_f_af976ffabd=??0ArchiveNameSha1@@QAE@XZ")
-__declspec(naked) void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
+void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm push offset asm_g_115f48 + 8  ; 68485f1110
-    __asm _emit 0x64 __asm _emit 0xa1 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr fs:[0]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x25 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], esp
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x68  ; sub esp, 0x68
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; lea ecx, [esp + 0xc]
-    __asm call asm_f_af976ffabd
-    __asm _emit 0x8b __asm _emit 0xb4 __asm _emit 0x24 __asm _emit 0x8c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov esi, dword ptr [esp + 0x8c]
-    __asm _emit 0x8b __asm _emit 0xbc __asm _emit 0x24 __asm _emit 0x88 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edi, dword ptr [esp + 0x88]
-    __asm _emit 0x8b __asm _emit 0x9c __asm _emit 0x24 __asm _emit 0x84 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebx, dword ptr [esp + 0x84]
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x01  ; mov dword ptr [ecx], eax
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x04  ; mov dword ptr [ecx + 4], eax
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x08  ; mov dword ptr [ecx + 8], eax
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x0c  ; mov dword ptr [ecx + 0xc], eax
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0xc7 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x84 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x84], 0
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x10  ; mov dword ptr [ecx + 0x10], eax
-    __asm call dword ptr [IsBadReadPtr]  ; ff15a4721110
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; lea ecx, [esp + 0xc]
-    __asm _emit 0x75 __asm _emit 0x15  ; jne 0x10062adb
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x53  ; push ebx
-    __asm call asm_f_52ff5eed70
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; lea ecx, [esp + 0x10]
-    __asm call asm_f_663c37414d
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; lea ecx, [esp + 0xc]
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x7c __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov dword ptr [esp + 0x7c], 0xffffffff
-    __asm call asm_f_5b5d6acd91
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x74  ; mov ecx, dword ptr [esp + 0x74]
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x0d __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], ecx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x74  ; add esp, 0x74
-    __asm _emit 0xc3  ; ret 
+    ArchiveNameSha1 sha;
+    memset(digest, 0, 20);
+    if (IsBadReadPtr(data, length))
+        return;
+    sha.Input((const char*)data, length);
+    sha.Result(digest);
 }
 
 // 0x00062b00
@@ -216,33 +86,3 @@ char* ArchiveDigestToString(const DWORD* digest, char* output)
     return output;
 }
 
-// Exception handling for the transcribed functions (after every function, where the compiler puts its own; see tools: asmeh.py).
-extern "C" void __CxxFrameHandler();
-// 062950: exception handling (unwind funclets, handler stub, tables).
-extern "C" const void* const asm_t_115f28[9];
-#pragma code_seg(".text$x")
-extern "C" __declspec(naked) void asm_g_115f28()
-{
-    __asm _emit 0x8d __asm _emit 0x4d __asm _emit 0x8c  ; lea ecx, [ebp - 0x74]
-    __asm jmp asm_f_5b5d6acd91
-    __asm mov eax, offset asm_t_115f28 + 8
-    __asm jmp __CxxFrameHandler
-}
-#pragma code_seg()
-#pragma const_seg(".xdata$x")
-extern "C" const void* const asm_t_115f28[9] = {(const void*)0xffffffff, (const void*)asm_g_115f28, (const void*)0x19930520, (const void*)0x1, asm_t_115f28, (const void*)0x0, (const void*)0x0, (const void*)0x0, (const void*)0x0};
-#pragma const_seg()
-// 062a60: exception handling (unwind funclets, handler stub, tables).
-extern "C" const void* const asm_t_115f48[9];
-#pragma code_seg(".text$x")
-extern "C" __declspec(naked) void asm_g_115f48()
-{
-    __asm _emit 0x8d __asm _emit 0x4d __asm _emit 0x8c  ; lea ecx, [ebp - 0x74]
-    __asm jmp asm_f_5b5d6acd91
-    __asm mov eax, offset asm_t_115f48 + 8
-    __asm jmp __CxxFrameHandler
-}
-#pragma code_seg()
-#pragma const_seg(".xdata$x")
-extern "C" const void* const asm_t_115f48[9] = {(const void*)0xffffffff, (const void*)asm_g_115f48, (const void*)0x19930520, (const void*)0x1, asm_t_115f48, (const void*)0x0, (const void*)0x0, (const void*)0x0, (const void*)0x0};
-#pragma const_seg()

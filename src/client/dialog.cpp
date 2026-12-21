@@ -29,6 +29,42 @@ struct DialogControlAccess : CDXUTControl
     using CDXUTControl::m_height;
 };
 
+// Small DXUT accessors the original defines in this file (out of line;
+// nothing in samp.dll calls them).
+
+// 0x0006ee70
+int CDXUTListBoxDL::GetBorder()
+{
+    return border;
+}
+
+// 0x0006ee80
+int CDXUTListBoxDL::GetColumnCount()
+{
+    return columnCount;
+}
+
+// 0x0006ee90
+// Unchecked, including negative indices.
+int CDXUTListBoxDL::GetColumnWidth(int column)
+{
+    return columnWidths[column];
+}
+
+// 0x0006eea0
+void CUniBuffer::SetMaskText(bool bMask)
+{
+    m_nativeMaskText = bMask;
+}
+
+// 0x0006eeb0
+// Updates both mask flags, without invalidating the cached text analysis.
+void CDXUTEditBox::SetPasswordMode(bool enabled)
+{
+    m_nativeFlag126 = enabled;
+    m_Buffer.m_nativeMaskText = enabled;
+}
+
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
 {
@@ -1049,38 +1085,3 @@ __declspec(align(4)) BYTE g_legacyPlayerTagStorage[448] = {
     0x0D, 0x0D, 0x0D, 0x0D, 0x0D, 0x0D, 0x0D, 0x11, 0x0D, 0x0D, 0x0D, 0x0D, 0x0D, 0x0C, 0x0D, 0x0C
 };
 
-// Out-of-line accessors the original keeps (nothing calls them); transcribed (see tools: asmgen.py).
-// 0x0006ee70
-__declspec(naked) int CDXUTListBoxDL::GetBorder()
-{
-    __asm _emit 0x8b __asm _emit 0x81 __asm _emit 0x33 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [ecx + 0x133]
-    __asm _emit 0xc3  ; ret
-}
-// 0x0006ee80
-__declspec(naked) int CDXUTListBoxDL::GetColumnCount()
-{
-    __asm _emit 0x8b __asm _emit 0x41 __asm _emit 0x4d  ; mov eax, dword ptr [ecx + 0x4d]
-    __asm _emit 0xc3  ; ret
-}
-// 0x0006ee90
-__declspec(naked) int CDXUTListBoxDL::GetColumnWidth(int)
-{
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov eax, dword ptr [esp + 4]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x81 __asm _emit 0x51  ; mov eax, dword ptr [ecx + eax*4 + 0x51]
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-}
-// 0x0006eea0
-__declspec(naked) void CUniBuffer::SetMaskText(bool)
-{
-    __asm _emit 0x8a __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov al, byte ptr [esp + 4]
-    __asm _emit 0x88 __asm _emit 0x41 __asm _emit 0x12  ; mov byte ptr [ecx + 0x12], al
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-}
-// 0x0006eeb0
-__declspec(naked) void CDXUTEditBox::SetPasswordMode(bool)
-{
-    __asm _emit 0x8a __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov al, byte ptr [esp + 4]
-    __asm _emit 0x88 __asm _emit 0x81 __asm _emit 0x26 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [ecx + 0x126], al
-    __asm _emit 0x88 __asm _emit 0x41 __asm _emit 0x5f  ; mov byte ptr [ecx + 0x5f], al
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-}

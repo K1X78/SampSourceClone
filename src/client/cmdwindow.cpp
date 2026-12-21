@@ -389,7 +389,6 @@ __declspec(naked) void CInput::ProcessInput()
 
 // An empty function the original keeps here (nothing calls it).
 // 0x00068e70
-__declspec(naked) void CmdWindowEmptyCopy()
+void CmdWindowEmptyCopy()
 {
-    __asm _emit 0xc3  ; ret
 }

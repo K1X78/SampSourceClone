@@ -80,37 +80,19 @@ void GameDebugMoveToHeightmapBlock()
 
 // Ignores GTA result and returns raw collision-position Z, even on failure.
 // 0x0009dc80
-extern "C" void asm_f_51c1764c2e();
-#pragma comment(linker, "/alternatename:_asm_f_51c1764c2e=?GameProcessLineOfSightRaw@@YAEPBUCVector@@0PAXPAPAXKKKKKKKK@Z")
-__declspec(naked) float GameDebugGroundHeight(const CVector* position)
+float GameDebugGroundHeight(const CVector* position)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x40  ; sub esp, 0x40
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x44  ; mov eax, dword ptr [esp + 0x44]
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0x04  ; mov edx, dword ptr [eax + 4]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x1c  ; mov dword ptr [esp + 0x1c], ecx
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x64  ; lea ecx, [esp + 0x64]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; mov dword ptr [esp + 0x28], edx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x30  ; lea edx, [esp + 0x30]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x28  ; lea ecx, [esp + 0x28]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x38 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xc8 __asm _emit 0xc2  ; mov dword ptr [esp + 0x38], 0xc2c80000
-    __asm call asm_f_51c1764c2e
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x44  ; fld dword ptr [esp + 0x44]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x70  ; add esp, 0x70
-    __asm _emit 0xc3  ; ret 
+    // Cast a ray from the point straight down to z = -100. (x and y are
+    // copied as raw 32-bit words; the original does the same.)
+    DWORD x = *(const DWORD*)&position->x, y = *(const DWORD*)&position->y;
+    CVector end;
+    end.z = -100.0f;
+    *(DWORD*)&end.x = x;
+    *(DWORD*)&end.y = y;
+    BYTE collision[52];
+    // Native reuses the parameter slot as the hit-entity output.
+    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
+    return *(float*)(collision + 8);
 }
 
 // 0x0009dcd0

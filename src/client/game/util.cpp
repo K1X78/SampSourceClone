@@ -2984,8 +2984,8 @@ extern "C" char asm_d_4115e98341[];
 #pragma comment(linker, "/alternatename:_asm_d_4115e98341=?g_gameLineSphereResult@@3EA") // @0x102abe58
 extern "C" char asm_d_5e1798b102[];
 #pragma comment(linker, "/alternatename:_asm_d_5e1798b102=__real@3f000000") // @0x10117884
-// 0x00118490
-extern __declspec(selectany) const DWORD asm_d_86e4783a30 = 0x3fc00000;
+extern "C" char asm_d_86e4783a30[];
+#pragma comment(linker, "/alternatename:_asm_d_86e4783a30=__real@3fc00000") // @0x10118490
 extern "C" char asm_d_90e96a6137[];
 #pragma comment(linker, "/alternatename:_asm_d_90e96a6137=__real@3f800000") // @0x10117b9c
 extern "C" void asm_f_96e7b22a13();

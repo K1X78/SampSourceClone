@@ -76,6 +76,7 @@ set(SAMP_CLIENT_UI_SOURCES
     renderpanel.cpp
     objectedit.cpp
     d3dhook/ID3DXFontHook.cpp
+    d3dhook/screenshot.cpp
     d3dhook/IDirect3DDevice9Hook.cpp
 )
 set(SAMP_CLIENT_GAME_SOURCES
@@ -275,7 +276,7 @@ samp_vc71_precompile(samp_client_pch dxstdafx.h FORCED ${_pch_sources})
 # Sources sa-mp.vcproj builds with InlineFunctionExpansion="1" (/Ob1), chosen
 # per object by comparison with the official functions.
 set_property(SOURCE
-    config.cpp d3dhook/IDirect3DDevice9Hook.cpp dialog.cpp dllmain.cpp downloadwindow.cpp
+    config.cpp d3dhook/screenshot.cpp d3dhook/IDirect3DDevice9Hook.cpp dialog.cpp dllmain.cpp downloadwindow.cpp
     deathwindow.cpp filechecks.cpp archivesha1.cpp filehooks.cpp gui.cpp KeyPair.cpp licenseplate.cpp menu.cpp
     objectedit.cpp objectmaterialtext.cpp
     anticheat.cpp fontrender.cpp game/animation.cpp net/textdrawpool.cpp
@@ -354,10 +355,19 @@ target_link_libraries(samp_client_dll PRIVATE
 # samp.dll's CodeView record names the PDB of the original build tree; its
 # length sets where .rdata$r, .xdata$x and the import tables start.
 set(SAMP_PDB_DIR "c:/sampcvs/main/saco/Release" CACHE PATH "Directory of samp.pdb")
-file(MAKE_DIRECTORY "${SAMP_PDB_DIR}")
+# (on a macOS host it is a folder of the Wine prefix's C: drive, which
+# tools/macos/wine_tool.py creates)
+if(CMAKE_HOST_WIN32)
+    file(MAKE_DIRECTORY "${SAMP_PDB_DIR}")
+endif()
 set_target_properties(samp_client_dll PROPERTIES PDB_NAME samp PDB_OUTPUT_DIRECTORY "${SAMP_PDB_DIR}")
 # (again after CMake's own /pdb, which spells the drive in capitals)
-file(TO_NATIVE_PATH "${SAMP_PDB_DIR}/samp.pdb" _samp_pdb)
+if(CMAKE_HOST_WIN32)
+    file(TO_NATIVE_PATH "${SAMP_PDB_DIR}/samp.pdb" _samp_pdb)
+else()
+    # (a macOS host's TO_NATIVE_PATH splits "c:/..." at the colon)
+    string(REPLACE "/" "\\" _samp_pdb "${SAMP_PDB_DIR}/samp.pdb")
+endif()
 target_link_options(samp_client_dll PRIVATE "/PDB:${_samp_pdb}")
 target_link_options(samp_client_dll PRIVATE
     "/LIBPATH:${_samp_root}/third_party/detours"

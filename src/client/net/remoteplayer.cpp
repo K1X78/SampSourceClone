@@ -1874,79 +1874,26 @@ void CRemotePlayer::UpdateIncar(const void* data, DWORD timestamp)
 }
 
 // 0x00016f60
-extern "C" char asm_d_6bb765ddf4[];
-#pragma comment(linker, "/alternatename:_asm_d_6bb765ddf4=?g_pNetGame@@3PAXA") // @0x102aca24
-extern "C" void asm_f_ac697e1f4e();
-#pragma comment(linker, "/alternatename:_asm_f_ac697e1f4e=?IsInVehicle@CPed@@QAEHXZ")
-extern "C" void asm_f_b0e4d323cf();
-#pragma comment(linker, "/alternatename:_asm_f_b0e4d323cf=?OnEnterVehicle@CRemotePlayer@@QAEXXZ")
-__declspec(naked) void CRemotePlayer::UpdatePassenger(const void* data)
+void CRemotePlayer::UpdatePassenger(const void* data)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov eax, dword ptr [esp + 4]
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8b __asm _emit 0xd0  ; mov edx, eax
-    __asm _emit 0x8b __asm _emit 0x3a  ; mov edi, dword ptr [edx]
-    __asm _emit 0x8d __asm _emit 0x4e __asm _emit 0x24  ; lea ecx, [esi + 0x24]
-    __asm _emit 0x89 __asm _emit 0x39  ; mov dword ptr [ecx], edi
-    __asm _emit 0x8b __asm _emit 0x7a __asm _emit 0x04  ; mov edi, dword ptr [edx + 4]
-    __asm _emit 0x89 __asm _emit 0x79 __asm _emit 0x04  ; mov dword ptr [ecx + 4], edi
-    __asm _emit 0x8b __asm _emit 0x7a __asm _emit 0x08  ; mov edi, dword ptr [edx + 8]
-    __asm _emit 0x89 __asm _emit 0x79 __asm _emit 0x08  ; mov dword ptr [ecx + 8], edi
-    __asm _emit 0x8b __asm _emit 0x7a __asm _emit 0x0c  ; mov edi, dword ptr [edx + 0xc]
-    __asm _emit 0x89 __asm _emit 0x79 __asm _emit 0x0c  ; mov dword ptr [ecx + 0xc], edi
-    __asm _emit 0x8b __asm _emit 0x7a __asm _emit 0x10  ; mov edi, dword ptr [edx + 0x10]
-    __asm _emit 0x89 __asm _emit 0x79 __asm _emit 0x10  ; mov dword ptr [ecx + 0x10], edi
-    __asm _emit 0x8b __asm _emit 0x52 __asm _emit 0x14  ; mov edx, dword ptr [edx + 0x14]
-    __asm _emit 0x89 __asm _emit 0x51 __asm _emit 0x14  ; mov dword ptr [ecx + 0x14], edx
-    __asm _emit 0x66 __asm _emit 0x8b __asm _emit 0x08  ; mov cx, word ptr [eax]
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0x4e __asm _emit 0x02  ; mov word ptr [esi + 2], cx
-    __asm _emit 0x8a __asm _emit 0x50 __asm _emit 0x02  ; mov dl, byte ptr [eax + 2]
-    __asm _emit 0x80 __asm _emit 0xe2 __asm _emit 0x3f  ; and dl, 0x3f
-    __asm _emit 0x88 __asm _emit 0x56 __asm _emit 0x1b  ; mov byte ptr [esi + 0x1b], dl
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x91 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + 0x3de]
-    __asm _emit 0x66 __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x02  ; mov cx, word ptr [esi + 2]
-    __asm _emit 0x66 __asm _emit 0x81 __asm _emit 0xf9 __asm _emit 0xd0 __asm _emit 0x07  ; cmp cx, 0x7d0
-    __asm _emit 0x8b __asm _emit 0x52 __asm _emit 0x0c  ; mov edx, dword ptr [edx + 0xc]
-    __asm _emit 0x73 __asm _emit 0x17  ; jae 0x10016fd0
-    __asm _emit 0x0f __asm _emit 0xb7 __asm _emit 0xc9  ; movzx ecx, cx
-    __asm _emit 0x8b __asm _emit 0xbc __asm _emit 0x8a __asm _emit 0x74 __asm _emit 0x30 __asm _emit 0x00 __asm _emit 0x00  ; mov edi, dword ptr [edx + ecx*4 + 0x3074]
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm _emit 0x74 __asm _emit 0x09  ; je 0x10016fd0
-    __asm _emit 0x8b __asm _emit 0x94 __asm _emit 0x8a __asm _emit 0x34 __asm _emit 0x11 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [edx + ecx*4 + 0x1134]
-    __asm _emit 0xeb __asm _emit 0x02  ; jmp 0x10016fd2
-    __asm _emit 0x33 __asm _emit 0xd2  ; xor edx, edx
-    __asm _emit 0x89 __asm _emit 0x56 __asm _emit 0x08  ; mov dword ptr [esi + 8], edx
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0x48 __asm _emit 0x04  ; movzx ecx, byte ptr [eax + 4]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], ecx
-    __asm _emit 0xdb __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fild dword ptr [esp + 0xc]
-    __asm _emit 0xd9 __asm _emit 0x9e __asm _emit 0xb0 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; fstp dword ptr [esi + 0x1b0]
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0x50 __asm _emit 0x05  ; movzx edx, byte ptr [eax + 5]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], edx
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xc4 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x12  ; mov byte ptr [esi + 0x1c4], 0x12
-    __asm _emit 0xdb __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fild dword ptr [esp + 0xc]
-    __asm _emit 0xd9 __asm _emit 0x9e __asm _emit 0xac __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; fstp dword ptr [esi + 0x1ac]
-    __asm call dword ptr [GetTickCount]  ; ff154c721110
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x04  ; mov ecx, dword ptr [esi + 4]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc5 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x1c5], eax
-    __asm _emit 0xc6 __asm _emit 0x46 __asm _emit 0x18 __asm _emit 0x00  ; mov byte ptr [esi + 0x18], 0
-    __asm _emit 0x74 __asm _emit 0x10  ; je 0x10017027
-    __asm call asm_f_ac697e1f4e
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x10017027
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_b0e4d323cf
-    __asm _emit 0x80 __asm _emit 0x7e __asm _emit 0x1a __asm _emit 0x12  ; cmp byte ptr [esi + 0x1a], 0x12
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x10017031
-    __asm _emit 0xc6 __asm _emit 0x46 __asm _emit 0x1a __asm _emit 0x12  ; mov byte ptr [esi + 0x1a], 0x12
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
+    const LocalPassengerSyncData* sync = (const LocalPassengerSyncData*)data;
+    m_state.passenger = *sync;
+    m_state.vehicleId = sync->vehicle;
+    m_state.seat = sync->seat;
+    CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    m_state.vehicle = VEHICLE_POOL_GET_AT(pool, m_state.vehicleId);
+    m_state.reportedHealth = (float)sync->health;
+    m_state.reportedArmour = (float)sync->armour;
+    m_state.updateType = 18;
+    m_state.lastUpdateTick = GetTickCount();
+    m_state.specialAction = 0;
+    CPed* ped = m_state.ped;
+    if (ped && !ped->IsInVehicle())
+        OnEnterVehicle();
+    if (m_state.playerState != 18)
+        m_state.playerState = 18;
 }
+
 
 // 0x00017040
 void CRemotePlayer::Remove()

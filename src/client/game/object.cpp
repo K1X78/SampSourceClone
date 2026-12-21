@@ -1541,10 +1541,3 @@ void CObject::Draw()
     materialPassState = 1;
 }
 
-// Out-of-line copies the original keeps (nothing calls them); transcribed (see tools: asmgen.py).
-// 0x00017750
-__declspec(naked) void CObject::DisableCameraCollision()
-{
-    __asm _emit 0xc6 __asm _emit 0x41 __asm _emit 0x53 __asm _emit 0x01  ; mov byte ptr [ecx + 0x53], 1
-    __asm _emit 0xc3  ; ret
-}

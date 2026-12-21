@@ -1069,6 +1069,8 @@ protected:
 //-----------------------------------------------------------------------------
 class CUniBuffer
 {
+    // CDXUTEditBox::SetPasswordMode sets the mask flag directly.
+    friend class CDXUTEditBox;
 public:
     // 0x0009bbb0
     CUniBuffer( int nInitialSize = 1 );
