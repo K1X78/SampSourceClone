@@ -99,30 +99,6 @@ __declspec(selectany) DWORD g_clientIntegrityFrameFirst;
 // 0x002aca80
 __declspec(selectany) DWORD g_clientIntegrityFrameCounter;
 
-// 0x002aca88
-__declspec(selectany) double g_clientTimerPreviousSeconds;
-
-// 0x002aca90
-__declspec(selectany) __int64 g_clientTimerPreviousCounter;
-
-// 0x002aca98
-__declspec(selectany) DWORD g_clientTimerFlags;
-
-// 0x002acaa0
-__declspec(selectany) __int64 g_clientTimerFrequency;
-
-// 0x002acaa8
-__declspec(selectany) DWORD g_clientTimerUsePerformanceCounter;
-
-// 0x002acaac
-__declspec(selectany) DWORD g_clientTimerFrequencyAttempted;
-
-// 0x0011a920
-extern __declspec(selectany) const double g_clientTimerUnsignedBias = 4294967296.0;
-
-// 0x0011a930
-extern __declspec(selectany) const double g_clientTimerMillisecondScale = 0.001;
-
 
 // Native clock initialization, QPC delta and multimedia fallback; preserve ST0.
 

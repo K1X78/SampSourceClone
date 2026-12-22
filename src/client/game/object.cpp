@@ -1,78 +1,11 @@
 #include "game/object.h"
+#include "game/rw_types.h"
 #include "main.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
 // Only the observed RenderWare prefixes used by these callbacks are described.
 // The complete backend layouts and ownership remain outside these views.
-enum ObjectRwObservedFlags
-{
-    ObjectRwAtomicType = 1,
-    ObjectRwGeometryPrelit = 0x08,
-    ObjectRwGeometryModulateMaterialColor = 0x40
-};
-struct ObjectRwObjectPrefix
-{
-    BYTE type, subType, flags, privateFlags;
-    void* parent;
-};
-typedef char ObjectRwObjectExtent[(sizeof(ObjectRwObjectPrefix) == 8) ? 1 : -1];
-typedef char ObjectRwObjectParentOffset[(offsetof(ObjectRwObjectPrefix, parent) == 4) ? 1 : -1];
-struct ObjectRwTexturePrefix
-{
-    void* raster;
-    BYTE unknown04[0x4c];
-    // Whole raw filtering/addressing word; native increments all32 bits.
-    DWORD filterAddressing;
-};
-typedef char ObjectRwTextureRasterOffset[(offsetof(ObjectRwTexturePrefix, raster) == 0) ? 1 : -1];
-typedef char ObjectRwTextureFilterOffset[(offsetof(ObjectRwTexturePrefix, filterAddressing) == 0x50) ? 1 : -1];
-struct ObjectRwColor
-{
-    BYTE red, green, blue, alpha;
-};
-struct ObjectRwSurface
-{
-    float ambient, specular, diffuse;
-};
-struct ObjectRwMaterialPrefix
-{
-    void* texture;
-    ObjectRwColor color;
-    void* pipeline;
-    ObjectRwSurface surface;
-};
-struct ObjectRwMaterialListPrefix
-{
-    ObjectRwMaterialPrefix** materials;
-    int count;
-};
-struct ObjectRwGeometryPrefix
-{
-    BYTE unknown00[8];
-    DWORD flags;
-    BYTE unknown0c[20];
-    ObjectRwMaterialListPrefix materialList;
-};
-struct ObjectRwAtomicPrefix
-{
-    ObjectRwObjectPrefix object;
-    BYTE unknown08[0x10];
-    ObjectRwGeometryPrefix* geometry;
-};
-typedef char ObjectRwColorSize[(sizeof(ObjectRwColor) == 4) ? 1 : -1];
-typedef char ObjectRwSurfaceSize[(sizeof(ObjectRwSurface) == 12) ? 1 : -1];
-typedef char ObjectRwMaterialTextureOffset[(offsetof(ObjectRwMaterialPrefix, texture) == 0) ? 1 : -1];
-typedef char ObjectRwMaterialColorOffset[(offsetof(ObjectRwMaterialPrefix, color) == 4) ? 1 : -1];
-typedef char ObjectRwMaterialSurfaceOffsets[(offsetof(ObjectRwMaterialPrefix, surface.ambient) == 0xc && offsetof(ObjectRwMaterialPrefix, surface.specular) == 0x10 &&
-                                             offsetof(ObjectRwMaterialPrefix, surface.diffuse) == 0x14)
-                                                ? 1
-                                                : -1];
-typedef char ObjectRwGeometryOffsets[(offsetof(ObjectRwGeometryPrefix, flags) == 8 && offsetof(ObjectRwGeometryPrefix, materialList.materials) == 0x20 &&
-                                      offsetof(ObjectRwGeometryPrefix, materialList.count) == 0x24)
-                                         ? 1
-                                         : -1];
-typedef char ObjectRwAtomicGeometryOffset[(offsetof(ObjectRwAtomicPrefix, geometry) == 0x18) ? 1 : -1];
 #include "game/scripting.h"
 // 0x0011edfc
 extern __declspec(selectany) const Scripting::OpcodeInfo g_objectSetRotationCommand = {0x453, "ifff"}
@@ -140,7 +73,7 @@ extern DWORD g_commandObjectLighting = 0x1;
 void CObject::Add()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
         GameWorldAdd(m_pGameEntity);
 }
 
@@ -148,14 +81,14 @@ void CObject::Add()
 BOOL CObject::IsAdded()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    return m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40 && *(DWORD*)((BYTE*)m_pGameEntity + 0x18) && backendCreationMarker ? TRUE : FALSE;
+    return m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED && m_pGameEntity->rwObject && backendCreationMarker ? TRUE : FALSE;
 }
 
 // 0x000a79f0
 void CObject::Remove()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
         GameWorldRemove(m_pGameEntity);
 }
 
@@ -249,9 +182,9 @@ void CObject::SetAttachedVehicle(WORD id, const CVector* offset, const CVector* 
     }
     attachedVehicle = id;
     for (int i = 0; i < 3; ++i)
-        ((DWORD*)&attachmentOffset)[i] = *(const DWORD*)((const BYTE*)offset + i * 4);
+        ((DWORD*)&attachmentOffset)[i] = ((const DWORD*)offset)[i];
     for (int i = 0; i < 3; ++i)
-        ((DWORD*)&attachmentRotation)[i] = *(const DWORD*)((const BYTE*)rotation + i * 4);
+        ((DWORD*)&attachmentRotation)[i] = ((const DWORD*)rotation)[i];
 }
 
 // 0x000a7d90
@@ -268,10 +201,10 @@ void CObject::SetAttachedObject(WORD id, const CVector* offset, const CVector* r
     }
     attachedObject = id;
     for (int i = 0; i < 3; ++i)
-        ((DWORD*)&attachmentOffset)[i] = *(const DWORD*)((const BYTE*)offset + i * 4);
+        ((DWORD*)&attachmentOffset)[i] = ((const DWORD*)offset)[i];
     for (int i = 0; i < 2; ++i)
-        ((DWORD*)&attachmentRotation)[i] = *(const DWORD*)((const BYTE*)rotation + i * 4);
-    DWORD last = *(const DWORD*)((const BYTE*)rotation + 8);
+        ((DWORD*)&attachmentRotation)[i] = ((const DWORD*)rotation)[i];
+    DWORD last = ((const DWORD*)rotation)[2];
     attachmentRotationSync = flag;
     *(DWORD*)&attachmentRotation.z = last;
 }
@@ -358,12 +291,11 @@ BOOL CObject::IsMoving()
     {
         if (g_pNetGame)
         {
-            CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
-            BYTE* pool = (BYTE*)pools->objects;
-            // Native accepts id2100 as well; the adjacent-state layout is unproven.
-            if (pool && object <= 2100 && *(DWORD*)(pool + 4 + object * 4))
+            CNetGamePools* pools = g_pNetGame->pools;
+            CObjectPool* pool = pools->objects;
+            if (pool && object <= 2100 && pool->active[object])
             {
-                CObject* attached = *(CObject**)(pool + 0x20d4 + object * 4);
+                CObject* attached = pool->objects[object];
                 if (attached && (attached->motionFlags & 1))
                     return TRUE;
             }
@@ -378,140 +310,55 @@ BOOL CObject::IsMoving()
 }
 
 // 0x000a8120
-extern "C" char asm_d_2f4253bc7f[];
-#pragma comment(linker, "/alternatename:_asm_d_2f4253bc7f=?g_objectSharedMaterialTexture@@3PAXA") // @0x101e0498
-// 0x0011ee60
-extern __declspec(selectany) const char asm_d_e71a3f46a4[9] = "blanktex";
-extern "C" char asm_d_fd4553962f[];
-#pragma comment(linker, "/alternatename:_asm_d_fd4553962f=?g_pGame@@3PAVCGame@@A") // @0x102aca3c
-extern "C" void asm_f_0099a2fd98();
-#pragma comment(linker, "/alternatename:_asm_f_0099a2fd98=?ReleaseModel@CGame@@QAEXHE@Z")
-extern "C" void asm_f_1219fb49fa();
-#pragma comment(linker, "/alternatename:_asm_f_1219fb49fa=?IsModelAvailable@CGame@@QAEHH@Z")
-extern "C" void asm_f_1e20b226e4();
-#pragma comment(linker, "/alternatename:_asm_f_1e20b226e4=?GameLoadDictionaryTexture@@YAPAXPBD0@Z")
-extern "C" void asm_f_65487ebd00();
-#pragma comment(linker, "/alternatename:_asm_f_65487ebd00=?GameDestroyTextDrawTexture@@YAXPAX@Z")
-extern "C" void asm_f_6b172fa3c2();
-#pragma comment(linker, "/alternatename:_asm_f_6b172fa3c2=?RequestModel@CGame@@QAEXHH@Z")
-extern "C" void asm_f_81cac3ab16();
-#pragma comment(linker, "/alternatename:_asm_f_81cac3ab16=?LoadRequestedModels@CGame@@QAEXXZ")
-extern "C" void asm_f_a045c9b37d();
-#pragma comment(linker, "/alternatename:_asm_f_a045c9b37d=?GameGetModelReferenceCount@@YGGH@Z")
-extern "C" void asm_f_c6685f3b97();
-#pragma comment(linker, "/alternatename:_asm_f_c6685f3b97=?GameModelQueryB4170@@YGHH@Z")
-extern "C" void asm_f_fa302a2a81();
-#pragma comment(linker, "/alternatename:_asm_f_fa302a2a81=?GameLoadTextureDictionary@@YAHPBD0E@Z")
-__declspec(naked) void CObject::SetMaterial(int model, int index, const char* dictionary, const char* texture, DWORD color)
+void CObject::SetMaterial(int model, int index, const char* dictionary, const char* texture, DWORD color)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x8b __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x0c  ; mov ebx, dword ptr [esp + 0xc]
-    __asm _emit 0x83 __asm _emit 0xfb __asm _emit 0x10  ; cmp ebx, 0x10
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x8b __asm _emit 0xe9  ; mov ebp, ecx
-    __asm _emit 0x0f __asm _emit 0x8f __asm _emit 0x60 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jg 0x100a8291
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov esi, dword ptr [esp + 0x10]
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x33 __asm _emit 0xff  ; xor edi, edi
-    __asm _emit 0x3b __asm _emit 0xf7  ; cmp esi, edi
-    __asm _emit 0x7e __asm _emit 0x0e  ; jle 0x100a814b
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_c6685f3b97
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x44 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100a828f
-    __asm _emit 0x8b __asm _emit 0x84 __asm _emit 0x9d __asm _emit 0x17 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [ebp + ebx*4 + 0x217]
-    __asm _emit 0x3b __asm _emit 0xc7  ; cmp eax, edi
-    __asm _emit 0x74 __asm _emit 0x22  ; je 0x100a8178
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_65487ebd00
-    __asm _emit 0x8b __asm _emit 0x84 __asm _emit 0x9d __asm _emit 0x0b __asm _emit 0x11 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [ebp + ebx*4 + 0x110b]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x3b __asm _emit 0xc7  ; cmp eax, edi
-    __asm _emit 0x89 __asm _emit 0xbc __asm _emit 0x9d __asm _emit 0x17 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + ebx*4 + 0x217], edi
-    __asm _emit 0x74 __asm _emit 0x07  ; je 0x100a8178
-    __asm _emit 0x89 __asm _emit 0xbc __asm _emit 0x9d __asm _emit 0x0b __asm _emit 0x11 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + ebx*4 + 0x110b], edi
-    __asm _emit 0x3b __asm _emit 0xf7  ; cmp esi, edi
-    __asm _emit 0x0f __asm _emit 0x8e __asm _emit 0xb8 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jle 0x100a8238
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_1219fb49fa
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x51  ; jne 0x100a81e1
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_6b172fa3c2
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm call asm_f_81cac3ab16
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_1219fb49fa
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x28  ; jne 0x100a81e1
-    __asm mov ebx, dword ptr [Sleep]  ; 8b1d68721110
-    __asm _emit 0x90  ; nop 
-    __asm _emit 0x47  ; inc edi
-    __asm _emit 0x81 __asm _emit 0xff __asm _emit 0xfa __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; cmp edi, 0xfa
-    __asm _emit 0x7f __asm _emit 0x5c  ; jg 0x100a8225
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0xff __asm _emit 0xd3  ; call ebx
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_1219fb49fa
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0xe3  ; je 0x100a81c0
-    __asm _emit 0x8b __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; mov ebx, dword ptr [esp + 0x18]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; mov eax, dword ptr [esp + 0x20]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x1c  ; mov ecx, dword ptr [esp + 0x1c]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_1e20b226e4
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x89 __asm _emit 0x84 __asm _emit 0x9d __asm _emit 0x17 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + ebx*4 + 0x217], eax
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_a045c9b37d
-    __asm _emit 0x66 __asm _emit 0x85 __asm _emit 0xc0  ; test ax, ax
-    __asm _emit 0x75 __asm _emit 0x6d  ; jne 0x100a8272
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_1219fb49fa
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x5d  ; je 0x100a8272
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_0099a2fd98
-    __asm _emit 0xeb __asm _emit 0x4d  ; jmp 0x100a8272
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x18  ; mov edx, dword ptr [esp + 0x18]
-    __asm _emit 0xc7 __asm _emit 0x84 __asm _emit 0x95 __asm _emit 0x17 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + edx*4 + 0x217], 0
-    __asm _emit 0x8b __asm _emit 0xda  ; mov ebx, edx
-    __asm _emit 0xeb __asm _emit 0xc2  ; jmp 0x100a81fa
-    __asm _emit 0x75 __asm _emit 0x38  ; jne 0x100a8272
-    __asm mov eax, dword ptr [asm_d_2f4253bc7f]  ; a198041e10
-    __asm _emit 0x3b __asm _emit 0xc7  ; cmp eax, edi
-    __asm _emit 0x75 __asm _emit 0x28  ; jne 0x100a826b
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm push offset asm_d_e71a3f46a4  ; 6860ee1110
-    __asm push offset asm_d_e71a3f46a4  ; 6860ee1110
-    __asm call asm_f_fa302a2a81
-    __asm push offset asm_d_e71a3f46a4  ; 6860ee1110
-    __asm push offset asm_d_e71a3f46a4  ; 6860ee1110
-    __asm call asm_f_1e20b226e4
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x14  ; add esp, 0x14
-    __asm mov dword ptr [asm_d_2f4253bc7f], eax  ; a398041e10
-    __asm _emit 0x89 __asm _emit 0x84 __asm _emit 0x9d __asm _emit 0x17 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + ebx*4 + 0x217], eax
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x24  ; mov edx, dword ptr [esp + 0x24]
-    __asm _emit 0xb8 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, 1
-    __asm _emit 0x89 __asm _emit 0x94 __asm _emit 0x9d __asm _emit 0x57 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + ebx*4 + 0x257], edx
-    __asm _emit 0x89 __asm _emit 0x84 __asm _emit 0x9d __asm _emit 0xdb __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + ebx*4 + 0x2db], eax
-    __asm _emit 0x89 __asm _emit 0x85 __asm _emit 0x8b __asm _emit 0x11 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + 0x118b], eax
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
+    if (index > 16)
+        return;
+    if (model > 0 && !GameIsModelAvailable(model))
+        return;
+    if (materials.textures[index])
+    {
+        GameDestroyTextDrawTexture(materials.textures[index]);
+        IDirect3DTexture9* raster = materials.rasterTextures[index];
+        materials.textures[index] = 0;
+        if (raster)
+            materials.rasterTextures[index] = 0;
+    }
+    if (model > 0)
+    {
+        if (g_pGame->IsModelAvailable(model))
+            materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
+        else
+        {
+            g_pGame->RequestModel(model, 2);
+            g_pGame->LoadRequestedModels();
+            int waits = 0;
+            while (!g_pGame->IsModelAvailable(model))
+            {
+                if (++waits > 250)
+                    break;
+                Sleep(2);
+            }
+            if (waits > 250)
+                materials.textures[index] = 0;
+            else
+                materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
+        }
+        if (!GameGetModelReferenceCount(model) && g_pGame->IsModelAvailable(model))
+            g_pGame->ReleaseModel(model, 0);
+    }
+    else if (model == 0)
+    {
+        if (!g_objectSharedMaterialTexture)
+        {
+            GameLoadTextureDictionary("blanktex", "blanktex", 1);
+            g_objectSharedMaterialTexture = GameLoadDictionaryTexture("blanktex", "blanktex");
+        }
+        materials.textures[index] = g_objectSharedMaterialTexture;
+    }
+    materials.colors[index] = color;
+    materials.types[index] = 1;
+    hasMaterials = 1;
 }
 
 // 0x000a82a0
@@ -523,10 +370,10 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     if (*texture)
     {
         GameDestroyTextDrawTexture(*texture);
-        IDirect3DTexture9* raster = materials.rasterField34[index];
+        IDirect3DTexture9* raster = materials.rasterTextures[index];
         *texture = 0;
         if (raster)
-            materials.rasterField34[index] = 0;
+            materials.rasterTextures[index] = 0;
     }
     IDirect3DTexture9** rendered = &materials.renderedText[index];
     if (*rendered)
@@ -544,7 +391,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     *texture = GameRwCreateTexture(GameRwCreateRaster(2, 2, 0, 0));
     if (!*texture)
         return;
-    ++((ObjectRwTexturePrefix*)*texture)->filterAddressing;
+    ++((RwTexture*)*texture)->filterAddressing;
     *stored = (char*)calloc(1, strlen(text) + 1);
     strcpy(*stored, text);
     materials.textInfo[index].index = (BYTE)index;
@@ -558,225 +405,73 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     void* materialTexture = *texture;
     materials.colors[index] = 0;
     materials.types[index] = 2;
-    void* raster = ((ObjectRwTexturePrefix*)materialTexture)->raster;
+    void* raster = ((RwTexture*)materialTexture)->raster;
     if (raster)
-        materials.rasterField34[index] = (IDirect3DTexture9*)GameRwReadField34(raster);
+        materials.rasterTextures[index] = (IDirect3DTexture9*)GameRwGetRasterTexture(raster);
     hasMaterials = 1;
 }
 
-// 0x000a8430
-
-__declspec(naked) void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
+// An object has 16 material slots; a model's further materials stay as they are.
+inline int ClampMaterialCount(int count)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov eax, dword ptr [esp + 4]
-    __asm _emit 0x8a __asm _emit 0x08  ; mov cl, byte ptr [eax]
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x80 __asm _emit 0xf9 __asm _emit 0x01  ; cmp cl, 1
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0x70 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100a86b2
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x18  ; mov ecx, dword ptr [eax + 0x18]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x33 __asm _emit 0xdb  ; xor ebx, ebx
-    __asm _emit 0x3b __asm _emit 0xcb  ; cmp ecx, ebx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x61 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100a86b1
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x1c  ; mov edx, dword ptr [esp + 0x1c]
-    __asm _emit 0x3b __asm _emit 0xd3  ; cmp edx, ebx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x55 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100a86b1
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0x71 __asm _emit 0x24  ; mov esi, dword ptr [ecx + 0x24]
-    __asm _emit 0x83 __asm _emit 0xfe __asm _emit 0x10  ; cmp esi, 0x10
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x20  ; mov dword ptr [esp + 0x20], esi
-    __asm _emit 0x7e __asm _emit 0x0c  ; jle 0x100a8475
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20 __asm _emit 0x10 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x20], 0x10
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x20  ; mov esi, dword ptr [esp + 0x20]
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x33 __asm _emit 0xc9  ; xor ecx, ecx
-    __asm _emit 0x83 __asm _emit 0xfe __asm _emit 0x04  ; cmp esi, 4
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], ecx
-    __asm _emit 0xbd __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x3f  ; mov ebp, 0x3f800000
-    __asm _emit 0x0f __asm _emit 0x8c __asm _emit 0x9f __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jl 0x100a862a
-    __asm _emit 0xbf __asm _emit 0xb1 __asm _emit 0xfd __asm _emit 0xff __asm _emit 0xff  ; mov edi, 0xfffffdb1
-    __asm _emit 0x2b __asm _emit 0xfa  ; sub edi, edx
-    __asm _emit 0x89 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x18  ; mov dword ptr [esp + 0x18], edi
-    __asm _emit 0xbf __asm _emit 0xb5 __asm _emit 0xfd __asm _emit 0xff __asm _emit 0xff  ; mov edi, 0xfffffdb5
-    __asm _emit 0x2b __asm _emit 0xfa  ; sub edi, edx
-    __asm _emit 0x83 __asm _emit 0xc6 __asm _emit 0xfc  ; add esi, -4
-    __asm _emit 0x89 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x1c  ; mov dword ptr [esp + 0x1c], edi
-    __asm _emit 0xbf __asm _emit 0xa9 __asm _emit 0xfd __asm _emit 0xff __asm _emit 0xff  ; mov edi, 0xfffffda9
-    __asm _emit 0x2b __asm _emit 0xfa  ; sub edi, edx
-    __asm _emit 0xc1 __asm _emit 0xee __asm _emit 0x02  ; shr esi, 2
-    __asm _emit 0x46  ; inc esi
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], esi
-    __asm _emit 0xc1 __asm _emit 0xe6 __asm _emit 0x02  ; shl esi, 2
-    __asm _emit 0x8d __asm _emit 0x8a __asm _emit 0x57 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; lea ecx, [edx + 0x257]
-    __asm _emit 0x89 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], edi
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], esi
-    __asm _emit 0xeb __asm _emit 0x0a  ; jmp 0x100a84d0
-    __asm _emit 0x8b __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x24  ; mov edi, dword ptr [esp + 0x24]
-    __asm _emit 0x8d __asm _emit 0x9b __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; lea ebx, [ebx]
-    __asm _emit 0x8d __asm _emit 0x34 __asm _emit 0x0f  ; lea esi, [edi + ecx]
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x8b __asm _emit 0x7f __asm _emit 0x20  ; mov edi, dword ptr [edi + 0x20]
-    __asm _emit 0x8b __asm _emit 0x34 __asm _emit 0x3e  ; mov esi, dword ptr [esi + edi]
-    __asm _emit 0x3b __asm _emit 0xf3  ; cmp esi, ebx
-    __asm _emit 0x74 __asm _emit 0x3d  ; je 0x100a851d
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0xc0  ; mov edi, dword ptr [ecx - 0x40]
-    __asm _emit 0x3b __asm _emit 0xfb  ; cmp edi, ebx
-    __asm _emit 0x74 __asm _emit 0x0c  ; je 0x100a84f3
-    __asm _emit 0x89 __asm _emit 0x3e  ; mov dword ptr [esi], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcb __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cb], 1
-    __asm _emit 0x39 __asm _emit 0x19  ; cmp dword ptr [ecx], ebx
-    __asm _emit 0x74 __asm _emit 0x26  ; je 0x100a851d
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x4f __asm _emit 0x08 __asm _emit 0x40  ; or dword ptr [edi + 8], 0x40
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x67 __asm _emit 0x08 __asm _emit 0xf7  ; and dword ptr [edi + 8], 0xfffffff7
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x0c  ; mov dword ptr [esi + 0xc], ebp
-    __asm _emit 0x89 __asm _emit 0x5e __asm _emit 0x10  ; mov dword ptr [esi + 0x10], ebx
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x14  ; mov dword ptr [esi + 0x14], ebp
-    __asm _emit 0x8b __asm _emit 0x39  ; mov edi, dword ptr [ecx]
-    __asm _emit 0x89 __asm _emit 0x7e __asm _emit 0x04  ; mov dword ptr [esi + 4], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcf __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cf], 1
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x18  ; mov esi, dword ptr [eax + 0x18]
-    __asm _emit 0x8b __asm _emit 0x7e __asm _emit 0x20  ; mov edi, dword ptr [esi + 0x20]
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x24  ; mov esi, dword ptr [esp + 0x24]
-    __asm _emit 0x03 __asm _emit 0xf1  ; add esi, ecx
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x37 __asm _emit 0x04  ; mov esi, dword ptr [edi + esi + 4]
-    __asm _emit 0x3b __asm _emit 0xf3  ; cmp esi, ebx
-    __asm _emit 0x74 __asm _emit 0x3f  ; je 0x100a8570
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0xc4  ; mov edi, dword ptr [ecx - 0x3c]
-    __asm _emit 0x3b __asm _emit 0xfb  ; cmp edi, ebx
-    __asm _emit 0x74 __asm _emit 0x0c  ; je 0x100a8544
-    __asm _emit 0x89 __asm _emit 0x3e  ; mov dword ptr [esi], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcb __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cb], 1
-    __asm _emit 0x39 __asm _emit 0x59 __asm _emit 0x04  ; cmp dword ptr [ecx + 4], ebx
-    __asm _emit 0x74 __asm _emit 0x27  ; je 0x100a8570
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x4f __asm _emit 0x08 __asm _emit 0x40  ; or dword ptr [edi + 8], 0x40
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x67 __asm _emit 0x08 __asm _emit 0xf7  ; and dword ptr [edi + 8], 0xfffffff7
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x0c  ; mov dword ptr [esi + 0xc], ebp
-    __asm _emit 0x89 __asm _emit 0x5e __asm _emit 0x10  ; mov dword ptr [esi + 0x10], ebx
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x14  ; mov dword ptr [esi + 0x14], ebp
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0x04  ; mov edi, dword ptr [ecx + 4]
-    __asm _emit 0x89 __asm _emit 0x7e __asm _emit 0x04  ; mov dword ptr [esi + 4], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcf __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cf], 1
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x18  ; mov esi, dword ptr [eax + 0x18]
-    __asm _emit 0x8b __asm _emit 0x76 __asm _emit 0x20  ; mov esi, dword ptr [esi + 0x20]
-    __asm _emit 0x03 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x18  ; add esi, dword ptr [esp + 0x18]
-    __asm _emit 0x8b __asm _emit 0x34 __asm _emit 0x0e  ; mov esi, dword ptr [esi + ecx]
-    __asm _emit 0x3b __asm _emit 0xf3  ; cmp esi, ebx
-    __asm _emit 0x74 __asm _emit 0x3f  ; je 0x100a85c0
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0xc8  ; mov edi, dword ptr [ecx - 0x38]
-    __asm _emit 0x3b __asm _emit 0xfb  ; cmp edi, ebx
-    __asm _emit 0x74 __asm _emit 0x0c  ; je 0x100a8594
-    __asm _emit 0x89 __asm _emit 0x3e  ; mov dword ptr [esi], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcb __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cb], 1
-    __asm _emit 0x39 __asm _emit 0x59 __asm _emit 0x08  ; cmp dword ptr [ecx + 8], ebx
-    __asm _emit 0x74 __asm _emit 0x27  ; je 0x100a85c0
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x4f __asm _emit 0x08 __asm _emit 0x40  ; or dword ptr [edi + 8], 0x40
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x67 __asm _emit 0x08 __asm _emit 0xf7  ; and dword ptr [edi + 8], 0xfffffff7
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x0c  ; mov dword ptr [esi + 0xc], ebp
-    __asm _emit 0x89 __asm _emit 0x5e __asm _emit 0x10  ; mov dword ptr [esi + 0x10], ebx
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x14  ; mov dword ptr [esi + 0x14], ebp
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0x08  ; mov edi, dword ptr [ecx + 8]
-    __asm _emit 0x89 __asm _emit 0x7e __asm _emit 0x04  ; mov dword ptr [esi + 4], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcf __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cf], 1
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x18  ; mov esi, dword ptr [eax + 0x18]
-    __asm _emit 0x8b __asm _emit 0x76 __asm _emit 0x20  ; mov esi, dword ptr [esi + 0x20]
-    __asm _emit 0x03 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x1c  ; add esi, dword ptr [esp + 0x1c]
-    __asm _emit 0x8b __asm _emit 0x34 __asm _emit 0x0e  ; mov esi, dword ptr [esi + ecx]
-    __asm _emit 0x3b __asm _emit 0xf3  ; cmp esi, ebx
-    __asm _emit 0x74 __asm _emit 0x3f  ; je 0x100a8610
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0xcc  ; mov edi, dword ptr [ecx - 0x34]
-    __asm _emit 0x3b __asm _emit 0xfb  ; cmp edi, ebx
-    __asm _emit 0x74 __asm _emit 0x0c  ; je 0x100a85e4
-    __asm _emit 0x89 __asm _emit 0x3e  ; mov dword ptr [esi], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcb __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cb], 1
-    __asm _emit 0x39 __asm _emit 0x59 __asm _emit 0x0c  ; cmp dword ptr [ecx + 0xc], ebx
-    __asm _emit 0x74 __asm _emit 0x27  ; je 0x100a8610
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x4f __asm _emit 0x08 __asm _emit 0x40  ; or dword ptr [edi + 8], 0x40
-    __asm _emit 0x8b __asm _emit 0x78 __asm _emit 0x18  ; mov edi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x67 __asm _emit 0x08 __asm _emit 0xf7  ; and dword ptr [edi + 8], 0xfffffff7
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x0c  ; mov dword ptr [esi + 0xc], ebp
-    __asm _emit 0x89 __asm _emit 0x5e __asm _emit 0x10  ; mov dword ptr [esi + 0x10], ebx
-    __asm _emit 0x89 __asm _emit 0x6e __asm _emit 0x14  ; mov dword ptr [esi + 0x14], ebp
-    __asm _emit 0x8b __asm _emit 0x79 __asm _emit 0x0c  ; mov edi, dword ptr [ecx + 0xc]
-    __asm _emit 0x89 __asm _emit 0x7e __asm _emit 0x04  ; mov dword ptr [esi + 4], edi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcf __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cf], 1
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x14  ; mov esi, dword ptr [esp + 0x14]
-    __asm _emit 0x83 __asm _emit 0xc1 __asm _emit 0x10  ; add ecx, 0x10
-    __asm _emit 0x4e  ; dec esi
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], esi
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xa4 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff  ; jne 0x100a84c6
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x28  ; mov esi, dword ptr [esp + 0x28]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x3b __asm _emit 0xce  ; cmp ecx, esi
-    __asm _emit 0x0f __asm _emit 0x8d __asm _emit 0x7c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jge 0x100a86ae
-    __asm _emit 0x8d __asm _emit 0xbc __asm _emit 0x8a __asm _emit 0x57 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; lea edi, [edx + ecx*4 + 0x257]
-    __asm _emit 0xb9 __asm _emit 0xa9 __asm _emit 0xfd __asm _emit 0xff __asm _emit 0xff  ; mov ecx, 0xfffffda9
-    __asm _emit 0x2b __asm _emit 0xca  ; sub ecx, edx
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], ecx
-    __asm _emit 0x2b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; sub esi, dword ptr [esp + 0x10]
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x28  ; mov dword ptr [esp + 0x28], esi
-    __asm _emit 0x8d __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x00  ; lea esp, [esp]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x18  ; mov ecx, dword ptr [eax + 0x18]
-    __asm _emit 0x8b __asm _emit 0x49 __asm _emit 0x20  ; mov ecx, dword ptr [ecx + 0x20]
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x24  ; mov esi, dword ptr [esp + 0x24]
-    __asm _emit 0x03 __asm _emit 0xcf  ; add ecx, edi
-    __asm _emit 0x8b __asm _emit 0x0c __asm _emit 0x31  ; mov ecx, dword ptr [ecx + esi]
-    __asm _emit 0x3b __asm _emit 0xcb  ; cmp ecx, ebx
-    __asm _emit 0x74 __asm _emit 0x3d  ; je 0x100a86a0
-    __asm _emit 0x8b __asm _emit 0x77 __asm _emit 0xc0  ; mov esi, dword ptr [edi - 0x40]
-    __asm _emit 0x3b __asm _emit 0xf3  ; cmp esi, ebx
-    __asm _emit 0x74 __asm _emit 0x0c  ; je 0x100a8676
-    __asm _emit 0x89 __asm _emit 0x31  ; mov dword ptr [ecx], esi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcb __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cb], 1
-    __asm _emit 0x39 __asm _emit 0x1f  ; cmp dword ptr [edi], ebx
-    __asm _emit 0x74 __asm _emit 0x26  ; je 0x100a86a0
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x18  ; mov esi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x4e __asm _emit 0x08 __asm _emit 0x40  ; or dword ptr [esi + 8], 0x40
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x18  ; mov esi, dword ptr [eax + 0x18]
-    __asm _emit 0x83 __asm _emit 0x66 __asm _emit 0x08 __asm _emit 0xf7  ; and dword ptr [esi + 8], 0xfffffff7
-    __asm _emit 0x89 __asm _emit 0x69 __asm _emit 0x0c  ; mov dword ptr [ecx + 0xc], ebp
-    __asm _emit 0x89 __asm _emit 0x59 __asm _emit 0x10  ; mov dword ptr [ecx + 0x10], ebx
-    __asm _emit 0x89 __asm _emit 0x69 __asm _emit 0x14  ; mov dword ptr [ecx + 0x14], ebp
-    __asm _emit 0x8b __asm _emit 0x37  ; mov esi, dword ptr [edi]
-    __asm _emit 0x89 __asm _emit 0x71 __asm _emit 0x04  ; mov dword ptr [ecx + 4], esi
-    __asm _emit 0xc7 __asm _emit 0x82 __asm _emit 0xcf __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [edx + 0x1cf], 1
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x28  ; mov ecx, dword ptr [esp + 0x28]
-    __asm _emit 0x83 __asm _emit 0xc7 __asm _emit 0x04  ; add edi, 4
-    __asm _emit 0x49  ; dec ecx
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x28  ; mov dword ptr [esp + 0x28], ecx
-    __asm _emit 0x75 __asm _emit 0xa2  ; jne 0x100a8650
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x10  ; add esp, 0x10
-    __asm _emit 0xc3  ; ret 
+    if (count > 16)
+        count = 16;
+    return count;
+}
+
+// 0x000a8430
+void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
+{
+    RpAtomic* a = (RpAtomic*)atomic;
+    CObject* state = (CObject*)object;
+    if (a->object.type != RW_OBJECT_ATOMIC)
+        return atomic;
+    if (a->geometry)
+    {
+        if (state)
+        {
+            int count = ClampMaterialCount(a->geometry->materialList.count);
+            for (int i = 0; i < count; ++i)
+            {
+                RpMaterial* material = a->geometry->materialList.materials[i];
+                if (!material)
+                    continue;
+                RwTexture* texture = (RwTexture*)state->materials.textures[i];
+                if (texture)
+                {
+                    material->texture = texture;
+                    state->materials.texturesChanged = 1;
+                }
+                if (state->materials.colors[i])
+                {
+                    a->geometry->flags |= RP_GEOMETRY_MODULATE_MATERIAL_COLOR;
+                    a->geometry->flags &= ~RP_GEOMETRY_PRELIT;
+                    material->surface.ambient = 1.0f;
+                    material->surface.specular = 0.0f;
+                    material->surface.diffuse = 1.0f;
+                    memcpy(&material->color, &state->materials.colors[i], sizeof(material->color));
+                    state->materials.colorsChanged = 1;
+                }
+            }
+        }
+    }
+    return atomic;
 }
 
 // 0x000a86c0
 void* __cdecl ObjectSaveMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType || !a->geometry)
+    RpAtomic* a = (RpAtomic*)atomic;
+    if (a->object.type != RW_OBJECT_ATOMIC || !a->geometry)
         return atomic;
     CObject* state = (CObject*)object;
     if (!state)
         return atomic;
-    int count = a->geometry->materialList.count;
-    if (count > 16)
-        count = 16;
+    int count = ClampMaterialCount(a->geometry->materialList.count);
     state->materials.savedGeometryFlags = a->geometry->flags;
     for (int i = 0; i < count; ++i)
     {
-        ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
+        RpMaterial* material = a->geometry->materialList.materials[i];
         if (!material)
             continue;
         state->materials.savedTextures[i] = material->texture;
@@ -789,22 +484,20 @@ void* __cdecl ObjectSaveMaterials(void* atomic, void* object)
 // 0x000a8740
 void* __cdecl ObjectRestoreMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType || !a->geometry)
+    RpAtomic* a = (RpAtomic*)atomic;
+    if (a->object.type != RW_OBJECT_ATOMIC || !a->geometry)
         return atomic;
     CObject* state = (CObject*)object;
     if (!state)
         return atomic;
-    int count = a->geometry->materialList.count;
-    if (count > 16)
-        count = 16;
+    int count = ClampMaterialCount(a->geometry->materialList.count);
     for (int i = 0; i < count; ++i)
     {
-        ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
+        RpMaterial* material = a->geometry->materialList.materials[i];
         if (!material)
             continue;
         if (state->materials.textures[i] && material->texture != state->materials.savedTextures[i])
-            material->texture = state->materials.savedTextures[i];
+            material->texture = (RwTexture*)state->materials.savedTextures[i];
         if (state->materials.colorsChanged && state->materials.colors[i])
             memcpy(&material->color, &state->materials.savedColors[i], sizeof(material->color));
     }
@@ -817,7 +510,6 @@ void* __cdecl ObjectRestoreMaterials(void* atomic, void* object)
 // 0x000a87f0
 void CObject::ProcessMaterials()
 {
-    BYTE* state = (BYTE*)this;
     if (!hasMaterials)
         return;
     BYTE* rw = (BYTE*)GetRwObject();
@@ -826,7 +518,7 @@ void CObject::ProcessMaterials()
     if (materials.rwObject != rw)
     {
         materials.snapshotValid = 0;
-        void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+        void* frame = ((RwObject*)rw)->parent;
         if (!frame)
             return;
         GameRwForAllFrameObjects(frame, ObjectSaveMaterials, this);
@@ -835,8 +527,8 @@ void CObject::ProcessMaterials()
         return;
     }
     g_deviceMaterialOverrideEnabled = 1;
-    g_deviceMaterialOverrides = state;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    g_deviceMaterialOverrides = this;
+    void* frame = ((RwObject*)rw)->parent;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectApplyMaterials, this);
 }
@@ -934,7 +626,7 @@ void CObject::ProcessFrameObjectsOnce()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw || materials.frameObjectsProcessed)
         return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((RwObject*)rw)->parent;
     if (!frame)
         return;
     GameRwForAllFrameObjects(frame, ObjectFrameIdentity, this);
@@ -945,9 +637,9 @@ void CObject::ProcessFrameObjectsOnce()
 // 0x000a8b50
 void CObject::Render()
 {
-    if (!m_pEntity)
+    if (!m_pGameEntity)
         return;
-    DWORD vtable = m_pEntity->vtable;
+    DWORD vtable = m_pGameEntity->vtable;
     if (vtable == 0x863c40)
         return;
     DWORD table = vtable;
@@ -969,11 +661,11 @@ void CObject::Render()
 // 0x000a8b90
 void CObject::ClearModelFlag0()
 {
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
     {
-        BYTE* info = (BYTE*)GameGetModelInfo(modelIndex);
+        GtaModelInfo* info = (GtaModelInfo*)GameGetModelInfo(modelIndex);
         if (info)
-            *(DWORD*)(info + 0x12) &= 0xfffffffe;
+            *(DWORD*)&info->flags &= ~1;
     }
 }
 
@@ -981,7 +673,7 @@ void CObject::ClearModelFlag0()
 void CObject::UpdateCachedCentre()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
     {
         CMatrix matrix;
         GetMatrix(&matrix);
@@ -1001,10 +693,10 @@ void CObject::UpdateCachedCentre()
 // 0x000a8c30
 void CObject::SetupLighting()
 {
-    if (m_pEntity && m_pEntity->vtable != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
     {
-        *(DWORD*)((BYTE*)m_pGameEntity + 0x1c) |= 0x10000000;
-        DWORD table = m_pEntity->vtable;
+        m_pGameEntity->entityFlags |= GTA_ENTITY_LIGHT_OBJECT;
+        DWORD table = m_pGameEntity->vtable;
         void* backend = m_pGameEntity;
         // GTA SetupLighting(slot19); reload backend after publishing bLightObject.
         // clang-format off
@@ -1023,9 +715,9 @@ void CObject::SetupLighting()
 // 0x000a8c70
 void CObject::RemoveLighting()
 {
-    if (m_pEntity && m_pEntity->vtable != 0x863c40 && lightingPassEntered)
+    if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED && lightingPassEntered)
     {
-        DWORD table = m_pEntity->vtable;
+        DWORD table = m_pGameEntity->vtable;
         void* backend = m_pGameEntity;
         // GTA RemoveLighting(slot20), with native callee-popped reset word1.
         // clang-format off
@@ -1043,18 +735,18 @@ void CObject::RemoveLighting()
 // 0x000a8cc0
 bool CObject::HasRwFrameFlag8()
 {
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40)
+    if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
         return false;
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw)
         return false;
     // Native follows parent, then requires an atomic (type1), not a frame(type0).
     // Preserve that unusual path instead of treating the parent as a normal RwFrame.
-    ObjectRwAtomicPrefix* parent = (ObjectRwAtomicPrefix*)((ObjectRwObjectPrefix*)rw)->parent;
-    if (!parent || parent->object.type != ObjectRwAtomicType)
+    RpAtomic* parent = (RpAtomic*)((RwObject*)rw)->parent;
+    if (!parent || parent->object.type != RW_OBJECT_ATOMIC)
         return false;
-    ObjectRwGeometryPrefix* geometry = parent->geometry;
-    if (geometry && (geometry->flags & ObjectRwGeometryPrelit))
+    RpGeometry* geometry = parent->geometry;
+    if (geometry && (geometry->flags & RP_GEOMETRY_PRELIT))
         return true;
     return false;
 }
@@ -1089,7 +781,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         visibilityStartHour = firstHour;
         visibilityEndHour = lastHour;
     }
-    if (!GameModelQueryB4170(model))
+    if (!GameIsModelAvailable(model))
         model = 18631;
     void* info = GameGetModelInfo(model);
     drawLast = (GameGetModelFlagsByte(model) >> 1) & 1;
@@ -1106,7 +798,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         *(BYTE*)0x46977f = 0x7d;
     if (handle && GamePoolObjectGetAt(handle))
     {
-        m_pGameEntity = GamePoolObjectGetAt(handle);
+        m_pGameEntity = (GtaPhysical*)GamePoolObjectGetAt(handle);
         m_nHandle = handle;
         backendCreationMarker = 1;
         motionFlags = 0;
@@ -1155,7 +847,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         materials.textProcessed[i] = 0;
         memset(&materials.textInfo[i], 0, sizeof(materials.textInfo[i]));
         materials.text[i] = 0;
-        materials.rasterField34[i] = 0;
+        materials.rasterTextures[i] = 0;
         materials.renderedText[i] = 0;
     }
 }
@@ -1164,10 +856,9 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
 // 0x000a9cf0 scalar deleting destructor
 CObject::~CObject()
 {
-    BYTE* state = (BYTE*)this;
-    m_pGameEntity = GamePoolObjectGetAt(m_nHandle);
+    m_pGameEntity = (GtaPhysical*)GamePoolObjectGetAt(m_nHandle);
     // Native deliberately skips resource cleanup with no valid backend or on quit.
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40 || g_clientQuitRequested)
+    if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED || g_clientQuitRequested)
         return;
     if (GetRwObject())
         DeleteRwObject();
@@ -1184,10 +875,10 @@ CObject::~CObject()
             if (*texture && *texture != g_objectSharedMaterialTexture)
             {
                 GameDestroyTextDrawTexture(*texture);
-                IDirect3DTexture9* raster = materials.rasterField34[i];
+                IDirect3DTexture9* raster = materials.rasterTextures[i];
                 *texture = 0;
                 if (raster)
-                    materials.rasterField34[i] = 0;
+                    materials.rasterTextures[i] = 0;
             }
             char** text = &materials.text[i];
             if (*text)
@@ -1196,7 +887,7 @@ CObject::~CObject()
                 *text = 0;
             }
         }
-        if (g_deviceMaterialOverrides == state)
+        if (g_deviceMaterialOverrides == this)
         {
             g_deviceMaterialOverrides = 0;
             g_deviceMaterialOverrideEnabled = 0;
@@ -1262,7 +953,7 @@ void CObject::Process(float elapsedSeconds)
     {
         if (!g_pNetGame)
             return;
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CNetGamePools* pools = g_pNetGame->pools;
         CVehiclePool* pool = pools->vehicles;
         if (!pool || vehicle >= 2000 || !pool->m_bNotEmpty[vehicle])
             return;
@@ -1276,7 +967,7 @@ void CObject::Process(float elapsedSeconds)
     {
         if (!g_pNetGame)
             return;
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CNetGamePools* pools = g_pNetGame->pools;
         CObjectPool* pool = pools->objects;
         if (!pool)
             return;
@@ -1433,7 +1124,7 @@ void CObject::Move(float positionX, float positionY, float positionZ, float spee
     moveDistance = GetDistanceToPoint(targetMatrix.position.x, targetMatrix.position.y, targetMatrix.position.z);
     if (g_pNetGame)
     {
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CNetGamePools* pools = g_pNetGame->pools;
         CPlayerPool* players = pools->players;
         if (players)
             players->GetLocalPlayer()->ProcessSurfing();
@@ -1467,7 +1158,7 @@ void CObject::AfterMaterialRender()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw || materials.rwObject != rw)
         return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((RwObject*)rw)->parent;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectRestoreMaterials, this);
 }
@@ -1497,10 +1188,10 @@ void CObject::ConstructMaterialText()
 void CObject::Draw()
 {
     // GTA SA virtual address: excluded backend vtable.
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40 || !GetRwObject())
+    if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED || !GetRwObject())
         return;
     UpdateCachedCentre();
-    CCamera* camera = *(CCamera**)((BYTE*)g_pGame + 4);
+    CCamera* camera = g_pGame->GetCamera();
     CVector* centre = &worldCentre;
     float* radius = &collisionRadius;
     if (!(camera->GetDistanceToPoint(centre) < *radius) && !GameTestCameraSphere(centre, *radius))

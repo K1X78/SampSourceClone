@@ -5,8 +5,11 @@ struct IDirect3DDevice9;
 class CSrvNetStats
 {
 public:
-    // Observed allocation extent, not a complete recovered interface.
-    BYTE nativeState[0x18];
+    // Only set by the constructor: 0.3.DL doesn't draw these statistics.
+    DWORD bytesReceived, bytesSent;
+    DWORD updateTime;
+    DWORD receiveRate, sendRate;
+    IDirect3DDevice9* device;
     CSrvNetStats(IDirect3DDevice9* device);
     void Draw();
 };

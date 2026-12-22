@@ -26,25 +26,25 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
         free(colors);
         colors = 0;
     }
-    if (unknown20)
+    if (nightColors)
     {
-        free(unknown20);
-        unknown20 = 0;
+        free(nightColors);
+        nightColors = 0;
     }
     hasColors = 1;
-    unknown1b = 1;
+    hasNightColors = 1;
     colors = calloc(vertexCount, 4);
-    unknown20 = calloc(vertexCount, 4);
+    nightColors = calloc(vertexCount, 4);
     for (DWORD i = 0; i != (DWORD)vertexCount; ++i)
     {
         ((BYTE*)colors)[i * 4] = first[0];
         ((BYTE*)colors)[i * 4 + 1] = first[1];
         ((BYTE*)colors)[i * 4 + 2] = first[2];
         ((BYTE*)colors)[i * 4 + 3] = first[3];
-        ((BYTE*)unknown20)[i * 4] = second[0];
-        ((BYTE*)unknown20)[i * 4 + 1] = second[1];
-        ((BYTE*)unknown20)[i * 4 + 2] = second[2];
-        ((BYTE*)unknown20)[i * 4 + 3] = second[3];
+        ((BYTE*)nightColors)[i * 4] = second[0];
+        ((BYTE*)nightColors)[i * 4 + 1] = second[1];
+        ((BYTE*)nightColors)[i * 4 + 2] = second[2];
+        ((BYTE*)nightColors)[i * 4 + 3] = second[3];
     }
     return 1;
 }
@@ -93,7 +93,7 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     skin.boneCount = input->ReadByte();
     skin.usedBoneCount = input->ReadByte();
     skin.maxWeights = input->ReadByte();
-    skin.unknown3 = input->ReadByte();
+    skin.padding = input->ReadByte();
     if (skin.boneCount >= 64 || skin.usedBoneCount > skin.boneCount)
         return false;
     skin.usedBones = calloc(skin.usedBoneCount, 1);
@@ -104,10 +104,10 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     input->Read(skin.weights, (DWORD)vertexCount * 16);
     skin.matrices = calloc(skin.boneCount, 64);
     input->Read(skin.matrices, (DWORD)skin.boneCount * 64);
-    skin.unknown14 = input->ReadDword();
-    skin.unknown18 = input->ReadDword();
-    skin.unknown1c = input->ReadDword();
-    if (skin.unknown14 > 0 || skin.unknown18 > 0 || skin.unknown1c > 0)
+    skin.boneLimit = input->ReadDword();
+    skin.skinMeshCount = input->ReadDword();
+    skin.runCount = input->ReadDword();
+    if (skin.boneLimit > 0 || skin.skinMeshCount > 0 || skin.runCount > 0)
         return false;
     return true;
 }
@@ -191,18 +191,18 @@ bool CModelGeometry::CopySecondaryColors(CModelGeometry* other)
 {
     if (!other->HasVertexColors())
         return false;
-    if (unknown20)
+    if (nightColors)
     {
-        free(unknown20);
-        unknown20 = 0;
+        free(nightColors);
+        nightColors = 0;
     }
-    unknown20 = calloc(vertexCount, 4);
-    memcpy(unknown20, colors, (DWORD)vertexCount * 4);
+    nightColors = calloc(vertexCount, 4);
+    memcpy(nightColors, colors, (DWORD)vertexCount * 4);
     int count = other->GetVertexCount();
     if (count > vertexCount)
         count = vertexCount;
-    memcpy(unknown20, other->GetVertexColors(), (DWORD)count * 4);
-    unknown1b = 1;
+    memcpy(nightColors, other->GetVertexColors(), (DWORD)count * 4);
+    hasNightColors = 1;
     modified = 1;
     return true;
 }
@@ -217,7 +217,7 @@ CModelFileChunk* CModelGeometry::BuildChunk()
     if (structure)
         delete structure;
     AppendChunk(chunk, material);
-    if (unknown20)
+    if (nightColors)
     {
         CModelFileChunk* secondary = new CModelFileChunk;
         secondary->type = 0x253f2f9;
@@ -226,7 +226,7 @@ CModelFileChunk* CModelGeometry::BuildChunk()
             DWORD marker = 0x37505050;
             secondary->stream.Write(&marker, 4);
         }
-        secondary->stream.Write(unknown20, (DWORD)vertexCount * 4);
+        secondary->stream.Write(nightColors, (DWORD)vertexCount * 4);
         secondary->UpdateLength();
         RemoveExtension(0x253f2f9);
         AppendChunk(extension, secondary);
@@ -248,16 +248,16 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
             extension->stream.Read(header, 12);
             if (header[0] == 0x50e)
             {
-                unknown60 = 1;
-                unknown61 = extension->stream.ReadDword();
-                unknown65 = extension->stream.ReadDword();
-                unknown69 = extension->stream.ReadDword();
-                if (unknown65 >= 100000)
+                hasMeshes = 1;
+                meshFlags = extension->stream.ReadDword();
+                binMeshCount = extension->stream.ReadDword();
+                meshIndexCount = extension->stream.ReadDword();
+                if (binMeshCount >= 100000)
                 {
                     SetError(0xabe5);
                     return false;
                 }
-                for (DWORD i = 0; i < unknown65; ++i)
+                for (DWORD i = 0; i < binMeshCount; ++i)
                 {
                     CModelMesh* mesh = (CModelMesh*)calloc(1, 12);
                     mesh->indexCount = extension->stream.ReadDword();
@@ -273,16 +273,16 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
             {
                 if (((header[1] - 4) >> 2) == (DWORD)vertexCount)
                 {
-                    unknown1b = 1;
+                    hasNightColors = 1;
                     extension->stream.Skip(4);
-                    unknown20 = calloc(vertexCount, 4);
-                    if (!unknown20 || extension->stream.Remaining() < (DWORD)vertexCount * 4)
+                    nightColors = calloc(vertexCount, 4);
+                    if (!nightColors || extension->stream.Remaining() < (DWORD)vertexCount * 4)
                     {
                         SetError(0xabe1);
                         SetDetail(0x253f2f9);
                         return false;
                     }
-                    extension->stream.Read(unknown20, (DWORD)vertexCount * 4);
+                    extension->stream.Read(nightColors, (DWORD)vertexCount * 4);
                 }
             }
             else if (header[0] == 0x116)
@@ -317,384 +317,130 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
 }
 
 // 0x000bd180
-extern "C" void asm_f_6f9d6c65d9();
-#pragma comment(linker, "/alternatename:_asm_f_6f9d6c65d9=_free")
-extern "C" void asm_f_7b33741db4();
-#pragma comment(linker, "/alternatename:_asm_f_7b33741db4=?AddRecord@?$CRecordArray@PAUCModelMaterialRecord@@@@QAEHPAUCModelMaterialRecord@@@Z")
-extern "C" void asm_f_ae67ee6164();
-#pragma comment(linker, "/alternatename:_asm_f_ae67ee6164=?Read@CModelFileStream@@QAEKPAXK@Z")
-extern "C" void asm_f_e28d246cb1();
-#pragma comment(linker, "/alternatename:_asm_f_e28d246cb1=?Skip@CModelFileStream@@QAEKK@Z")
-extern "C" void asm_f_f0601a856a();
-#pragma comment(linker, "/alternatename:_asm_f_f0601a856a=_calloc")
-__declspec(naked) bool CModelGeometry::ReadMaterial(CModelFileStream* input)
+bool CModelGeometry::ReadMaterial(CModelFileStream* input)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x50  ; sub esp, 0x50
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8b __asm _emit 0xe9  ; mov ebp, ecx
-    __asm _emit 0x68 __asm _emit 0xa4 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; push 0xa4
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x89 __asm _emit 0x6c __asm _emit 0x24 __asm _emit 0x18  ; mov dword ptr [esp + 0x18], ebp
-    __asm call asm_f_f0601a856a
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x68  ; mov esi, dword ptr [esp + 0x68]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x3c  ; lea eax, [esp + 0x3c]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], edi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x38 __asm _emit 0x01  ; cmp dword ptr [esp + 0x38], 1
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xf8 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd5b6
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x3c __asm _emit 0x1c  ; cmp dword ptr [esp + 0x3c], 0x1c
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xed __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd5b6
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x68  ; lea ecx, [esp + 0x68]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x33 __asm _emit 0xdb  ; xor ebx, ebx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x64  ; mov edx, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x68  ; lea eax, [esp + 0x68]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x17  ; mov dword ptr [edi], edx
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x64  ; mov ecx, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x68  ; lea edx, [esp + 0x68]
-    __asm _emit 0x89 __asm _emit 0x4f __asm _emit 0x04  ; mov dword ptr [edi + 4], ecx
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x64  ; mov eax, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x68  ; lea ecx, [esp + 0x68]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x47 __asm _emit 0x08  ; mov dword ptr [edi + 8], eax
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x64  ; mov edx, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x68  ; lea eax, [esp + 0x68]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x57 __asm _emit 0x0c  ; mov dword ptr [edi + 0xc], edx
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x64  ; mov ecx, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x68  ; lea edx, [esp + 0x68]
-    __asm _emit 0x89 __asm _emit 0x4f __asm _emit 0x10  ; mov dword ptr [edi + 0x10], ecx
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x64  ; mov eax, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x68  ; lea ecx, [esp + 0x68]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x47 __asm _emit 0x14  ; mov dword ptr [edi + 0x14], eax
-    __asm _emit 0x89 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x6c  ; mov dword ptr [esp + 0x6c], ebx
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x47 __asm _emit 0x0c  ; mov eax, dword ptr [edi + 0xc]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x64  ; mov edx, dword ptr [esp + 0x64]
-    __asm _emit 0xbb __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebx, 2
-    __asm _emit 0x3b __asm _emit 0xc3  ; cmp eax, ebx
-    __asm _emit 0x89 __asm _emit 0x57 __asm _emit 0x18  ; mov dword ptr [edi + 0x18], edx
-    __asm _emit 0x76 __asm _emit 0x29  ; jbe 0x100bd2af
-    __asm _emit 0x8b __asm _emit 0x45 __asm _emit 0x02  ; mov eax, dword ptr [ebp + 2]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd294
-    __asm _emit 0xc7 __asm _emit 0x45 __asm _emit 0x02 __asm _emit 0xe8 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + 2], 0xabe8
-    __asm _emit 0x8b __asm _emit 0x47 __asm _emit 0x0c  ; mov eax, dword ptr [edi + 0xc]
-    __asm _emit 0x89 __asm _emit 0x45 __asm _emit 0x06  ; mov dword ptr [ebp + 6], eax
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x33 __asm _emit 0xed  ; xor ebp, ebp
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x04 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100bd3bd
-    __asm _emit 0x83 __asm _emit 0xc7 __asm _emit 0x20  ; add edi, 0x20
-    __asm _emit 0x8d __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x00  ; lea esp, [esp]
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x58  ; lea ecx, [esp + 0x58]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x54 __asm _emit 0x06  ; cmp dword ptr [esp + 0x54], 6
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xcf __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd3a8
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x4c  ; lea edx, [esp + 0x4c]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x48 __asm _emit 0x01  ; cmp dword ptr [esp + 0x48], 1
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xc4 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd4b6
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x4c __asm _emit 0x04  ; cmp dword ptr [esp + 0x4c], 4
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xb9 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd4b6
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x68  ; lea eax, [esp + 0x68]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x6c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x6c], 0
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x64  ; mov ecx, dword ptr [esp + 0x64]
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; lea edx, [esp + 0x28]
-    __asm _emit 0x89 __asm _emit 0x4f __asm _emit 0xfc  ; mov dword ptr [edi - 4], ecx
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x39 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x24  ; cmp dword ptr [esp + 0x24], ebx
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0x52 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd484
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; mov eax, dword ptr [esp + 0x28]
-    __asm _emit 0x83 __asm _emit 0xf8 __asm _emit 0x20  ; cmp eax, 0x20
-    __asm _emit 0x0f __asm _emit 0x87 __asm _emit 0x45 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; ja 0x100bd484
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; lea eax, [esp + 0x28]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x39 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x24  ; cmp dword ptr [esp + 0x24], ebx
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xf2 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd452
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; mov eax, dword ptr [esp + 0x28]
-    __asm _emit 0x83 __asm _emit 0xf8 __asm _emit 0x20  ; cmp eax, 0x20
-    __asm _emit 0x0f __asm _emit 0x87 __asm _emit 0xe5 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; ja 0x100bd452
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4f __asm _emit 0x20  ; lea ecx, [edi + 0x20]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x1c  ; lea edx, [esp + 0x1c]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x18 __asm _emit 0x03  ; cmp dword ptr [esp + 0x18], 3
-    __asm _emit 0x75 __asm _emit 0x12  ; jne 0x100bd3a0
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; mov eax, dword ptr [esp + 0x1c]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x12  ; je 0x100bd3a8
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_e28d246cb1
-    __asm _emit 0xeb __asm _emit 0x08  ; jmp 0x100bd3a8
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; mov eax, dword ptr [esp + 0x1c]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x78  ; jne 0x100bd420
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov eax, dword ptr [esp + 0x10]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x0c  ; mov ecx, dword ptr [eax + 0xc]
-    __asm _emit 0x45  ; inc ebp
-    __asm _emit 0x83 __asm _emit 0xc7 __asm _emit 0x44  ; add edi, 0x44
-    __asm _emit 0x3b __asm _emit 0xe9  ; cmp ebp, ecx
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0x05 __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; jne 0x100bd2c0
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x1c  ; lea edx, [esp + 0x1c]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x83 __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x18 __asm _emit 0x03  ; cmp dword ptr [esp + 0x18], 3
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xc2 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd598
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; mov eax, dword ptr [esp + 0x1c]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x69 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100bd54d
-    __asm _emit 0x6a __asm _emit 0x0c  ; push 0xc
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x34  ; lea eax, [esp + 0x34]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_ae67ee6164
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x30  ; mov eax, dword ptr [esp + 0x30]
-    __asm _emit 0x83 __asm _emit 0xef __asm _emit 0x0c  ; sub edi, 0xc
-    __asm _emit 0x3d __asm _emit 0xfc __asm _emit 0xf2 __asm _emit 0x53 __asm _emit 0x02  ; cmp eax, 0x253f2fc
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xe4 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100bd4e8
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x04  ; mov eax, dword ptr [esi + 4]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; mov edx, dword ptr [esp + 0x34]
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x08  ; mov ecx, dword ptr [esi + 8]
-    __asm _emit 0x03 __asm _emit 0xc2  ; add eax, edx
-    __asm _emit 0x3b __asm _emit 0xc1  ; cmp eax, ecx
-    __asm _emit 0x0f __asm _emit 0x83 __asm _emit 0x24 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jae 0x100bd53c
-    __asm _emit 0x89 __asm _emit 0x46 __asm _emit 0x04  ; mov dword ptr [esi + 4], eax
-    __asm _emit 0xe9 __asm _emit 0x23 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jmp 0x100bd543
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x02  ; mov ecx, dword ptr [eax + 2]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd432
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x02 __asm _emit 0xe7 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 2], 0xabe7
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x06 __asm _emit 0x07 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 6], 7
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x02  ; mov ecx, dword ptr [eax + 2]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd464
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x02 __asm _emit 0xe7 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 2], 0xabe7
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov edx, dword ptr [esp + 0x10]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x06 __asm _emit 0x06 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 6], 6
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x02  ; mov ecx, dword ptr [eax + 2]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd496
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x02 __asm _emit 0xe7 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 2], 0xabe7
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x06 __asm _emit 0x05 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 6], 5
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov eax, dword ptr [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x02  ; mov ecx, dword ptr [eax + 2]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd4c8
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x02 __asm _emit 0xe7 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 2], 0xabe7
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x06 __asm _emit 0x04 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 6], 4
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x3d __asm _emit 0xf6 __asm _emit 0xf2 __asm _emit 0x53 __asm _emit 0x02  ; cmp eax, 0x253f2f6
-    __asm _emit 0x75 __asm _emit 0x15  ; jne 0x100bd504
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x04  ; mov eax, dword ptr [esi + 4]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; mov edx, dword ptr [esp + 0x34]
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x08  ; mov ecx, dword ptr [esi + 8]
-    __asm _emit 0x03 __asm _emit 0xc2  ; add eax, edx
-    __asm _emit 0x3b __asm _emit 0xc1  ; cmp eax, ecx
-    __asm _emit 0x73 __asm _emit 0x3d  ; jae 0x100bd53c
-    __asm _emit 0x89 __asm _emit 0x46 __asm _emit 0x04  ; mov dword ptr [esi + 4], eax
-    __asm _emit 0xeb __asm _emit 0x3f  ; jmp 0x100bd543
-    __asm _emit 0x3d __asm _emit 0x20 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x120
-    __asm _emit 0x75 __asm _emit 0x15  ; jne 0x100bd520
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x04  ; mov eax, dword ptr [esi + 4]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; mov edx, dword ptr [esp + 0x34]
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x08  ; mov ecx, dword ptr [esi + 8]
-    __asm _emit 0x03 __asm _emit 0xc2  ; add eax, edx
-    __asm _emit 0x3b __asm _emit 0xc1  ; cmp eax, ecx
-    __asm _emit 0x73 __asm _emit 0x21  ; jae 0x100bd53c
-    __asm _emit 0x89 __asm _emit 0x46 __asm _emit 0x04  ; mov dword ptr [esi + 4], eax
-    __asm _emit 0xeb __asm _emit 0x23  ; jmp 0x100bd543
-    __asm _emit 0x3d __asm _emit 0x35 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x135
-    __asm _emit 0x75 __asm _emit 0x43  ; jne 0x100bd56a
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x04  ; mov eax, dword ptr [esi + 4]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; mov edx, dword ptr [esp + 0x34]
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x08  ; mov ecx, dword ptr [esi + 8]
-    __asm _emit 0x03 __asm _emit 0xc2  ; add eax, edx
-    __asm _emit 0x3b __asm _emit 0xc1  ; cmp eax, ecx
-    __asm _emit 0x73 __asm _emit 0x05  ; jae 0x100bd53c
-    __asm _emit 0x89 __asm _emit 0x46 __asm _emit 0x04  ; mov dword ptr [esi + 4], eax
-    __asm _emit 0xeb __asm _emit 0x07  ; jmp 0x100bd543
-    __asm _emit 0xc6 __asm _emit 0x46 __asm _emit 0x0c __asm _emit 0x01  ; mov byte ptr [esi + 0xc], 1
-    __asm _emit 0x89 __asm _emit 0x4e __asm _emit 0x04  ; mov dword ptr [esi + 4], ecx
-    __asm _emit 0x2b __asm _emit 0xfa  ; sub edi, edx
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0x97 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff  ; jne 0x100bd3e4
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov edx, dword ptr [esp + 0x10]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x83 __asm _emit 0xc1 __asm _emit 0x58  ; add ecx, 0x58
-    __asm call asm_f_7b33741db4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x51 __asm _emit 0x02  ; mov edx, dword ptr [ecx + 2]
-    __asm _emit 0x85 __asm _emit 0xd2  ; test edx, edx
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd57c
-    __asm _emit 0xc7 __asm _emit 0x41 __asm _emit 0x02 __asm _emit 0xe2 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ecx + 2], 0xabe2
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x06  ; mov dword ptr [ecx + 6], eax
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x02  ; mov ecx, dword ptr [eax + 2]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd5aa
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x02 __asm _emit 0xe7 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 2], 0xabe7
-    __asm _emit 0xc7 __asm _emit 0x40 __asm _emit 0x06 __asm _emit 0x08 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [eax + 6], 8
-    __asm _emit 0xe9 __asm _emit 0xe4 __asm _emit 0xfc __asm _emit 0xff __asm _emit 0xff  ; jmp 0x100bd29a
-    __asm _emit 0x8b __asm _emit 0x45 __asm _emit 0x02  ; mov eax, dword ptr [ebp + 2]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x07  ; jne 0x100bd5c4
-    __asm _emit 0xc7 __asm _emit 0x45 __asm _emit 0x02 __asm _emit 0xe7 __asm _emit 0xab __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + 2], 0xabe7
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm _emit 0xc7 __asm _emit 0x45 __asm _emit 0x06 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [ebp + 6], 9
-    __asm _emit 0x74 __asm _emit 0x09  ; je 0x100bd5d8
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_6f9d6c65d9
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
+    CModelMaterialRecord* record = (CModelMaterialRecord*)calloc(1, 0xa4);
+    MaterialChunkHeader header, texture, flagsHeader, string, ending, nested;
+    input->Read(&header, 12);
+    if (header.type == 1 && header.length == 28)
+    {
+        record->flags = input->ReadDword();
+        record->color = input->ReadDword();
+        record->unused = input->ReadDword();
+        record->textureCount = input->ReadDword();
+        record->ambient = input->ReadFloat();
+        record->specular = input->ReadFloat();
+        record->diffuse = input->ReadFloat();
+        if (record->textureCount > 2)
+        {
+            SetError(0xabe8);
+            SetDetail(record->textureCount);
+            free(record);
+            return false;
+        }
+        for (DWORD i = 0; i != record->textureCount; ++i)
+        {
+            input->Read(&texture, 12);
+            if (texture.type == 6)
+            {
+                input->Read(&flagsHeader, 12);
+                if (flagsHeader.type != 1 || flagsHeader.length != 4)
+                {
+                    SetError(0xabe7);
+                    SetDetail(4);
+                    free(record);
+                    return false;
+                }
+                record->textures[i].flags = input->ReadDword();
+                input->Read(&string, 12);
+                if (string.type != 2 || string.length > 32)
+                {
+                    SetError(0xabe7);
+                    SetDetail(5);
+                    free(record);
+                    return false;
+                }
+                input->Read(record->textures[i].name, string.length);
+                input->Read(&string, 12);
+                if (string.type != 2 || string.length > 32)
+                {
+                    SetError(0xabe7);
+                    SetDetail(6);
+                    free(record);
+                    return false;
+                }
+                input->Read(record->textures[i].mask, string.length);
+                input->Read(&ending, 12);
+                if (ending.type == 3)
+                {
+                    if (ending.length)
+                        input->Skip(ending.length);
+                }
+                else if (ending.length)
+                {
+                    SetError(0xabe7);
+                    SetDetail(7);
+                    free(record);
+                    return false;
+                }
+            }
+        }
+        input->Read(&ending, 12);
+        if (ending.type == 3)
+        {
+            DWORD remaining = ending.length;
+            while (remaining)
+            {
+                input->Read(&nested, 12);
+                remaining -= 12;
+                if (nested.type == 0x253f2fc)
+                {
+                    input->Skip(nested.length);
+                    remaining -= nested.length;
+                    continue;
+                }
+                if (nested.type == 0x253f2f6)
+                {
+                    input->Skip(nested.length);
+                    remaining -= nested.length;
+                    continue;
+                }
+                if (nested.type == 0x120)
+                {
+                    input->Skip(nested.length);
+                    remaining -= nested.length;
+                    continue;
+                }
+                if (nested.type == 0x135)
+                {
+                    input->Skip(nested.length);
+                    remaining -= nested.length;
+                    continue;
+                }
+                SetError(0xabe2);
+                SetDetail(nested.type);
+                free(record);
+                return false;
+            }
+            materials.AddRecord(record);
+            return true;
+        }
+        else
+        {
+            SetError(0xabe7);
+            SetDetail(8);
+            free(record);
+            return false;
+        }
+    }
+    else
+    {
+        SetError(0xabe7);
+        SetDetail(9);
+        if (record)
+            free(record);
+        return false;
+    }
 }
 
 // 0x000bd5f0
@@ -833,6 +579,3 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
     }
     return true;
 }
-
-// Keeps the record-array insert that the transcribed material reader calls.
-template int CRecordArray<CModelMaterialRecord*>::AddRecord(CModelMaterialRecord*);

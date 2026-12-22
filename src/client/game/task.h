@@ -12,7 +12,7 @@ public:
     BOOL m_bSelfCreated;
     CPed* m_pPlayerPed;
     BYTE* m_pTaskType;
-    __declspec(noinline) CTask();
+    CTask();
     CTask(DWORD size);
     CTask(BYTE* task);
     virtual ~CTask();

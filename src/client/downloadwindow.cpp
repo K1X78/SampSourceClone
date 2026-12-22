@@ -33,106 +33,99 @@ extern __declspec(selectany) const char g_downloadCaptionFormat[38] = "Updating 
 extern __declspec(selectany) const float g_downloadKilobytesPerByte = 0.0009765625f;
 
 // 0x0006a190
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-int __stdcall OfficialUnused_0006a190(int, int, int)
+// Not called.
+BOOL CDownloadWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
-    return 0;
+    return FALSE;
 }
 
 // 0x0006a1a0
 void CDownloadWindow::ResetFonts()
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    ((CDXUTDialog*)state[10])->SetSize(state[5], state[6]);
+    dialog->SetSize(width, height);
     RECT client;
     GetClientRect(g_inputGameWindow, &client);
-    int x = client.right / 2 - (int)state[5] / 2;
-    int y = client.bottom / 2 - (int)state[6] / 2;
-    state[3] = x;
-    state[4] = y;
-    ((CDXUTDialog*)state[10])->SetLocation(x, y);
-    state[9] = state[6] - ((CDXUTDialog*)state[10])->GetCaptionHeight();
+    int x = client.right / 2 - width / 2;
+    int y = client.bottom / 2 - height / 2;
+    left = x;
+    top = y;
+    dialog->SetLocation(x, y);
+    contentHeight = height - dialog->GetCaptionHeight();
     FontSize measured = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
     // The list box fills the dialog below the header row.
-    DWORD* layout = state;
-    ((CDXUTControl*)layout[11])->SetLocation(2, measured.cy + 2);
-    ((CDXUTControl*)layout[11])->SetSize(layout[5] - 4, layout[9] - measured.cy - 4);
+    list->SetLocation(2, measured.cy + 2);
+    list->SetSize(width - 4, contentHeight - measured.cy - 4);
 }
 
 // 0x0006a280
 void CDownloadWindow::GetRect(RECT* out)
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    out->left = state[3];
-    out->right = (LONG)(state[5] + (DWORD)out->left);
-    out->top = state[4];
-    out->bottom = (LONG)(state[6] + (DWORD)out->top);
+    out->left = left;
+    out->right = (LONG)(width + (DWORD)out->left);
+    out->top = top;
+    out->bottom = (LONG)(height + (DWORD)out->top);
 }
 
 // 0x0006a2b0
-void CDownloadWindow::Show(DWORD mode)
+void CDownloadWindow::Show(DWORD fileCount)
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    state[0x94] = mode;
+    totalFiles = fileCount;
     FontSize measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
-    ((CDXUTDialog*)state[10])->SetCaptionText(g_downloadWindowTitle);
-    ((CDXUTDialog*)state[10])->EnableCaption(true);
-    ((CDXUTDialog*)state[10])->SetCaptionHeight(measured.cy + 4);
-    ((CDXUTDialog*)state[10])->EnableKeyboardInput(false);
-    ((CDXUTDialog*)state[10])->EnableMouseInput(false);
-    ((CDXUTDialog*)state[10])->SetVisible(true);
-    if (state[11])
+    dialog->SetCaptionText(g_downloadWindowTitle);
+    dialog->EnableCaption(true);
+    dialog->SetCaptionHeight(measured.cy + 4);
+    dialog->EnableKeyboardInput(false);
+    dialog->EnableMouseInput(false);
+    dialog->SetVisible(true);
+    if (list)
     {
-        ((CDXUTControl*)state[11])->SetVisible(true);
-        ((CDXUTControl*)state[11])->SetEnabled(true);
+        list->SetVisible(true);
+        list->SetEnabled(true);
     }
     ResetFonts();
-    state[12] = 1;
+    visible = TRUE;
 }
 
 // 0x0006a350
 void CDownloadWindow::Draw()
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    if (!state[12])
+    if (!visible)
         return;
-    CDXUTDialog* dialog = (CDXUTDialog*)state[10];
     if (dialog)
         dialog->OnRender(10.0f);
     RECT rect;
     GetRect(&rect);
-    rect.top = (LONG)((DWORD)rect.top + ((CDXUTDialog*)state[10])->GetCaptionHeight() + 3);
+    rect.top = (LONG)((DWORD)rect.top + dialog->GetCaptionHeight() + 3);
     rect.left = (LONG)((DWORD)rect.left + 16);
     // Native signed count is live and unbounded; three columns are initialized by construction.
-    for (int column = 0; column < (LONG)state[13]; column++)
+    for (int column = 0; column < columnCount; column++)
     {
-        g_deviceFonts->DrawLittleText(0, (const char*)((BYTE*)this) + 0x38 + column * 129, rect, 0x120, 0xffa9c4e4, TRUE);
-        rect.left = (LONG)((DWORD)rect.left + *(DWORD*)(((BYTE*)this) + 0x23c + column * 4));
+        g_deviceFonts->DrawLittleText(0, columnNames[column], rect, 0x120, 0xffa9c4e4, TRUE);
+        rect.left = (LONG)((DWORD)rect.left + (DWORD)columnWidths[column]);
     }
 }
 
 // 0x0006a500
-void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
+void CDownloadWindow::ResetDialogControls(CDXUTDialog* newDialog)
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    state[10] = (DWORD)dialog;
-    if (!dialog)
+    dialog = newDialog;
+    if (!newDialog)
         return;
-    CDXUTListBoxDL* created = new CDXUTListBoxDL((CDXUTDialog*)state[10]);
-    state[11] = (DWORD)created;
-    ((CDXUTDialog*)state[10])->AddControl(created);
-    ((CDXUTControl*)state[11])->SetLocation(2, 2);
-    ((CDXUTControl*)state[11])->SetSize((LONG)(state[5] - 4), (LONG)(state[6] - 35));
-    ((CDXUTControl*)state[11])->OnInit();
-    ((CDXUTControl*)state[11])->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
-    ((CDXUTControl*)state[11])->SetEnabled(false);
-    ((CDXUTControl*)state[11])->SetVisible(false);
-    created = (CDXUTListBoxDL*)state[11];
+    CDXUTListBoxDL* created = new CDXUTListBoxDL(dialog);
+    list = created;
+    dialog->AddControl(created);
+    list->SetLocation(2, 2);
+    list->SetSize((LONG)(width - 4), (LONG)(height - 35));
+    list->OnInit();
+    list->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    list->SetEnabled(false);
+    list->SetVisible(false);
+    created = list;
     created->SetColumnCount(2);
-    created = (CDXUTListBoxDL*)state[11];
-    created->SetColumnWidth(0, state[0x8f]);
-    created = (CDXUTListBoxDL*)state[11];
-    created->SetColumnWidth(1, state[0x90]);
+    created = list;
+    created->SetColumnWidth(0, columnWidths[0]);
+    created = list;
+    created->SetColumnWidth(1, columnWidths[1]);
 }
 
 // 0x0006a610
@@ -147,25 +140,22 @@ int CDownloadWindow::FindRecord(DWORD id)
 // 0x0006a6e0
 void CDownloadWindow::ClearRecords()
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    int count = (int)state[1];
+    int count = GetRecordCount();
     for (int i = 0; i < count; i++)
-        if ((DWORD)i < state[1])
+    {
+        DownloadRecord* record = GetRecord(i);
+        if (record)
         {
-            DownloadRecord* record = ((DownloadRecord**)state[0])[i];
-            if (record)
-            {
-                free(record);
-                RemoveRecord(i);
-            }
+            free(record);
+            RemoveRecord(i);
         }
-    ((CDXUTListBoxDL*)state[11])->RemoveAllItems();
+    }
+    list->RemoveAllItems();
 }
 
 // 0x0006a720
 void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail)
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
     int index = FindRecord(id);
     DownloadRecord* record;
     DWORD delta;
@@ -184,13 +174,13 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
             _snprintf(text, 64, g_downloadModel);
         else
             _snprintf(text, 64, g_downloadTexture);
-        ((CDXUTListBoxDL*)state[11])->AddItem(text, (void*)0xffffffff, -1);
+        list->AddItem(text, (void*)0xffffffff, -1);
         record->row = GetRecordCount();
         AddRecord(record);
         _snprintf(text, 64, g_downloadIdFormat, id);
-        ((CDXUTListBoxDL*)state[11])->SetSubItemText(record->row, 0, text);
-        ((CDXUTListBoxDL*)state[11])->SelectItem(record->row);
-        ((CDXUTListBoxDL*)state[11])->GetItem(record->row)->flag = true;
+        list->SetSubItemText(record->row, 0, text);
+        list->SelectItem(record->row);
+        list->GetItem(record->row)->flag = true;
     }
     else
     {
@@ -204,17 +194,17 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     {
         percentage = (float)downloaded * 100.0f / (float)record->total;
     }
-    state[0x96] += delta;
-    if ((LONG)(RakNet::GetTime() - state[0x95]) > 1000)
+    bytesSinceUpdate += delta;
+    if ((LONG)(RakNet::GetTime() - speedTime) > 1000)
     {
-        state[0x95] = RakNet::GetTime();
-        DWORD bytes = state[0x96];
-        state[0x97] = 0;
+        speedTime = RakNet::GetTime();
+        DWORD bytes = bytesSinceUpdate;
+        kilobytesPerSecond = 0;
         if (bytes > 0)
         {
-            *(float*)&state[0x97] = (float)bytes * 0.0009765625f;
+            kilobytesPerSecond = (float)bytes * 0.0009765625f;
         }
-        state[0x96] = 0;
+        bytesSinceUpdate = 0;
     }
     if (currentStatus == 0)
         _snprintf(text, 64, g_downloadZeroFormat);
@@ -229,51 +219,49 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
     else if (currentStatus == 4)
     {
-        state[0x93]++;
+        completedFiles++;
         _snprintf(text, 64, g_downloadCompleteFormat, (double)percentage);
     }
     // Other native statuses leave the previous or untouched local text in place.
-    ((CDXUTListBoxDL*)state[11])->SetSubItemText(record->row, 1, text);
-    if ((LONG)state[0x94] > 0)
+    list->SetSubItemText(record->row, 1, text);
+    if (totalFiles > 0)
     {
         char title[65];
-        _snprintf(title, 64, g_downloadCaptionFormat, state[0x93], state[0x94], (double)*(float*)&state[0x97]);
-        strcpy((char*)state[10] + 0x16, title);
+        _snprintf(title, 64, g_downloadCaptionFormat, completedFiles, totalFiles, (double)kilobytesPerSecond);
+        dialog->SetCaptionText(title);
     }
 }
 
 // 0x0006aa10
 CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    state[2] = (DWORD)device;
-    state[10] = 0;
-    state[12] = 0;
-    state[5] = 640;
-    state[6] = 300;
-    state[7] = 210;
-    state[8] = 30;
-    state[13] = 3;
-    memcpy(((BYTE*)this) + 0x38, "Type", 5);
-    memcpy(((BYTE*)this) + 0xb9, "ID", 3);
-    memcpy(((BYTE*)this) + 0x13a, "Progress", 9);
-    state[0x8f] = 180;
-    state[0x90] = 220;
-    state[0x93] = 0;
-    state[0x94] = 0xffffffff;
+    this->device = device;
+    dialog = 0;
+    visible = FALSE;
+    width = 640;
+    height = 300;
+    unusedWidth = 210;
+    unusedHeight = 30;
+    columnCount = 3;
+    strcpy(columnNames[0], "Type");
+    strcpy(columnNames[1], "ID");
+    strcpy(columnNames[2], "Progress");
+    columnWidths[0] = 180;
+    columnWidths[1] = 220;
+    completedFiles = 0;
+    totalFiles = -1;
     DWORD started = RakNet::GetTime();
-    state[0x97] = 0;
-    state[0x96] = 0;
-    state[0x95] = started;
+    kilobytesPerSecond = 0;
+    bytesSinceUpdate = 0;
+    speedTime = started;
 }
 
 // 0x0006ab10
 void CDownloadWindow::Hide()
 {
-    DWORD* state = (DWORD*)((BYTE*)this);
-    ((BYTE*)state[10])[0x13] = 0;
-    state[12] = 0;
+    dialog->SetVisible(false);
+    visible = FALSE;
     ClearRecords();
-    state[0x93] = 0;
-    state[0x94] = 0xffffffff;
+    completedFiles = 0;
+    totalFiles = -1;
 }

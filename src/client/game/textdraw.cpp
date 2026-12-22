@@ -6,6 +6,7 @@
 #include "game/game.h"
 #include "game/model_preview.h"
 #include "game/util.h"
+#include "main.h"
 #include "runutil.h"
 DWORD GameTxdLoad(int index, const char* path);
 int GameTxdAdd(const char* name);
@@ -188,17 +189,16 @@ CTextDraw::~CTextDraw()
 // 0x000b2b60
 void CTextDraw::SetText(const char* text)
 {
-    BYTE* state = (BYTE*)this;
     // Clear precedes input length lookup, including aliased input.
-    memset(state, 0, 800);
+    memset(data.text, 0, 800);
     if (strlen(text) >= 800)
         return;
-    strncpy((char*)state, text, 800);
-    state[800] = 0;
+    strncpy(data.text, text, 800);
+    data.text[800] = 0;
     data.hasKeyCodes = 0;
     bool inside = false;
     int length = 0;
-    char* p = (char*)state;
+    char* p = data.text;
     bool valid = true;
     for (; *p; ++p)
     {
@@ -222,12 +222,12 @@ void CTextDraw::SetText(const char* text)
     }
     if (!valid || inside)
     {
-        memcpy(state, g_textDrawUnmatchedTilde, 23);
+        memcpy(data.text, g_textDrawUnmatchedTilde, 23);
         data.hasKeyCodes = 0;
     }
-    if (data.hasKeyCodes && strlen((char*)state) > 255)
+    if (data.hasKeyCodes && strlen(data.text) > 255)
     {
-        memcpy(state, g_textDrawLongKeyString, 40);
+        memcpy(data.text, g_textDrawLongKeyString, 40);
         data.hasKeyCodes = 0;
     }
     if (data.format.style == 4 && data.format.textureSlot != -1)
@@ -239,7 +239,7 @@ void CTextDraw::SetText(const char* text)
 }
 
 // 0x000b2c90
-void CTextDraw::Native0B2C90()
+void CTextDraw::DrawTexture()
 {
     // GTA SA virtual addresses: screen size 0x00c17044/0x00c17048, HUD scale 0x00859520/0x00859524.
     float scaleX = *(int*)0xc17044 * *(float*)0x859520;
@@ -267,263 +267,85 @@ void CTextDraw::Native0B2C90()
 }
 
 // 0x000b2da0
-extern "C" char asm_d_0df051e952[];
-#pragma comment(linker, "/alternatename:_asm_d_0df051e952=?g_textDrawVirtualWidth@@3MB") // @0x1011f564
-extern "C" char asm_d_5e1798b102[];
-#pragma comment(linker, "/alternatename:_asm_d_5e1798b102=__real@3f000000") // @0x10117884
-extern "C" char asm_d_715abdbe25[];
-#pragma comment(linker, "/alternatename:_asm_d_715abdbe25=?g_textDrawVirtualHeight@@3MB") // @0x1011f568
-extern "C" void asm_f_025531f443();
-#pragma comment(linker, "/alternatename:_asm_f_025531f443=?Font_UnkConv2@@YAXPAD@Z")
-extern "C" void asm_f_1392232517();
-#pragma comment(linker, "/alternatename:_asm_f_1392232517=?Font_SetProportional@@YAXH@Z")
-extern "C" void asm_f_185d8bed73();
-#pragma comment(linker, "/alternatename:_asm_f_185d8bed73=?Font_Unk12@@YAXH@Z")
-extern "C" void asm_f_30c39576bf();
-#pragma comment(linker, "/alternatename:_asm_f_30c39576bf=?Font_SetFontStyle@@YAXH@Z")
-extern "C" void asm_f_3ec5371c36();
-#pragma comment(linker, "/alternatename:_asm_f_3ec5371c36=?Font_SetLineHeight@@YAXM@Z")
-extern "C" void asm_f_46062bd664();
-#pragma comment(linker, "/alternatename:_asm_f_46062bd664=?Font_PrintString@@YAXMMPAD@Z")
-extern "C" void asm_f_51dca890c5();
-#pragma comment(linker, "/alternatename:_asm_f_51dca890c5=__ftol2")
-extern "C" void asm_f_64e6783e7d();
-#pragma comment(linker, "/alternatename:_asm_f_64e6783e7d=?Font_UseBoxColor@@YAXK@Z")
-extern "C" void asm_f_6bb4bc9c91();
-#pragma comment(linker, "/alternatename:_asm_f_6bb4bc9c91=?Font_SetJustify@@YAXH@Z")
-extern "C" void asm_f_791c706bec();
-#pragma comment(linker, "/alternatename:_asm_f_791c706bec=?Font_SetOutline@@YAXH@Z")
-extern "C" void asm_f_7ff401eac0();
-#pragma comment(linker, "/alternatename:_asm_f_7ff401eac0=?Font_UseBox@@YAXHH@Z")
-extern "C" void asm_f_aaa9838005();
-#pragma comment(linker, "/alternatename:_asm_f_aaa9838005=?Font_SetShadow@@YAXH@Z")
-extern "C" void asm_f_b2b393baef();
-#pragma comment(linker, "/alternatename:_asm_f_b2b393baef=?Font_SetLineWidth@@YAXM@Z")
-extern "C" void asm_f_b671ceea3f();
-#pragma comment(linker, "/alternatename:_asm_f_b671ceea3f=?Font_SetDropColor@@YAXK@Z")
-extern "C" void asm_f_b9282b52ed();
-#pragma comment(linker, "/alternatename:_asm_f_b9282b52ed=?Font_UnkConv@@YAKPADHHHHHH0@Z")
-extern "C" void asm_f_d175147566();
-#pragma comment(linker, "/alternatename:_asm_f_d175147566=?Font_SetColor@@YAXK@Z")
-extern "C" void asm_f_dadae3e43c();
-#pragma comment(linker, "/alternatename:_asm_f_dadae3e43c=?Font_SetScale@@YAXMM@Z")
-__declspec(naked) void CTextDraw::Native0B2DA0()
+void CTextDraw::DrawString()
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x18  ; sub esp, 0x18
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x85 __asm _emit 0xf6  ; test esi, esi
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xc4 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100b3072
-    __asm _emit 0x8b __asm _emit 0xc6  ; mov eax, esi
-    __asm _emit 0x8d __asm _emit 0x50 __asm _emit 0x01  ; lea edx, [eax + 1]
-    __asm _emit 0x8a __asm _emit 0x08  ; mov cl, byte ptr [eax]
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x75 __asm _emit 0xf9  ; jne 0x100b2db3
-    __asm _emit 0x2b __asm _emit 0xc2  ; sub eax, edx
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; mov dword ptr [esp + 0x18], eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xac __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100b3072
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8b __asm _emit 0xc6  ; mov eax, esi
-    __asm _emit 0x8d __asm _emit 0xbe __asm _emit 0x21 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; lea edi, [esi + 0x321]
-    __asm _emit 0x90  ; nop 
-    __asm _emit 0x8a __asm _emit 0x08  ; mov cl, byte ptr [eax]
-    __asm _emit 0x88 __asm _emit 0x88 __asm _emit 0x21 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [eax + 0x321], cl
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x75 __asm _emit 0xf3  ; jne 0x100b2dd0
-    __asm _emit 0x8b __asm _emit 0x0d __asm _emit 0x48 __asm _emit 0x70 __asm _emit 0xc1 __asm _emit 0x00  ; mov ecx, dword ptr [0xc17048]
-    __asm _emit 0xa1 __asm _emit 0x44 __asm _emit 0x70 __asm _emit 0xc1 __asm _emit 0x00  ; mov eax, dword ptr [0xc17044]
-    __asm _emit 0x8b __asm _emit 0x15 __asm _emit 0x24 __asm _emit 0x95 __asm _emit 0x85 __asm _emit 0x00  ; mov edx, dword ptr [0x859524]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x18  ; mov dword ptr [esp + 0x18], ecx
-    __asm _emit 0xdb __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; fild dword ptr [esp + 0x18]
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], eax
-    __asm _emit 0xa1 __asm _emit 0x20 __asm _emit 0x95 __asm _emit 0x85 __asm _emit 0x00  ; mov eax, dword ptr [0x859520]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x1c  ; mov dword ptr [esp + 0x1c], edx
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x0c  ; fstp dword ptr [esp + 0xc]
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x08  ; sub esp, 8
-    __asm _emit 0xdb __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; fild dword ptr [esp + 0x18]
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; mov dword ptr [esp + 0x1c], eax
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp dword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; fld dword ptr [esp + 0x14]
-    __asm _emit 0xd8 __asm _emit 0x8e __asm _emit 0x67 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fmul dword ptr [esi + 0x967]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x24  ; fmul dword ptr [esp + 0x24]
-    __asm fmul dword ptr [asm_d_5e1798b102]  ; d80d84781110
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x04  ; fstp dword ptr [esp + 4]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; fld dword ptr [esp + 0x10]
-    __asm _emit 0xd8 __asm _emit 0x8e __asm _emit 0x63 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fmul dword ptr [esi + 0x963]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x1c  ; fmul dword ptr [esp + 0x1c]
-    __asm _emit 0xd9 __asm _emit 0x1c __asm _emit 0x24  ; fstp dword ptr [esp]
-    __asm call asm_f_dadae3e43c
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xd1 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x9d1]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x09  ; je 0x100b2e5a
-    __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0xd2 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esi + 0x9d2]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xeb __asm _emit 0x07  ; jmp 0x100b2e61
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x6b __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x96b]
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_d175147566
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_185d8bed73
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0x86 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x986]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x100b2e81
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0xeb __asm _emit 0x10  ; jmp 0x100b2e91
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0x70 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x970]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x100b2e8f
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xeb __asm _emit 0x02  ; jmp 0x100b2e91
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm call asm_f_6bb4bc9c91
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fld dword ptr [esp + 0xc]
-    __asm _emit 0xd8 __asm _emit 0x8e __asm _emit 0x72 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fmul dword ptr [esi + 0x972]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; fmul dword ptr [esp + 0x14]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp dword ptr [esp + 0x18]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; mov eax, dword ptr [esp + 0x18]
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_b2b393baef
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fld dword ptr [esp + 0xc]
-    __asm _emit 0xd8 __asm _emit 0x8e __asm _emit 0x76 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fmul dword ptr [esi + 0x976]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x18  ; fmul dword ptr [esp + 0x18]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x14  ; fstp dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_3ec5371c36
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0x96 __asm _emit 0x71 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; movzx edx, byte ptr [esi + 0x971]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_7ff401eac0
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x7a __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x97a]
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_64e6783e7d
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0x8e __asm _emit 0x7e __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; movzx ecx, byte ptr [esi + 0x97e]
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_1392232517
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x7f __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x97f]
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_b671ceea3f
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0x84 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x984]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x1c  ; add esp, 0x1c
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x0b  ; je 0x100b2f1d
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0xc0  ; movzx eax, al
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_791c706bec
-    __asm _emit 0xeb __asm _emit 0x0d  ; jmp 0x100b2f2a
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0x8e __asm _emit 0x83 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; movzx ecx, byte ptr [esi + 0x983]
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_aaa9838005
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x87 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x987]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_30c39576bf
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_b9282b52ed
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xc0 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x9c0]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x24  ; add esp, 0x24
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x09  ; je 0x100b2f62
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_025531f443
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm fld dword ptr [asm_d_715abdbe25]  ; d90568f51110
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0xd8 __asm _emit 0xa6 __asm _emit 0x8f __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fsub dword ptr [esi + 0x98f]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; fld dword ptr [esp + 0x10]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; fmul dword ptr [esp + 0x20]
-    __asm _emit 0xde __asm _emit 0xc9  ; fmulp st(1)
-    __asm _emit 0xd8 __asm _emit 0x6c __asm _emit 0x24 __asm _emit 0x10  ; fsubr dword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp dword ptr [esp + 0x10]
-    __asm fld dword ptr [asm_d_0df051e952]  ; d90564f51110
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov eax, dword ptr [esp + 0x10]
-    __asm _emit 0xd8 __asm _emit 0xa6 __asm _emit 0x8b __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fsub dword ptr [esi + 0x98b]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; fld dword ptr [esp + 0x10]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x1c  ; fmul dword ptr [esp + 0x1c]
-    __asm _emit 0xde __asm _emit 0xc9  ; fmulp st(1)
-    __asm _emit 0xd8 __asm _emit 0x6c __asm _emit 0x24 __asm _emit 0x10  ; fsubr dword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp dword ptr [esp + 0x10]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_46062bd664
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_791c706bec
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0x86 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x986]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x10  ; add esp, 0x10
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x17  ; je 0x100b2fd9
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; fld dword ptr [esp + 0x18]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x08  ; fsub dword ptr [esp + 8]
-    __asm _emit 0xd8 __asm _emit 0x6c __asm _emit 0x24 __asm _emit 0x08  ; fsubr dword ptr [esp + 8]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; fld dword ptr [esp + 8]
-    __asm _emit 0xeb __asm _emit 0x5e  ; jmp 0x100b3037
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0x70 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x970]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x3f  ; je 0x100b3022
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; fld dword ptr [esp + 0x10]
-    __asm fmul dword ptr [asm_d_5e1798b102]  ; d80d84781110
-    __asm _emit 0xd8 __asm _emit 0x6c __asm _emit 0x24 __asm _emit 0x08  ; fsubr dword ptr [esp + 8]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; fld dword ptr [esp + 0x10]
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xc1 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c1], edi
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fld dword ptr [esp + 0xc]
-    __asm _emit 0x03 __asm _emit 0xc7  ; add eax, edi
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc9 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c9], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fld dword ptr [esp + 0xc]
-    __asm _emit 0xd8 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; fadd dword ptr [esp + 0x18]
-    __asm _emit 0xeb __asm _emit 0x37  ; jmp 0x100b3059
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; fld dword ptr [esp + 8]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; fld dword ptr [esp + 0x18]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x08  ; fsub dword ptr [esp + 8]
-    __asm _emit 0xd8 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; fadd dword ptr [esp + 8]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc1 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c1], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fld dword ptr [esp + 0xc]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc9 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c9], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fld dword ptr [esp + 0xc]
-    __asm _emit 0xd8 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; fadd dword ptr [esp + 0x10]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc5 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c5], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xcd __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9cd], eax
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xbf __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0x9bf], 1
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x18  ; add esp, 0x18
-    __asm _emit 0xc3  ; ret 
+    if (!this || !strlen(data.text))
+        return;
+    strcpy(data.processedText, data.text);
+    char* buffer = data.processedText;
+    int width = g_pGame->GetScreenWidth();
+    int height = g_pGame->GetScreenHeight();
+    // GTA SA's HUD scale; its virtual screen is 640 by 448.
+    float hudY = *(float*)0x859524;
+    float hudX = *(float*)0x859520;
+    Font_SetScale(width * data.format.letterWidth * hudX, height * data.format.letterHeight * hudY * g_textDrawHalf);
+    if (data.hovered)
+        Font_SetColor(data.hoverColor);
+    else
+        Font_SetColor(data.format.letterColor);
+    Font_Unk12(0);
+    if (data.format.alignRight)
+        Font_SetJustify(2);
+    else if (data.format.centered)
+        Font_SetJustify(0);
+    else
+        Font_SetJustify(1);
+    float wrapX = width * data.format.lineWidth * hudX;
+    Font_SetLineWidth(wrapX);
+    float wrapY = width * data.format.lineHeight * hudX;
+    Font_SetLineHeight(wrapY);
+    Font_UseBox(data.format.box, 0);
+    Font_UseBoxColor(data.format.boxColor);
+    Font_SetProportional(data.format.proportional);
+    Font_SetDropColor(data.format.backgroundColor);
+    if (data.format.outline)
+        Font_SetOutline(data.format.outline);
+    else
+        Font_SetShadow(data.format.shadow);
+    Font_SetFontStyle(data.format.style);
+    Font_UnkConv(buffer, -1, -1, -1, -1, -1, -1, buffer);
+    if (data.hasKeyCodes)
+        Font_UnkConv2(buffer);
+    float posY = height - (g_textDrawVirtualHeight - data.format.y) * (height * hudY);
+    float posX = width - (g_textDrawVirtualWidth - data.format.x) * (width * hudX);
+    Font_PrintString(posX, posY, buffer);
+    Font_SetOutline(0);
+    if (data.format.alignRight)
+    {
+        data.selectableRect.left = (int)(posX - (wrapX - posX));
+        data.selectableRect.right = (int)posX;
+        data.selectableRect.top = (int)posY;
+        data.selectableRect.bottom = (int)(posY + wrapY);
+    }
+    else if (data.format.centered)
+    {
+        int left = (int)(posX - wrapY * g_textDrawHalf);
+        data.selectableRect.left = left;
+        data.selectableRect.right = (int)wrapY + left;
+        data.selectableRect.top = (int)posY;
+        data.selectableRect.bottom = (int)(posY + wrapX);
+    }
+    else
+    {
+        data.selectableRect.left = (int)posX;
+        data.selectableRect.right = (int)(wrapX - posX + posX);
+        data.selectableRect.top = (int)posY;
+        data.selectableRect.bottom = (int)(posY + wrapY);
+    }
+    data.hasSelectableRect = 1;
 }
 
 // 0x000b3080
 void CTextDraw::Draw()
 {
     if (data.format.textureSlot != -1)
-        Native0B2C90();
+        DrawTexture();
     else
-        Native0B2DA0();
+        DrawString();
 }
 
 // 0x000b30a0
-void CTextDraw::Native0B30A0()
+void CTextDraw::CreatePreview()
 {
     if (data.format.style != 5 || data.format.textureSlot != -1)
         return;
@@ -562,7 +384,7 @@ void CTextDraw::Native0B30A0()
     {
         if (*model >= 0)
             return;
-        if (!GameModelQueryB4170(*model))
+        if (!GameIsModelAvailable(*model))
             *model = 0x48c7;
         created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }

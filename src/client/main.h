@@ -10,6 +10,7 @@
 #include <windows.h>
 class CInput;
 class CChat;
+class CNetGame;
 // 0x002aca3c
 extern CGame* g_pGame;
 // 0x002aca14
@@ -17,7 +18,7 @@ extern CInput* g_pInput;
 // 0x002aca10
 extern CChat* g_pChat;
 // 0x002aca24
-extern void* g_pNetGame;
+extern CNetGame* g_pNetGame;
 // Opaque native startup marker; callers and write are established, broader
 // meaning is not assigned from the address alone.
 extern DWORD g_clientStartupMarker;

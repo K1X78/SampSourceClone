@@ -101,8 +101,7 @@ BOOL CAudioStream::Reset()
 }
 
 // 0x00065fe0
-// Out of line in samp.dll: Play calls it rather than expanding it.
-__declspec(noinline) BOOL CAudioStream::Stop(bool wait)
+BOOL CAudioStream::Stop(bool wait)
 {
     if (!initialized)
         return FALSE;
@@ -279,7 +278,7 @@ void CAudioStream::DrawInfo()
 }
 
 // 0x00066610
-__declspec(noinline) void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
+void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
 {
     output->x = -input->x;
     output->y = input->z;
@@ -287,22 +286,11 @@ __declspec(noinline) void __cdecl AudioStreamSwapYZNegateX(const CVector* input,
 }
 
 // 0x00066630
-__declspec(noinline) void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
+void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
 {
-    // clang-format off
-    __asm {
-        mov eax,input
-        mov edx,dword ptr [eax]
-        mov ecx,output
-        mov dword ptr [ecx],edx
-        fld dword ptr [eax+8]
-        fchs
-        fstp dword ptr [ecx+4]
-        fld dword ptr [eax+4]
-        fchs
-        fstp dword ptr [ecx+8]
-    }
-    // clang-format on
+    output->x = input->x;
+    output->y = -input->z;
+    output->z = -input->y;
 }
 
 struct AudioStreamBackend
@@ -315,192 +303,53 @@ struct AudioStreamAim
     CVector front, source;
 };
 // 0x00066650
-extern "C" char asm_d_01ed255999[];
-#pragma comment(linker, "/alternatename:_asm_d_01ed255999=?g_audioStreamHandle@@3KA") // @0x1016c7cc
-extern "C" char asm_d_2c13970098[];
-#pragma comment(linker, "/alternatename:_asm_d_2c13970098=?g_audioStreamPosition@@3UCVector@@A") // @0x1016c7d4
-extern "C" char asm_d_4923ac36f1[];
-#pragma comment(linker, "/alternatename:_asm_d_4923ac36f1=?g_audioStreamSpatial@@3EA") // @0x1016c7e0
-extern "C" char asm_d_5391416052[];
-#pragma comment(linker, "/alternatename:_asm_d_5391416052=?g_audioStreamOffsetFormat@@3QBDB") // @0x1011bc98
-extern "C" char asm_d_6075712680[];
-#pragma comment(linker, "/alternatename:_asm_d_6075712680=?g_audioStreamPositionError@@3QBDB") // @0x1011bc54
-extern "C" char asm_d_d134332113[];
-#pragma comment(linker, "/alternatename:_asm_d_d134332113=?g_pChat@@3PAVCChat@@A") // @0x102aca10
-extern "C" char asm_d_db4f7057d0[];
-#pragma comment(linker, "/alternatename:_asm_d_db4f7057d0=?g_audioStreamAttributesError@@3QBDB") // @0x1011bc74
-extern "C" char asm_d_fd4553962f[];
-#pragma comment(linker, "/alternatename:_asm_d_fd4553962f=?g_pGame@@3PAVCGame@@A") // @0x102aca3c
-extern "C" void asm_f_0c7a3c0f04();
-#pragma comment(linker, "/alternatename:_asm_f_0c7a3c0f04=?GetVehicle@CPed@@QAEPAXXZ")
-extern "C" void asm_f_16e6bea4b5();
-#pragma comment(linker, "/alternatename:_asm_f_16e6bea4b5=?GetPlayerPed@CGame@@QAEPAVCPed@@XZ")
-extern "C" void asm_f_250889aee9();
-#pragma comment(linker, "/alternatename:_asm_f_250889aee9=_BASS_Set3DFactors@12")
-extern "C" void asm_f_4451d7caff();
-#pragma comment(linker, "/alternatename:_asm_f_4451d7caff=_BASS_ChannelSet3DPosition@16")
-extern "C" void asm_f_5d60dfc6aa();
-#pragma comment(linker, "/alternatename:_asm_f_5d60dfc6aa=?AudioStreamSwapYZNegateX@@YAXPBUCVector@@PAU1@@Z")
-extern "C" void asm_f_68d7ffb883();
-#pragma comment(linker, "/alternatename:_asm_f_68d7ffb883=_BASS_Set3DPosition@16")
-extern "C" void asm_f_6bbf15e1c9();
-#pragma comment(linker, "/alternatename:_asm_f_6bbf15e1c9=?GetCameraAim@CPed@@QAEPAUCameraAim@@XZ")
-extern "C" void asm_f_83a541f301();
-#pragma comment(linker, "/alternatename:_asm_f_83a541f301=_BASS_ChannelSet3DAttributes@28")
-extern "C" void asm_f_949049cbc8();
-#pragma comment(linker, "/alternatename:_asm_f_949049cbc8=_BASS_Apply3D@0")
-extern "C" void asm_f_9d585b9562();
-#pragma comment(linker, "/alternatename:_asm_f_9d585b9562=?AddDebugMessage@CChat@@QAAXPBDZZ")
-extern "C" void asm_f_ac697e1f4e();
-#pragma comment(linker, "/alternatename:_asm_f_ac697e1f4e=?IsInVehicle@CPed@@QAEHXZ")
-extern "C" void asm_f_dc8c381ebb();
-#pragma comment(linker, "/alternatename:_asm_f_dc8c381ebb=?AudioStreamSwapNegateYZ@@YAXPBUCVector@@PAU1@@Z")
-__declspec(naked) void CAudioStream::Update3D()
+void CAudioStream::Update3D()
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x48  ; sub esp, 0x48
-    __asm _emit 0x56  ; push esi
-    __asm call asm_f_16e6bea4b5
-    __asm _emit 0x8b __asm _emit 0xf0  ; mov esi, eax
-    __asm _emit 0x85 __asm _emit 0xf6  ; test esi, esi
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xe5 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1006684e
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_6bbf15e1c9
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0x04  ; mov edx, dword ptr [eax + 4]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x28  ; mov dword ptr [esp + 0x28], ecx
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x08  ; mov ecx, dword ptr [eax + 8]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x2c  ; mov dword ptr [esp + 0x2c], edx
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0x0c  ; mov edx, dword ptr [eax + 0xc]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x30  ; mov dword ptr [esp + 0x30], ecx
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x10  ; mov ecx, dword ptr [eax + 0x10]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; mov dword ptr [esp + 0x34], edx
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0x14  ; mov edx, dword ptr [eax + 0x14]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; lea eax, [esp + 4]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x38  ; mov dword ptr [esp + 0x38], ecx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x2c  ; lea ecx, [esp + 0x2c]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x44  ; mov dword ptr [esp + 0x44], edx
-    __asm call asm_f_dc8c381ebb
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x0c  ; mov edx, dword ptr [esp + 0xc]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov eax, dword ptr [esp + 0x10]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x48  ; mov dword ptr [esp + 0x48], edx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x0c  ; lea edx, [esp + 0xc]
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x4c  ; mov dword ptr [esp + 0x4c], eax
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x40  ; lea eax, [esp + 0x40]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x58  ; mov dword ptr [esp + 0x58], ecx
-    __asm call asm_f_5d60dfc6aa
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x18  ; mov edx, dword ptr [esp + 0x18]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; mov eax, dword ptr [esp + 0x1c]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x38  ; mov dword ptr [esp + 0x38], ecx
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; lea ecx, [esp + 0x14]
-    __asm _emit 0x51  ; push ecx
-    __asm push offset asm_d_2c13970098  ; 68d4c71610
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x44  ; mov dword ptr [esp + 0x44], edx
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x48  ; mov dword ptr [esp + 0x48], eax
-    __asm call asm_f_5d60dfc6aa
-    __asm _emit 0x33 __asm _emit 0xd2  ; xor edx, edx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; mov dword ptr [esp + 0x28], edx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x2c  ; mov dword ptr [esp + 0x2c], edx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x18  ; add esp, 0x18
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x18  ; mov dword ptr [esp + 0x18], edx
-    __asm call asm_f_ac697e1f4e
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x22  ; je 0x10066734
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_0c7a3c0f04
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x2d __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1006684e
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x44  ; mov ecx, dword ptr [eax + 0x44]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], ecx
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0x48  ; mov edx, dword ptr [eax + 0x48]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], edx
-    __asm _emit 0x8b __asm _emit 0x40 __asm _emit 0x4c  ; mov eax, dword ptr [eax + 0x4c]
-    __asm _emit 0xeb __asm _emit 0x17  ; jmp 0x1006674b
-    __asm _emit 0x8b __asm _emit 0xb6 __asm _emit 0xa4 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov esi, dword ptr [esi + 0x2a4]
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x44  ; mov ecx, dword ptr [esi + 0x44]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], ecx
-    __asm _emit 0x8b __asm _emit 0x56 __asm _emit 0x48  ; mov edx, dword ptr [esi + 0x48]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], edx
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x4c  ; mov eax, dword ptr [esi + 0x4c]
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x40  ; push 0x40000000
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x3f  ; push 0x3f800000
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x3f  ; push 0x3f800000
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], eax
-    __asm call asm_f_250889aee9
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x44  ; lea ecx, [esp + 0x44]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x18  ; lea edx, [esp + 0x18]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_68d7ffb883
-    __asm mov eax, dword ptr [asm_d_01ed255999]  ; a1ccc71610
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xc6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10066849
-    __asm mov al, byte ptr [asm_d_4923ac36f1]  ; a0e0c71610
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xb9 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10066849
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm mov eax, dword ptr [asm_d_d134332113]  ; a110ca2a10
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x04  ; fsub dword ptr [esp + 4]
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x18  ; sub esp, 0x18
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x34  ; fstp dword ptr [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x44  ; fld dword ptr [esp + 0x44]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x20  ; fsub dword ptr [esp + 0x20]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x38  ; fstp dword ptr [esp + 0x38]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x48  ; fld dword ptr [esp + 0x48]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x24  ; fsub dword ptr [esp + 0x24]
-    __asm _emit 0xd9 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x3c  ; fst dword ptr [esp + 0x3c]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp qword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x38  ; fld dword ptr [esp + 0x38]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp qword ptr [esp + 8]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x34  ; fld dword ptr [esp + 0x34]
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm push offset asm_d_5391416052  ; 6898bc1110
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_9d585b9562
-    __asm mov ecx, dword ptr [asm_d_01ed255999]  ; 8b0dccc71610
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x20  ; add esp, 0x20
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x3f  ; push 0x3f800000
-    __asm _emit 0x68 __asm _emit 0x68 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; push 0x168
-    __asm _emit 0x68 __asm _emit 0x68 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; push 0x168
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xc8 __asm _emit 0x42  ; push 0x42c80000
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x20 __asm _emit 0x41  ; push 0x41200000
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_83a541f301
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x14  ; jne 0x1006681c
-    __asm mov edx, dword ptr [asm_d_d134332113]  ; 8b1510ca2a10
-    __asm push offset asm_d_db4f7057d0  ; 6874bc1110
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_9d585b9562
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm mov ecx, dword ptr [asm_d_01ed255999]  ; 8b0dccc71610
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x24  ; lea eax, [esp + 0x24]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_4451d7caff
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x14  ; jne 0x10066849
-    __asm mov edx, dword ptr [asm_d_d134332113]  ; 8b1510ca2a10
-    __asm push offset asm_d_6075712680  ; 6854bc1110
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_9d585b9562
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm call asm_f_949049cbc8
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x48  ; add esp, 0x48
-    __asm _emit 0xc3  ; ret 
+    CPed* ped = g_pGame->GetPlayerPed();
+    if (!ped)
+        return;
+    AudioStreamAim camera = *(AudioStreamAim*)ped->GetCameraAim();
+    CVector front, source;
+    {
+        AudioStreamAim aim = camera;
+        AudioStreamSwapNegateYZ(&aim.front, &source);
+        front = source;
+        AudioStreamSwapYZNegateX(&aim.source, &source);
+    }
+    CVector listener = source;
+    AudioStreamSwapYZNegateX(&g_audioStreamPosition, &source);
+    CVector velocity;
+    memset(&velocity, 0, sizeof(velocity));
+    if (ped->IsInVehicle())
+    {
+        AudioStreamBackend* vehicle = (AudioStreamBackend*)ped->GetVehicle();
+        if (!vehicle)
+            return;
+        velocity.x = vehicle->moveSpeed.x;
+        velocity.y = vehicle->moveSpeed.y;
+        velocity.z = vehicle->moveSpeed.z;
+    }
+    else
+    {
+        AudioStreamBackend* backend = (AudioStreamBackend*)ped->GetGtaActor();
+        velocity.x = backend->moveSpeed.x;
+        velocity.y = backend->moveSpeed.y;
+        velocity.z = backend->moveSpeed.z;
+    }
+    BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
+    BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&front, 0);
+    if (g_audioStreamHandle && g_audioStreamSpatial)
+    {
+        CVector offset;
+        offset.x = listener.x - source.x;
+        offset.y = listener.y - source.y;
+        offset.z = listener.z - source.z;
+        g_pChat->AddDebugMessage(g_audioStreamOffsetFormat, offset.x, offset.y, offset.z);
+        if (!BASS_ChannelSet3DAttributes(g_audioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
+            g_pChat->AddDebugMessage(g_audioStreamAttributesError);
+        if (!BASS_ChannelSet3DPosition(g_audioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
+            g_pChat->AddDebugMessage(g_audioStreamPositionError);
+    }
+    BASS_Apply3D();
 }
 

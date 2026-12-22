@@ -101,18 +101,6 @@ extern __declspec(selectany) const Scripting::OpcodeInfo g_netRemoveMapIconComma
 ;
 // 0x00156b38
 __declspec(selectany) DWORD g_netPlayersInfoTick;
-struct OfficialUnusedStream : public RakNet::BitStream
-{
-    bool ReadLong(long& value);
-};
-
-// 0x00008220
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-DWORD __fastcall OfficialUnused_00008220(const BYTE* object)
-{
-    return *(const DWORD*)(object + 0x30);
-}
-
 // 0x00008230
 void CNetGame::InitializePools()
 {
@@ -145,8 +133,8 @@ void CNetGame::InitialNotification()
 }
 
 // 0x00008590
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-BYTE __stdcall OfficialUnused_00008590(const Packet* packet)
+// The packet id, after an optional timestamp.
+BYTE __stdcall GetPacketId(const Packet* packet)
 {
     if (!packet)
         return 0xff;
@@ -156,8 +144,8 @@ BYTE __stdcall OfficialUnused_00008590(const Packet* packet)
 }
 
 // 0x000085b0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-bool __stdcall OfficialUnused_000085b0(const Packet* packet)
+// Not called.
+bool __stdcall HasPacketTimestamp(const Packet* packet)
 {
     if (!packet)
         return false;
@@ -348,9 +336,10 @@ void CNetGame::Packet_InvalidPassword(Packet* packet)
 }
 
 // 0x00008b40
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void __stdcall OfficialUnused_00008b40(DWORD)
+// Ignored.
+void CNetGame::Packet_ModifiedPacket(Packet* packet)
 {
+    (void)packet;
 }
 
 // 0x00008b50
@@ -493,13 +482,6 @@ void CNetGame::ResetActorPool()
     pools->actors = created;
 }
 
-// 0x000094c0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-bool OfficialUnusedStream::ReadLong(long& value)
-{
-    return ReadBits((unsigned char*)&value, 32, true);
-}
-
 // 0x00009570
 // 0x000c5530 scalar deleting destructor
 CNetGame::~CNetGame()
@@ -609,7 +591,7 @@ void CNetGame::Packet_BulletSync(Packet* packet)
     CPlayerPool* players = pools->players;
     if ((WORD)player < 1004 && players->connected[(WORD)player] && pools->players->players[(WORD)player])
     {
-        CRemotePlayer* remote = *(CRemotePlayer**)((BYTE*)pools->players->players[(WORD)player] + 8);
+        CRemotePlayer* remote = pools->players->players[(WORD)player]->remote;
         if (remote)
             remote->UpdateBullet(&data);
     }
@@ -839,9 +821,9 @@ void CNetGame::ShutdownForRestart()
     settings->nameTagLineOfSight = 1;
     settings->useCJWalk = 0;
     *(DWORD*)&settings->gravity = 0x3c03126f;
-    settings->unknown01 = 0;
-    *(DWORD*)((BYTE*)g_pGame + 0x4d) = 0;
-    *(DWORD*)((BYTE*)g_pGame + 0x29) = 0;
+    settings->deathDropMoney = 0;
+    g_pGame->m_checkpoints.enabled = 0;
+    g_pGame->m_checkpoints.raceEnabled = 0;
     g_pGame->GetPlayerPed()->LinkToInterior(0, TRUE);
     g_pGame->ResetMoney();
     g_pGame->GetPlayerPed()->Kill();
@@ -866,7 +848,7 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
         return;
     LocalOnfootSyncData data;
     memset(&data, 0, sizeof(data));
-    DWORD timestamp = 0;
+    long timestamp = 0;
     WORD player;
     bool hasLeftRight, hasUpDown;
     BYTE health;
@@ -934,7 +916,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
         return;
     LocalIncarSyncData data;
     memset(&data, 0, sizeof(data));
-    DWORD timestamp = 0;
+    long timestamp = 0;
     WORD player, vehicleHealth;
     BYTE health;
     bool hasSiren, hasLandingGear, hasModelData, hasTrailer;
@@ -993,11 +975,6 @@ void CNetGame::Packet_IncarSync(Packet* packet)
 void CNetGame::Packet_ConnectionLost(Packet* packet)
 {
     (void)packet;
-    if (0)
-    {
-        float f;
-        ((NativeSyncBitStream*)0)->ReadQuaternion(f, f, f, f);
-    }
     RakClientInterface* client = rakClient;
     if (client)
         client->Disconnect(0, 0);
@@ -1054,7 +1031,7 @@ void CNetGame::UpdateNetwork()
     Packet* packet;
     while ((packet = rakClient->Receive()) != 0)
     {
-        switch (OfficialUnused_00008590(packet))
+        switch (GetPacketId(packet))
         {
             case 207:
                 Packet_OnfootSync(packet);
@@ -1107,8 +1084,8 @@ void CNetGame::UpdateNetwork()
             case 34:
                 Packet_ConnectionSucceeded(packet);
                 break;
-            case 38:
-                OfficialUnused_00008b40((DWORD)packet);
+            case ID_MODIFIED_PACKET:
+                Packet_ModifiedPacket(packet);
                 break;
         }
         rakClient->DeallocatePacket(packet);
@@ -1134,7 +1111,7 @@ void CNetGame::Process()
         }
         else
         {
-            if (g_renderDownloadWindow && *(DWORD*)(g_renderDownloadWindow->nativeState + 0x28))
+            if (g_renderDownloadWindow && g_renderDownloadWindow->IsVisible())
                 g_renderDownloadWindow->Hide();
             ProcessPools();
         }
@@ -1170,7 +1147,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
         mapIcons[i] = 0;
     g_pGame->EnableClock(false);
     g_pGame->EnableZoneDisplaying(0);
-    settings->unknown01 = 0;
+    settings->deathDropMoney = 0;
     settings->spawnsAvailable = 0;
     settings->nameTagLineOfSight = 1;
     settings->holdWorldTime = 1;
@@ -1179,7 +1156,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     settings->zoneNames = 0;
     settings->instantKill = 0;
     *(DWORD*)&settings->nameTagDrawDistance = 0x42700000;
-    settings->unknown22 = 1;
+    settings->teamDamageDisabled = 1;
     settings->worldHour = 12;
     settings->worldMinute = 0;
     settings->weather = 1;

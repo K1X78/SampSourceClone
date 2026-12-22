@@ -11,7 +11,6 @@ void GameQuaternionNormalize(GameQuaternion* quaternion);
 void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matrix);
 // Native forwarding entry.
 void GameQuaternionToMatrix(const GameQuaternion* quaternion, CMatrix* matrix);
-extern const float g_quaternionMatrixTwo;
 void GameQuaternionSlerp(GameQuaternion* out, const GameQuaternion* from, const GameQuaternion* to, float amount);
 void GameQuaternionFromEuler(const CVector* angles, GameQuaternion* quaternion);
 void GameQuaternionToEuler(const GameQuaternion* quaternion, CVector* angles);

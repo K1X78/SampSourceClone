@@ -14,26 +14,22 @@ struct ScoreboardRow
 class CScoreboard
 {
 public:
-    union
-    {
-        BYTE nativeState[0x44];
-        struct
-        {
-            BOOL enabled;
-            int playerCount;
-            float x, y, scale, width, height, headerHeight;
-            DWORD unknown20;
-            float idWidthRatio, scoreWidthRatio, nameWidthRatio;
-            IDirect3DDevice9* device;
-            CDXUTDialog* dialog;
-            CDXUTListBoxDL* list;
-            DWORD unknown3c;
-            int sortMode;
-        };
-    };
+    BOOL enabled;
+    int playerCount;
+    float x, y, scale, width, height, headerHeight;
+    DWORD unknown20;
+    float idWidthRatio, scoreWidthRatio, nameWidthRatio;
+    IDirect3DDevice9* device;
+    CDXUTDialog* dialog;
+    CDXUTListBoxDL* list;
+    DWORD unknown3c;
+    int sortMode;
     CScoreboard(IDirect3DDevice9* device);
+    // 0x0001e250
+    BOOL IsEnabled() { return enabled; }
     void Recalc();
     void GetRect(RECT* rect);
+    void UnusedStub();
     void Close(bool restoreCursor);
     void Enable();
     void ResetDialogControls(CDXUTDialog* parent);
@@ -52,7 +48,6 @@ extern const char g_scoreboardPingTitle[];
 extern const char g_scoreboardScoreTitle[];
 extern const char g_scoreboardNameTitle[];
 extern const char g_scoreboardIdTitle[];
-extern const float g_scoreboardIdRight;
 extern const char g_scoreboardCountProbe[];
 extern const char g_scoreboardCountFormat[];
 extern const float g_scoreboardHeaderInset;

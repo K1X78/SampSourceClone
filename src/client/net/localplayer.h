@@ -200,10 +200,10 @@ struct LocalPlayerState
     CEntity* surfingEntity;
     DWORD surfingLocked, surfingMode;
     CVector surfingOffset;
-    DWORD unknown2f6, rawSurfState2fa;
+    DWORD unknown2f6, surfingState;
     DWORD wantsAnotherClass;
     int selectedClass;
-    DWORD waitingForSpawnReply, rawFlag30a, zoneDisplayTick;
+    DWORD waitingForSpawnReply, classSelectionActive, zoneDisplayTick;
     BYTE spectateCameraMode, spectateType;
     DWORD spectateId, spectateProcessed;
     WORD damageVehicle;
@@ -215,6 +215,7 @@ class CLocalPlayer
 public:
     // 0x000136a0 scalar deleting destructor
     ~CLocalPlayer() {}
+    BOOL UnusedQuery();
     // Requests next class selection; does not spawn or change active state.
     // 0x00017770
     void ReturnToClassSelection() { m_state.wantsAnotherClass = 1; }
@@ -240,11 +241,7 @@ public:
     // 0x000135c0
     DWORD IsSpectating() { return m_state.spectating; }
 
-    union
-    {
-        LocalPlayerState m_state;
-        BYTE nativeState[0x328];
-    };
+    LocalPlayerState m_state;
     BOOL Process();
     void ProcessHead();
     void ProcessWorldBoundaries();
@@ -363,11 +360,11 @@ typedef char LocalState_surfingLocked_Offset[(offsetof(LocalPlayerState, surfing
 typedef char LocalState_surfingMode_Offset[(offsetof(LocalPlayerState, surfingMode) == 0x2e6) ? 1 : -1];
 typedef char LocalState_surfingOffset_Offset[(offsetof(LocalPlayerState, surfingOffset) == 0x2ea) ? 1 : -1];
 typedef char LocalState_unknown2f6_Offset[(offsetof(LocalPlayerState, unknown2f6) == 0x2f6) ? 1 : -1];
-typedef char LocalState_rawSurfState2fa_Offset[(offsetof(LocalPlayerState, rawSurfState2fa) == 0x2fa) ? 1 : -1];
+typedef char LocalState_rawSurfState2fa_Offset[(offsetof(LocalPlayerState, surfingState) == 0x2fa) ? 1 : -1];
 typedef char LocalState_wantsAnotherClass_Offset[(offsetof(LocalPlayerState, wantsAnotherClass) == 0x2fe) ? 1 : -1];
 typedef char LocalState_selectedClass_Offset[(offsetof(LocalPlayerState, selectedClass) == 0x302) ? 1 : -1];
 typedef char LocalState_waitingForSpawnReply_Offset[(offsetof(LocalPlayerState, waitingForSpawnReply) == 0x306) ? 1 : -1];
-typedef char LocalState_rawFlag30a_Offset[(offsetof(LocalPlayerState, rawFlag30a) == 0x30a) ? 1 : -1];
+typedef char LocalState_rawFlag30a_Offset[(offsetof(LocalPlayerState, classSelectionActive) == 0x30a) ? 1 : -1];
 typedef char LocalState_zoneDisplayTick_Offset[(offsetof(LocalPlayerState, zoneDisplayTick) == 0x30e) ? 1 : -1];
 typedef char LocalState_spectateCameraMode_Offset[(offsetof(LocalPlayerState, spectateCameraMode) == 0x312) ? 1 : -1];
 typedef char LocalState_spectateType_Offset[(offsetof(LocalPlayerState, spectateType) == 0x313) ? 1 : -1];

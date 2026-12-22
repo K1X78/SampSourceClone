@@ -22,8 +22,8 @@ CChatBubble::CChatBubble()
 }
 
 // 0x00066880
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void OfficialUnused_00066880()
+// Not called.
+void CChatBubble::UnusedStub()
 {
 }
 
@@ -52,7 +52,7 @@ void CChatBubble::Draw()
         return;
     if (!g_pNetGame)
         return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
     DWORD now = GetTickCount();
     if (g_deviceLabel)
         g_deviceLabel->Begin();
@@ -67,16 +67,16 @@ void CChatBubble::Draw()
             entry->active = 0;
             continue;
         }
-        if ((WORD)player >= 1004 || !*(DWORD*)((BYTE*)players + 0xfd6 + (WORD)player * 4))
+        if ((WORD)player >= 1004 || !players->connected[(WORD)player])
             continue;
-        BYTE* slot = *(BYTE**)((BYTE*)players + 0x26 + (WORD)player * 4);
-        CRemotePlayer* remote = slot ? *(CRemotePlayer**)(slot + 8) : 0;
+        CPlayerInfo* info = players->players[(WORD)player];
+        CRemotePlayer* remote = info ? info->remote : 0;
         // Preserve inconsistent-record/null remote dereference before validation.
-        CPed* ped = *(CPed**)((BYTE*)remote + 4);
-        if (!ped || !((BYTE*)remote)[0x1a])
+        CPed* ped = remote->m_state.ped;
+        if (!ped || !remote->m_state.playerState)
             continue;
         remote = players->GetPlayer((WORD)player);
-        ped = *(CPed**)((BYTE*)remote + 4);
+        ped = remote->m_state.ped;
         if (!ped)
             continue;
         if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))

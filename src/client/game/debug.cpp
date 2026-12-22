@@ -27,7 +27,7 @@ extern __declspec(selectany) const char g_debugVehicleSelectText[15] = "Vehicle 
 // 0x0011c198
 extern __declspec(selectany) const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
 // 0x0018dc20
-__declspec(selectany) BYTE g_nativeDebugFlag18DC20;
+__declspec(selectany) BYTE g_debugFlag;
 // 0x0018dd50
 __declspec(selectany) float g_debugHeightmapStartX;
 // 0x0018dde4
@@ -54,9 +54,9 @@ extern __declspec(selectany) const char g_debugHeightmapFinishedText[] = "Finish
 __declspec(selectany) DWORD g_gameDebugStage;
 
 // 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
+void __stdcall GameSetDebugFlag(BYTE value)
 {
-    g_nativeDebugFlag18DC20 = value;
+    g_debugFlag = value;
 }
 
 // 0x0009dba0
@@ -89,10 +89,10 @@ float GameDebugGroundHeight(const CVector* position)
     end.z = -100.0f;
     *(DWORD*)&end.x = x;
     *(DWORD*)&end.y = y;
-    BYTE collision[52];
+    GtaCollisionPoint collision;
     // Native reuses the parameter slot as the hit-entity output.
-    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
-    return *(float*)(collision + 8);
+    GameProcessLineOfSightRaw(position, &end, &collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
+    return collision.position.z;
 }
 
 // 0x0009dcd0
@@ -113,10 +113,10 @@ void GameDebugWriteHeightmap()
             end.x = start.x;
             end.y = start.y;
             end.z = -100.0f;
-            BYTE collision[52];
+            GtaCollisionPoint collision;
             void* entity;
-            GameProcessLineOfSightRaw(&start, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
-            float height = *(float*)(collision + 8);
+            GameProcessLineOfSightRaw(&start, &end, &collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
+            float height = collision.position.z;
             fwrite(&height, 1, 4, g_debugHeightmapFile);
             start.x += 1.0f;
         }

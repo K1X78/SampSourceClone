@@ -21,6 +21,7 @@ public:
     // 0x00060d80
     BOOL IsVisible() { return visible; }
     void ResetDialogControls(CDXUTDialog* pDialog);
+    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     // Descriptive helper names established from native behavior.
     void UpdateLayout();
     void GetRect(RECT* out);

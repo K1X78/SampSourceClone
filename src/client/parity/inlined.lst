@@ -1,0 +1,2 @@
+# Small helpers that samp.dll has no copy of (see src/client/parity/drop_inlined.py).
+?ClampMaterialCount@@YAHH@Z

@@ -8,10 +8,10 @@ extern DWORD g_gameManualVehicleControl;
 // Descriptive name: native settings +0x2B selects this patch set.
 void GameApplyManualVehicleControlPatches();
 extern BYTE g_gamePatchStreamBytes[7];
-extern DWORD g_gamePatchValue1546c8;
-extern DWORD g_gamePatchValue1546cc;
-extern DWORD g_gamePatchValue1546f0;
-extern DWORD g_gamePatchValue1546f4;
+extern DWORD g_gameBulletBoundMax;
+extern DWORD g_gameBulletBoundMin;
+extern DWORD g_gameTimeScaleFactor;
+extern DWORD g_gameExtendedRange;
 extern DWORD g_gameVersionAddressA;
 extern DWORD g_gameVersionAddressB;
 void GameApplyInGamePatches();

@@ -30,13 +30,15 @@ struct ObjectMaterialState
     DWORD textProcessed[16];
     ObjectMaterialTextInfo textInfo[16];
     char* text[16];
-    // Non-owning pointer view copied from the RenderWare raster's +0x34 slot.
-    IDirect3DTexture9* rasterField34[16];
+    // Device textures of the replaced rasters; the device hook swaps these for renderedText.
+    IDirect3DTexture9* rasterTextures[16];
     IDirect3DTexture9* renderedText[16];
 };
 class CObject : public CEntity
 {
     friend class CObjectPool;
+    friend class IDirect3DDevice9Hook;
+    friend void GameAddEntityToRenderListHook();
     friend void* __cdecl ObjectApplyMaterials(void* atomic, void* object);
     friend void* __cdecl ObjectSaveMaterials(void* atomic, void* object);
     friend void* __cdecl ObjectRestoreMaterials(void* atomic, void* object);
@@ -141,7 +143,7 @@ typedef char ObjectMaterialColors[(offsetof(ObjectMaterialState, colors) == 0x94
 typedef char ObjectMaterialTypes[(offsetof(ObjectMaterialState, types) == 0x118) ? 1 : -1];
 typedef char ObjectMaterialRecords[(offsetof(ObjectMaterialState, textInfo) == 0x198) ? 1 : -1];
 typedef char ObjectMaterialText[(offsetof(ObjectMaterialState, text) == 0xf08) ? 1 : -1];
-typedef char ObjectMaterialRaster[(offsetof(ObjectMaterialState, rasterField34) == 0xf48) ? 1 : -1];
+typedef char ObjectMaterialRaster[(offsetof(ObjectMaterialState, rasterTextures) == 0xf48) ? 1 : -1];
 typedef char ObjectMaterialRendered[(offsetof(ObjectMaterialState, renderedText) == 0xf88) ? 1 : -1];
 typedef char NativeObjectAllocationExtent[(sizeof(CObject) == 0x119c) ? 1 : -1];
 extern const float g_objectRenderDistanceThreshold;

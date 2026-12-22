@@ -88,6 +88,4 @@ public:
 // indexing reaches the preceding mutable vertices in the original binary.
 extern BYTE g_legacyPlayerTagStorage[448];
 extern const char g_legacyPlayerTagTextureName[];
-extern const float g_legacyPlayerTagInv256;
-extern const float g_legacyPlayerTagInv16;
 #endif

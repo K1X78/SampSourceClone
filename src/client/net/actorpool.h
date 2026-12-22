@@ -15,7 +15,7 @@ struct ActorCreateInfo
 typedef char NativeActorCreateInfoExtent[(sizeof(ActorCreateInfo) == 31) ? 1 : -1];
 class CActorPool
 {
-    typedef char ActorBackendOffset[(offsetof(CActor, actorBackend) == 0x48) ? 1 : -1];
+    typedef char ActorBackendOffset[(offsetof(CActor, m_pGamePed) == 0x48) ? 1 : -1];
     typedef char ActorInvulnerableOffset[(offsetof(CActor, invulnerable) == 0x55) ? 1 : -1];
     int largestId;
     CActor* actors[1000];
@@ -41,6 +41,7 @@ public:
     ~CActorPool();
     void UpdateLargestId();
     BOOL Delete(WORD id);
+    void UnusedStub(DWORD, DWORD);
     // ID in AX; native failure preserves the high half of the EAX counter.
     WORD Find(void* ped);
 };

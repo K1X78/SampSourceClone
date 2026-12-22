@@ -6,8 +6,10 @@ class CTextDrawSelection
 {
 public:
     CTextDrawSelection();
-    DWORD enabled, unknown04;
-    WORD unknown08;
+    DWORD enabled, hoverColor;
+    WORD hoveredId;
+    // 0x0000e410
+    DWORD IsEnabled() { return enabled; }
     void Enable(DWORD color);
     void UpdateHovered();
     void SendNotification();

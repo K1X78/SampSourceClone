@@ -209,7 +209,7 @@ extern "C" __declspec(selectany) char ParityBss_1e04ab;
 extern "C" __declspec(selectany) char ParityBss_1e04ac[4];
 extern "C" __declspec(selectany) char ParityBss_20ca6c[4];
 extern "C" __declspec(selectany) char ParityBss_2a93fc[4];
-extern "C" __declspec(selectany) char ParityBss_2abe4c[12];
+extern "C" __declspec(selectany) char ParityBss_2abe24[4];
 extern "C" __declspec(selectany) char ParityBss_2abe59;
 extern "C" __declspec(selectany) char ParityBss_2abe5a;
 extern "C" __declspec(selectany) char ParityBss_2abe5b;
@@ -451,7 +451,7 @@ static void KeepParityBss()
     *(volatile char*)&ParityBss_1e04ac = 0;
     *(volatile char*)&ParityBss_20ca6c = 0;
     *(volatile char*)&ParityBss_2a93fc = 0;
-    *(volatile char*)&ParityBss_2abe4c = 0;
+    *(volatile char*)&ParityBss_2abe24 = 0;
     *(volatile char*)&ParityBss_2abe59 = 0;
     *(volatile char*)&ParityBss_2abe5a = 0;
     *(volatile char*)&ParityBss_2abe5b = 0;

@@ -5,6 +5,7 @@
 #include "recordarray.h"
 struct IDirect3DDevice9;
 class CDXUTDialog;
+class CDXUTListBoxDL;
 #pragma pack(push, 1)
 // Packed native per-download record; semantic names are descriptive.
 struct DownloadRecord
@@ -19,17 +20,34 @@ typedef char NativeDownloadRecordExtent[(sizeof(DownloadRecord) == 18) ? 1 : -1]
 class CDownloadWindow : public CRecordArray<DownloadRecord*>
 {
 public:
-    BYTE nativeState[0x258];
+    IDirect3DDevice9* device;
+    int left, top, width, height;
+    int unusedWidth, unusedHeight;
+    int contentHeight;
+    CDXUTDialog* dialog;
+    CDXUTListBoxDL* list;
+    BOOL visible;
+    int columnCount;
+    char columnNames[4][129];
+    int columnWidths[4];
+    int completedFiles;
+    int totalFiles;
+    // Transfer speed, updated once a second.
+    DWORD speedTime;
+    DWORD bytesSinceUpdate;
+    float kilobytesPerSecond;
     int FindRecord(DWORD id);
     void ClearRecords();
     void UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail);
     void Hide();
+    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    // 0x00008220
+    BOOL IsVisible() { return visible; }
     CDownloadWindow(IDirect3DDevice9* device);
     // Native name retained; also lays out the dialog and list control.
     void ResetFonts();
     void GetRect(RECT* out);
-    // Descriptive name; parameter is copied verbatim to native state +250.
-    void Show(DWORD mode);
+    void Show(DWORD fileCount);
     void Draw();
     void ResetDialogControls(CDXUTDialog* dialog);
 };

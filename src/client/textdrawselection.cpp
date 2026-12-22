@@ -15,7 +15,7 @@ void CTextDrawSelection::ResetTextDraws()
 {
     if (!g_pNetGame)
         return;
-    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
+    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     for (int i = 0; i != 2304; ++i)
@@ -35,11 +35,11 @@ void CTextDrawSelection::UpdateHovered()
     ScreenToClient(*(HWND*)0xc97c1c, &point);
     if (!g_pNetGame)
         return;
-    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
+    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     int i = 0;
-    unknown08 = 0xffff;
+    hoveredId = 0xffff;
     for (; i != 2304; ++i)
     {
         CTextDraw* draw = pool->Get(i);
@@ -51,8 +51,8 @@ void CTextDrawSelection::UpdateHovered()
             continue;
         if (!PtInRect(rect, point))
             continue;
-        unknown08 = i;
-        pool->Get(i)->SetHover(1, unknown04);
+        hoveredId = i;
+        pool->Get(i)->SetHover(1, hoverColor);
     }
 }
 
@@ -70,16 +70,16 @@ void CTextDrawSelection::Process()
 void CTextDrawSelection::Enable(DWORD color)
 {
     enabled = 1;
-    unknown04 = ((color & 0xff) << 24) | ((color & 0xff00) << 8) | ((color & 0xff0000) >> 8) | ((color & 0xff000000) >> 24);
-    unknown08 = 0xffff;
+    hoverColor = ((color & 0xff) << 24) | ((color & 0xff00) << 8) | ((color & 0xff0000) >> 8) | ((color & 0xff000000) >> 24);
+    hoveredId = 0xffff;
 }
 
 // 0x00070f20
 void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
-    stream.Write(unknown08);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(const_cast<int*>(&g_textDrawClickRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    stream.Write(hoveredId);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_textDrawClickRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00070fc0
@@ -92,7 +92,7 @@ void CTextDrawSelection::Disable()
         g_pInput->Close();
         g_pInput->Open();
     }
-    unknown08 = 0xffff;
+    hoveredId = 0xffff;
     SendNotification();
     ResetTextDraws();
 }
@@ -102,7 +102,7 @@ BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM, LPARAM)
 {
     if (enabled && message == WM_LBUTTONUP)
     {
-        if (unknown08 != 0xffff)
+        if (hoveredId != 0xffff)
             SendNotification();
         return TRUE;
     }

@@ -84,7 +84,7 @@ void CTask::Destroy()
 void CTask::ApplyToPed(CPed* ped)
 {
     m_pPlayerPed = ped;
-    BYTE* manager = *(BYTE**)((BYTE*)ped->GetGtaActor() + 0x47c);
+    GtaPedIntelligence* manager = ped->m_pGamePed->intelligence;
     BYTE* task = m_pTaskType;
     *g_clientCrashPedContext = ped->m_nPlayerNumber;
     // clang-format off
@@ -185,8 +185,8 @@ CTaskJetpack::~CTaskJetpack()
 {
     if (m_pPlayerPed)
     {
-        BYTE* manager = *(BYTE**)((BYTE*)m_pPlayerPed->GetGtaActor() + 0x47c);
-        *(DWORD*)(manager + 0x10) = 0;
+        GtaPedIntelligence* manager = m_pPlayerPed->m_pGamePed->intelligence;
+        manager->primaryTasks[GTA_TASK_PRIMARY] = 0;
     }
     CTask::Destroy();
 }

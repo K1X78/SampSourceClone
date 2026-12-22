@@ -1,24 +1,63 @@
 #ifndef SAMP_OBJECT_EDIT_H
 #define SAMP_OBJECT_EDIT_H
 #include <d3dx9.h>
-class CMatrix;
-struct CVector;
+#include "game/entity.h"
+enum ObjectEditTarget
+{
+    OBJECT_EDIT_TARGET_NONE,
+    OBJECT_EDIT_TARGET_OBJECT,
+    OBJECT_EDIT_TARGET_ATTACHED
+};
+enum ObjectEditMode
+{
+    OBJECT_EDIT_MODE_POSITION,
+    OBJECT_EDIT_MODE_ROTATION,
+    OBJECT_EDIT_MODE_SCALE
+};
+enum ObjectEditButton
+{
+    OBJECT_EDIT_BUTTON_NONE = -1,
+    OBJECT_EDIT_BUTTON_X_AXIS = 0,
+    OBJECT_EDIT_BUTTON_Y_AXIS = 1,
+    OBJECT_EDIT_BUTTON_Z_AXIS = 2,
+    OBJECT_EDIT_BUTTON_POSITION = 3,
+    OBJECT_EDIT_BUTTON_ROTATION = 4,
+    OBJECT_EDIT_BUTTON_SCALE = 5,
+    OBJECT_EDIT_BUTTON_SAVE = 10
+};
 #pragma pack(push, 1)
 class CObjectEdit
 {
 public:
     // 0x00017850
     WORD GetObjectId();
-    BYTE unknown00[0x78];
-    DWORD unknown78, unknown7c, unknown80, unknown84;
+    SIZE buttonSize;
+    // Screen areas of the buttons, in the order they are tested against the cursor.
+    RECT xAxisButton, yAxisButton, zAxisButton;
+    RECT positionButton, rotationButton, scaleButton, saveButton;
+    DWORD target; // OBJECT_EDIT_TARGET_...
+    DWORD mode;   // OBJECT_EDIT_MODE_...
+    BOOL enabled;
+    BOOL controlsVisible;
     WORD objectId;
-    BYTE unknown8a[0x14];
+    int attachedIndex;
+    BOOL isPlayerObject;
+    CVector rotation;
     DWORD lastTick;
-    BYTE flags[5], unknowna7[0x5c];
+    bool attached;
+    bool dragging;
+    // How mouse movement maps to each axis: inverted, and up/down instead of left/right.
+    BYTE axisReversed[3];
+    POINT mouse;
+    POINT dragStart;
+    DWORD axisVertical[3];
+    CMatrix dragMatrix;
     IDirect3DDevice9* device;
     ID3DXLine* line;
     ID3DXFont *smallFont, *largeFont;
-    DWORD unknown113;
+    DWORD hoveredButton; // OBJECT_EDIT_BUTTON_...
+    // 0x00002ea0
+    BOOL IsEnabled() { return enabled; }
     const char* GetMaxSizeChar();
     // Selector is an axis (0..2), not a boolean font selector.
     const char* GetRenderChar(int axis);

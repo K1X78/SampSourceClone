@@ -21,7 +21,8 @@ public:
     CSpawnScreen(IDirect3DDevice9* device);
     ~CSpawnScreen();
     void Draw();
-    BYTE unknown00[8];
+    DWORD unknown00;
+    char* text;
     CFonts* fonts;
     IDirect3DDevice9* device;
     IDirect3DTexture9* texture;

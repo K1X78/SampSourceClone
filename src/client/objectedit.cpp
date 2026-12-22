@@ -57,16 +57,16 @@ extern __declspec(selectany) const int g_objectEditAttachedRpc = 116;
 CObjectEdit::CObjectEdit(IDirect3DDevice9* value)
 {
     device = value;
-    unknown7c = 0;
-    unknown113 = 0xffffffff;
-    unknown80 = 0;
-    unknown84 = 0;
-    unknown78 = 0;
-    flags[1] = 0;
-    flags[2] = 0;
-    flags[3] = 0;
-    flags[4] = 0;
-    flags[0] = 0;
+    mode = OBJECT_EDIT_MODE_POSITION;
+    hoveredButton = OBJECT_EDIT_BUTTON_NONE;
+    enabled = FALSE;
+    controlsVisible = FALSE;
+    target = OBJECT_EDIT_TARGET_NONE;
+    dragging = false;
+    axisReversed[0] = 0;
+    axisReversed[1] = 0;
+    axisReversed[2] = 0;
+    attached = false;
     objectId = 0xffff;
     lastTick = GetTickCount();
     D3DXCreateLine(value, &line);
@@ -153,29 +153,29 @@ const char* CObjectEdit::GetRenderChar(int axis)
 {
     if (axis == 0)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             return g_objectEditGlyphXPosition;
-        if (unknown7c == 1)
+        if (mode == OBJECT_EDIT_MODE_ROTATION)
             return g_objectEditGlyphXRotation;
-        if (unknown7c == 2)
+        if (mode == OBJECT_EDIT_MODE_SCALE)
             return g_objectEditGlyphXScale;
     }
     else if (axis == 1)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             return g_objectEditGlyphYPosition;
-        if (unknown7c == 1)
+        if (mode == OBJECT_EDIT_MODE_ROTATION)
             return g_objectEditGlyphYRotation;
-        if (unknown7c == 2)
+        if (mode == OBJECT_EDIT_MODE_SCALE)
             return g_objectEditGlyphYScale;
     }
     else if (axis == 2)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             return g_objectEditGlyphZPosition;
-        if (unknown7c == 1)
+        if (mode == OBJECT_EDIT_MODE_ROTATION)
             return g_objectEditGlyphZRotation;
-        if (unknown7c == 2)
+        if (mode == OBJECT_EDIT_MODE_SCALE)
             return g_objectEditGlyphZScale;
     }
     return g_objectEditGlyphDefault;
@@ -184,7 +184,7 @@ const char* CObjectEdit::GetRenderChar(int axis)
 // 0x00071ae0
 void CObjectEdit::CenterButtonRect(RECT* out, const POINT* center)
 {
-    SIZE* size = (SIZE*)unknown00;
+    SIZE* size = &buttonSize;
     out->left = center->x - size->cx / 2;
     out->right = size->cx + out->left;
     out->top = center->y - size->cy / 2;
@@ -207,41 +207,41 @@ void CObjectEdit::TryChangeProcessType()
     GetCursorPos(&point);
     ScreenToClient(g_inputGameWindow, &point);
     // Which edit button the cursor is over: 0-5 and 10, or -1 for none.
-    if (!unknown84)
+    if (!controlsVisible)
     {
-        unknown113 = 0xffffffff;
+        hoveredButton = OBJECT_EDIT_BUTTON_NONE;
         return;
     }
     if (!g_pGame->GetCursorMode())
-        unknown113 = 0xffffffff;
-    else if (PtInRect((RECT*)((BYTE*)this + 0x08), point))
-        unknown113 = 0;
-    else if (PtInRect((RECT*)((BYTE*)this + 0x18), point))
-        unknown113 = 1;
-    else if (PtInRect((RECT*)((BYTE*)this + 0x28), point))
-        unknown113 = 2;
-    else if (PtInRect((RECT*)((BYTE*)this + 0x38), point))
-        unknown113 = 3;
-    else if (PtInRect((RECT*)((BYTE*)this + 0x48), point))
-        unknown113 = 4;
-    else if (PtInRect((RECT*)((BYTE*)this + 0x58), point))
-        unknown113 = 5;
+        hoveredButton = OBJECT_EDIT_BUTTON_NONE;
+    else if (PtInRect(&xAxisButton, point))
+        hoveredButton = OBJECT_EDIT_BUTTON_X_AXIS;
+    else if (PtInRect(&yAxisButton, point))
+        hoveredButton = OBJECT_EDIT_BUTTON_Y_AXIS;
+    else if (PtInRect(&zAxisButton, point))
+        hoveredButton = OBJECT_EDIT_BUTTON_Z_AXIS;
+    else if (PtInRect(&positionButton, point))
+        hoveredButton = OBJECT_EDIT_BUTTON_POSITION;
+    else if (PtInRect(&rotationButton, point))
+        hoveredButton = OBJECT_EDIT_BUTTON_ROTATION;
+    else if (PtInRect(&scaleButton, point))
+        hoveredButton = OBJECT_EDIT_BUTTON_SCALE;
     else
-        unknown113 = PtInRect((RECT*)((BYTE*)this + 0x68), point) ? 10 : 0xffffffff;
+        hoveredButton = PtInRect(&saveButton, point) ? OBJECT_EDIT_BUTTON_SAVE : OBJECT_EDIT_BUTTON_NONE;
 }
 
 // 0x00071c90
-void CObjectEdit::SetEditMode(int mode)
+void CObjectEdit::SetEditMode(int newMode)
 {
-    if (unknown78 == 1 && mode == 2)
-        mode = 0;
-    unknown7c = mode;
+    if (target == OBJECT_EDIT_TARGET_OBJECT && newMode == OBJECT_EDIT_MODE_SCALE)
+        newMode = OBJECT_EDIT_MODE_POSITION;
+    mode = newMode;
 }
 
 // 0x00071cb0
 void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
 {
-    int slot = *(int*)((BYTE*)this + 0x8a);
+    int slot = attachedIndex;
     CPed* ped = g_pGame->GetPlayerPed();
     if (slot < 0 || slot >= 10 || !ped->m_accessoryOccupied[slot])
         return;
@@ -250,11 +250,11 @@ void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
         return;
     if (axis == 0)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             info->offset.x = difference * 0.1f + info->offset.x;
-        else if (unknown7c == 1)
+        else if (mode == OBJECT_EDIT_MODE_ROTATION)
             info->rotation.x = GameNormalizeAngle(difference * 10.0f + info->rotation.x);
-        else if (unknown7c == 2)
+        else if (mode == OBJECT_EDIT_MODE_SCALE)
         {
             // The unrounded x87 sum is compared, including its unordered behavior.
             if ((info->scale.x = difference * 0.1f + info->scale.x) < 0.0f)
@@ -263,11 +263,11 @@ void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
     }
     else if (axis == 1)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             info->offset.y = difference * 0.1f + info->offset.y;
-        else if (unknown7c == 1)
+        else if (mode == OBJECT_EDIT_MODE_ROTATION)
             info->rotation.y = GameNormalizeAngle(difference * 10.0f + info->rotation.y);
-        else if (unknown7c == 2)
+        else if (mode == OBJECT_EDIT_MODE_SCALE)
         {
             // The unrounded x87 sum is compared, including its unordered behavior.
             if ((info->scale.y = difference * 0.1f + info->scale.y) < 0.0f)
@@ -276,11 +276,11 @@ void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
     }
     else if (axis == 2)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             info->offset.z = difference * 0.1f + info->offset.z;
-        else if (unknown7c == 1)
+        else if (mode == OBJECT_EDIT_MODE_ROTATION)
             info->rotation.z = GameNormalizeAngle(difference * 10.0f + info->rotation.z);
-        else if (unknown7c == 2)
+        else if (mode == OBJECT_EDIT_MODE_SCALE)
         {
             // The unrounded x87 sum is compared, including its unordered behavior.
             if ((info->scale.z = difference * 0.1f + info->scale.z) < 0.0f)
@@ -295,48 +295,44 @@ void CObjectEdit::ResetMousePos()
     RECT rect;
     GetClientRect(g_inputGameWindow, &rect);
     int x = (LONG)((DWORD)rect.right - (DWORD)rect.left) / 2, y = (LONG)((DWORD)rect.bottom - (DWORD)rect.top) / 2;
-    BYTE* state = (BYTE*)this;
-    *(int*)(state + 0xa7) = x;
-    *(int*)(state + 0xab) = y;
+    mouse.x = x;
+    mouse.y = y;
     SetCursorPos(x, y);
 }
 
 // 0x00071ec0
 void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
 {
-    unknown80 = 1;
-    unknown78 = 1;
-    SetEditMode(0);
+    enabled = TRUE;
+    target = OBJECT_EDIT_TARGET_OBJECT;
+    SetEditMode(OBJECT_EDIT_MODE_POSITION);
     objectId = id;
-    *(BOOL*)((BYTE*)this + 0x8e) = playerObject;
-    flags[0] = 0;
+    isPlayerObject = playerObject;
+    attached = false;
     g_pGame->SetCursorMode(0, TRUE);
     g_pGame->ResetInputEnableWait();
     g_pGame->ProcessInputEnabling();
     if (!g_pNetGame)
         return;
-    BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-    // Native permits ID2100, including its unproven adjacent storage access.
-    if (id > 2100 || !*(DWORD*)(pool + 4 + id * 4))
-        return;
-    BYTE* object = *(BYTE**)(pool + 0x20d4 + id * 4);
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
+    CObject* object = (CObject*)pool->Get(id);
     if (!object)
         return;
-    CVector* rotation = ((CObject*)object)->GetRotation();
-    *(DWORD*)((BYTE*)this + 0x92) = *(DWORD*)&rotation->x;
-    *(DWORD*)((BYTE*)this + 0x96) = *(DWORD*)&rotation->y;
-    *(DWORD*)((BYTE*)this + 0x9a) = *(DWORD*)&rotation->z;
+    CVector* rotation = object->GetRotation();
+    this->rotation.x = rotation->x;
+    this->rotation.y = rotation->y;
+    this->rotation.z = rotation->z;
 }
 
 // 0x00071f80
 void CObjectEdit::EnterEditAttachedObject(int index)
 {
-    unknown80 = 1;
-    unknown78 = 2;
-    SetEditMode(0);
-    *(int*)((BYTE*)this + 0x8a) = index;
+    enabled = TRUE;
+    target = OBJECT_EDIT_TARGET_ATTACHED;
+    SetEditMode(OBJECT_EDIT_MODE_POSITION);
+    attachedIndex = index;
     objectId = 0xffff;
-    flags[0] = 1;
+    attached = true;
     g_pGame->SetCursorMode(0, TRUE);
     g_pGame->ResetInputEnableWait();
     g_pGame->ProcessInputEnabling();
@@ -348,72 +344,72 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
     DWORD background = 0x99222222;
     if (processType == 0)
     {
-        if (unknown113 == 0)
-            background = flags[1] ? 0xff774444 : 0xffaaaaaa;
+        if (hoveredButton == OBJECT_EDIT_BUTTON_X_AXIS)
+            background = dragging ? 0xff774444 : 0xffaaaaaa;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, GetRenderChar(0), 1, &rect, 0x105, 0xff9999cc);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x8), (const POINT*)&rect);
+        CenterButtonRect(&xAxisButton, (const POINT*)&rect);
     }
     else if (processType == 1)
     {
-        if (unknown113 == 1)
-            background = flags[1] ? 0xff774444 : 0xffaaaaaa;
+        if (hoveredButton == OBJECT_EDIT_BUTTON_Y_AXIS)
+            background = dragging ? 0xff774444 : 0xffaaaaaa;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x18), (const POINT*)&rect);
+        CenterButtonRect(&yAxisButton, (const POINT*)&rect);
     }
     else if (processType == 2)
     {
-        if (unknown113 == 2)
-            background = flags[1] ? 0xff774444 : 0xffaaaaaa;
+        if (hoveredButton == OBJECT_EDIT_BUTTON_Z_AXIS)
+            background = dragging ? 0xff774444 : 0xffaaaaaa;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x28), (const POINT*)&rect);
+        CenterButtonRect(&zAxisButton, (const POINT*)&rect);
     }
     else if (processType == 3)
     {
-        if (unknown113 == 3)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_POSITION)
             background = 0xffaaaaaa;
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
             background = 0xff774444;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, (const char*)&g_inputCommandRpcId, 1, &rect, 0x105, 0xff999999);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x38), (const POINT*)&rect);
+        CenterButtonRect(&positionButton, (const POINT*)&rect);
     }
     else if (processType == 4)
     {
-        if (unknown113 == 4)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_ROTATION)
             background = 0xffaaaaaa;
-        if (unknown7c == 1)
+        if (mode == OBJECT_EDIT_MODE_ROTATION)
             background = 0xff774444;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, g_objectEditGlyphDefault, 1, &rect, 0x105, 0xff999999);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x48), (const POINT*)&rect);
+        CenterButtonRect(&rotationButton, (const POINT*)&rect);
     }
     else if (processType == 5)
     {
-        if (unknown113 == 5)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_SCALE)
             background = 0xffaaaaaa;
-        if (unknown7c == 2)
+        if (mode == OBJECT_EDIT_MODE_SCALE)
             background = 0xff774444;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, g_objectEditGlyphScale, 1, &rect, 0x105, 0xff999999);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x58), (const POINT*)&rect);
+        CenterButtonRect(&scaleButton, (const POINT*)&rect);
     }
     else if (processType == 10)
     {
-        if (unknown113 == 10)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_SAVE)
             background = 0xffaaaaaa;
         largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, g_objectEditGlyphSave, 1, &rect, 0x105, 0xff999999);
-        CenterButtonRect((RECT*)((BYTE*)this + 0x68), (const POINT*)&rect);
+        CenterButtonRect(&saveButton, (const POINT*)&rect);
     }
 }
 
 // 0x00072350
 void CObjectEdit::SendEditEndNotification(int status)
 {
-    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
     CEntity* object = pool->Get(objectId);
     if (!object)
         return;
@@ -421,13 +417,13 @@ void CObjectEdit::SendEditEndNotification(int status)
         return;
     lastTick = GetTickCount();
     float rx, ry, rz;
-    rx = *(float*)((BYTE*)this + 0x92);
-    ry = *(float*)((BYTE*)this + 0x96);
-    rz = *(float*)((BYTE*)this + 0x9a);
+    rx = rotation.x;
+    ry = rotation.y;
+    rz = rotation.z;
     CMatrix matrix;
     object->GetMatrix(&matrix);
     RakNet::BitStream stream;
-    if (*(DWORD*)((BYTE*)this + 0x8e))
+    if (isPlayerObject)
         stream.Write1();
     else
         stream.Write0();
@@ -439,23 +435,23 @@ void CObjectEdit::SendEditEndNotification(int status)
     stream.Write(rx);
     stream.Write(ry);
     stream.Write(rz);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(const_cast<int*>(&g_objectEditRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_objectEditRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072560
 void CObjectEdit::SendAttachedEditEndNotification(int status)
 {
     RakNet::BitStream stream;
-    int index = *(int*)((BYTE*)this + 0x8a);
+    int index = attachedIndex;
     CPed* ped = g_pGame->GetPlayerPed();
     // Inline native occupancy/bounds lookup; the 52-byte record remains live.
     PedAccessoryState* info = index >= 0 && index < 10 && ped->m_accessoryOccupied[index] ? &ped->m_accessoryInfo[index] : 0;
     DWORD value = status;
     stream.Write(value);
-    value = *(DWORD*)((BYTE*)this + 0x8a);
+    value = attachedIndex;
     stream.Write(value);
     stream.Write((const char*)info, 52);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(const_cast<int*>(&g_objectEditAttachedRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_objectEditAttachedRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072660
@@ -464,488 +460,168 @@ void CObjectEdit::Disable(BOOL send)
     BOOL notify = FALSE;
     if (send)
         notify = TRUE;
-    unknown80 = 0;
+    enabled = FALSE;
     g_pGame->SetCursorMode(0, TRUE);
     if (g_pInput->GetEnabledState())
     {
         g_pInput->Close();
         g_pInput->Open();
     }
-    if (unknown78 == 2)
+    if (target == OBJECT_EDIT_TARGET_ATTACHED)
         SendAttachedEditEndNotification(notify);
-    if (unknown78 == 1)
+    if (target == OBJECT_EDIT_TARGET_OBJECT)
         SendEditEndNotification(notify);
 }
 
 // 0x000726d0
-extern "C" char asm_d_90e96a6137[];
-#pragma comment(linker, "/alternatename:_asm_d_90e96a6137=__real@3f800000") // @0x10117b9c
-extern "C" void asm_f_1a9ec321a5();
-#pragma comment(linker, "/alternatename:_asm_f_1a9ec321a5=?GetMaxSizeChar@CObjectEdit@@QAEPBDXZ")
-extern "C" void asm_f_3b566e3ef3();
-#pragma comment(linker, "/alternatename:_asm_f_3b566e3ef3=?DrawButton@CObjectEdit@@QAEXHUtagRECT@@@Z")
-extern "C" void asm_f_51dca890c5();
-#pragma comment(linker, "/alternatename:_asm_f_51dca890c5=__ftol2")
-extern "C" void asm_f_594baa92cc();
-#pragma comment(linker, "/alternatename:_asm_f_594baa92cc=?GameTransformPoint@@YAXPAUCVector@@PBVCMatrix@@PBU1@@Z")
-extern "C" void asm_f_64d3720dde();
-#pragma comment(linker, "/alternatename:_asm_f_64d3720dde=?WorldToScreen@CObjectEdit@@QAEMPBUCVector@@PAM@Z")
-extern "C" void asm_f_dbcaf2f7c0();
-#pragma comment(linker, "/alternatename:_asm_f_dbcaf2f7c0=?ClearButtonRect@CObjectEdit@@QAEXPAUtagRECT@@@Z")
-__declspec(naked) BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
+BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x48  ; sub esp, 0x48
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xca __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10072ab1
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x0f __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x10f]
-    __asm _emit 0x85 __asm _emit 0xd2  ; test edx, edx
-    __asm _emit 0x74 __asm _emit 0x1f  ; je 0x10072710
-    __asm _emit 0x8b __asm _emit 0x3a  ; mov edi, dword ptr [edx]
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xff  ; push 0xff000000
-    __asm _emit 0x68 __asm _emit 0x05 __asm _emit 0x05 __asm _emit 0x00 __asm _emit 0x00  ; push 0x505
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x40  ; lea eax, [esp + 0x40]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm call asm_f_1a9ec321a5
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0xff __asm _emit 0x57 __asm _emit 0x38  ; call dword ptr [edi + 0x38]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x38  ; mov eax, dword ptr [esp + 0x38]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x40  ; mov ecx, dword ptr [esp + 0x40]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x44  ; mov edx, dword ptr [esp + 0x44]
-    __asm _emit 0x8b __asm _emit 0x6c __asm _emit 0x24 __asm _emit 0x3c  ; mov ebp, dword ptr [esp + 0x3c]
-    __asm _emit 0x2b __asm _emit 0xc8  ; sub ecx, eax
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x2b __asm _emit 0xd5  ; sub edx, ebp
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x89 __asm _emit 0x0e  ; mov dword ptr [esi], ecx
-    __asm _emit 0x89 __asm _emit 0x56 __asm _emit 0x04  ; mov dword ptr [esi + 4], edx
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x51 __asm _emit 0x34  ; call dword ptr [ecx + 0x34]
-    __asm _emit 0x8b __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x5c  ; mov ebx, dword ptr [esp + 0x5c]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x60  ; mov edx, dword ptr [esp + 0x60]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; lea eax, [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; lea ecx, [esp + 0x20]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x1c  ; mov dword ptr [esp + 0x1c], edx
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x20], 0
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x24 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x24], 0
-    __asm call asm_f_594baa92cc
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; lea edx, [esp + 0x28]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_64d3720dde
-    __asm fcomp dword ptr [asm_d_90e96a6137]  ; d81d9c7b1110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x29 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10072ab1
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x60  ; fld dword ptr [esp + 0x60]
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; lea ecx, [esp + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xd9 __asm _emit 0xe0  ; fchs 
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; lea edx, [esp + 0x20]
-    __asm _emit 0xd9 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x60  ; fst dword ptr [esp + 0x60]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp dword ptr [esp + 0x18]
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_594baa92cc
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x30  ; lea eax, [esp + 0x30]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; lea ecx, [esp + 0x20]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_64d3720dde
-    __asm fcomp dword ptr [asm_d_90e96a6137]  ; d81d9c7b1110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10072ab1
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x10  ; mov edx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x52 __asm _emit 0x10  ; call dword ptr [edx + 0x10]
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x68 __asm _emit 0xcc __asm _emit 0x99 __asm _emit 0x99 __asm _emit 0xff  ; push 0xff9999cc
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x30  ; lea edx, [esp + 0x30]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x51 __asm _emit 0x14  ; call dword ptr [ecx + 0x14]
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x51 __asm _emit 0x44  ; call dword ptr [ecx + 0x44]
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xa3 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0xa3]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x75 __asm _emit 0x7f  ; jne 0x10072884
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x30  ; fsub dword ptr [esp + 0x30]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs 
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x34  ; fsub dword ptr [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs 
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xde __asm _emit 0xd9  ; fcompp 
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x35  ; jp 0x1007285b
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x30  ; fcomp dword ptr [esp + 0x30]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x13  ; jp 0x10072848
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa4 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0xa4], 1
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xb7 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xb7], 0
-    __asm _emit 0xeb __asm _emit 0x3c  ; jmp 0x10072884
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa4 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [esi + 0xa4], 0
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xb7 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xb7], 0
-    __asm _emit 0xeb __asm _emit 0x29  ; jmp 0x10072884
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0xd8 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x34  ; fcomp dword ptr [esp + 0x34]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x09  ; jp 0x10072873
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa4 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0xa4], 1
-    __asm _emit 0xeb __asm _emit 0x07  ; jmp 0x1007287a
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa4 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [esi + 0xa4], 0
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xb7 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xb7], 1
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x8b __asm _emit 0xec  ; mov ebp, esp
-    __asm _emit 0x89 __asm _emit 0x7d __asm _emit 0x00  ; mov dword ptr [ebp], edi
-    __asm _emit 0x89 __asm _emit 0x45 __asm _emit 0x04  ; mov dword ptr [ebp + 4], eax
-    __asm _emit 0x8d __asm _emit 0x4f __asm _emit 0x01  ; lea ecx, [edi + 1]
-    __asm _emit 0x89 __asm _emit 0x4d __asm _emit 0x08  ; mov dword ptr [ebp + 8], ecx
-    __asm _emit 0x8d __asm _emit 0x50 __asm _emit 0x01  ; lea edx, [eax + 1]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x55 __asm _emit 0x0c  ; mov dword ptr [ebp + 0xc], edx
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x60  ; mov edx, dword ptr [esp + 0x60]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; lea eax, [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; lea ecx, [esp + 0x20]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x1c], 0
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; mov dword ptr [esp + 0x20], edx
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x24 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x24], 0
-    __asm call asm_f_594baa92cc
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; lea edx, [esp + 0x28]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_64d3720dde
-    __asm fcomp dword ptr [asm_d_90e96a6137]  ; d81d9c7b1110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xac __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10072ab1
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x5c  ; mov ecx, dword ptr [esp + 0x5c]
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; lea edx, [esp + 0x10]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; mov dword ptr [esp + 0x20], ecx
-    __asm call asm_f_594baa92cc
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x30  ; lea ecx, [esp + 0x30]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; lea edx, [esp + 0x20]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_64d3720dde
-    __asm fcomp dword ptr [asm_d_90e96a6137]  ; d81d9c7b1110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x6f __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10072ab1
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x51 __asm _emit 0x10  ; call dword ptr [ecx + 0x10]
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x10  ; mov edx, dword ptr [eax]
-    __asm _emit 0x68 __asm _emit 0x99 __asm _emit 0x99 __asm _emit 0xcc __asm _emit 0xff  ; push 0xffcc9999
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x30  ; lea ecx, [esp + 0x30]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x52 __asm _emit 0x14  ; call dword ptr [edx + 0x14]
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x10  ; mov edx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x52 __asm _emit 0x44  ; call dword ptr [edx + 0x44]
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xa3 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0xa3]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x75 __asm _emit 0x7f  ; jne 0x100729fb
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x30  ; fsub dword ptr [esp + 0x30]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs 
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x34  ; fsub dword ptr [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs 
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xde __asm _emit 0xd9  ; fcompp 
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x35  ; jp 0x100729d2
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x30  ; fcomp dword ptr [esp + 0x30]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x13  ; jp 0x100729bf
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa5 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0xa5], 1
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xbb __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xbb], 0
-    __asm _emit 0xeb __asm _emit 0x3c  ; jmp 0x100729fb
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa5 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [esi + 0xa5], 0
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xbb __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xbb], 0
-    __asm _emit 0xeb __asm _emit 0x29  ; jmp 0x100729fb
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0xd8 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x34  ; fcomp dword ptr [esp + 0x34]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x09  ; jp 0x100729ea
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa5 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0xa5], 1
-    __asm _emit 0xeb __asm _emit 0x07  ; jmp 0x100729f1
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa5 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [esi + 0xa5], 0
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xbb __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xbb], 1
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x8b __asm _emit 0xec  ; mov ebp, esp
-    __asm _emit 0x89 __asm _emit 0x7d __asm _emit 0x00  ; mov dword ptr [ebp], edi
-    __asm _emit 0x89 __asm _emit 0x45 __asm _emit 0x04  ; mov dword ptr [ebp + 4], eax
-    __asm _emit 0x8d __asm _emit 0x4f __asm _emit 0x01  ; lea ecx, [edi + 1]
-    __asm _emit 0x89 __asm _emit 0x4d __asm _emit 0x08  ; mov dword ptr [ebp + 8], ecx
-    __asm _emit 0x8d __asm _emit 0x50 __asm _emit 0x01  ; lea edx, [eax + 1]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x55 __asm _emit 0x0c  ; mov dword ptr [ebp + 0xc], edx
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x60  ; mov eax, dword ptr [esp + 0x60]
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; lea ecx, [esp + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; lea edx, [esp + 0x20]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x1c], 0
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x20], 0
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], eax
-    __asm call asm_f_594baa92cc
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; lea eax, [esp + 0x28]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; lea ecx, [esp + 0x20]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_64d3720dde
-    __asm fcomp dword ptr [asm_d_90e96a6137]  ; d81d9c7b1110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x74 __asm _emit 0x39  ; je 0x10072ab1
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x5c  ; mov edx, dword ptr [esp + 0x5c]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; lea eax, [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; lea ecx, [esp + 0x20]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], edx
-    __asm call asm_f_594baa92cc
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x30  ; lea edx, [esp + 0x30]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_64d3720dde
-    __asm fcomp dword ptr [asm_d_90e96a6137]  ; d81d9c7b1110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x75 __asm _emit 0x0c  ; jne 0x10072abd
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x48  ; add esp, 0x48
-    __asm _emit 0xc2 __asm _emit 0x08 __asm _emit 0x00  ; ret 8
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x51 __asm _emit 0x10  ; call dword ptr [ecx + 0x10]
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x10  ; mov edx, dword ptr [eax]
-    __asm _emit 0x68 __asm _emit 0x99 __asm _emit 0xcc __asm _emit 0x99 __asm _emit 0xff  ; push 0xff99cc99
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x30  ; lea ecx, [esp + 0x30]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x52 __asm _emit 0x14  ; call dword ptr [edx + 0x14]
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x07 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x107]
-    __asm _emit 0x8b __asm _emit 0x10  ; mov edx, dword ptr [eax]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x52 __asm _emit 0x44  ; call dword ptr [edx + 0x44]
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xa3 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0xa3]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x75 __asm _emit 0x7f  ; jne 0x10072b76
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x30  ; fsub dword ptr [esp + 0x30]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs 
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0xd8 __asm _emit 0x64 __asm _emit 0x24 __asm _emit 0x34  ; fsub dword ptr [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs 
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xde __asm _emit 0xd9  ; fcompp 
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x35  ; jp 0x10072b4d
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x30  ; fcomp dword ptr [esp + 0x30]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x13  ; jp 0x10072b3a
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0xa6], 1
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xbf __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xbf], 0
-    __asm _emit 0xeb __asm _emit 0x3c  ; jmp 0x10072b76
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [esi + 0xa6], 0
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xbf __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xbf], 0
-    __asm _emit 0xeb __asm _emit 0x29  ; jmp 0x10072b76
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0xd8 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x34  ; fcomp dword ptr [esp + 0x34]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x09  ; jp 0x10072b65
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0xa6], 1
-    __asm _emit 0xeb __asm _emit 0x07  ; jmp 0x10072b6c
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov byte ptr [esi + 0xa6], 0
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xbf __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xbf], 1
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; fld dword ptr [esp + 0x28]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; fld dword ptr [esp + 0x2c]
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x8b __asm _emit 0xdc  ; mov ebx, esp
-    __asm _emit 0x89 __asm _emit 0x3b  ; mov dword ptr [ebx], edi
-    __asm _emit 0x89 __asm _emit 0x43 __asm _emit 0x04  ; mov dword ptr [ebx + 4], eax
-    __asm _emit 0x8d __asm _emit 0x4f __asm _emit 0x01  ; lea ecx, [edi + 1]
-    __asm _emit 0x89 __asm _emit 0x4b __asm _emit 0x08  ; mov dword ptr [ebx + 8], ecx
-    __asm _emit 0x8d __asm _emit 0x50 __asm _emit 0x01  ; lea edx, [eax + 1]
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x53 __asm _emit 0x0c  ; mov dword ptr [ebx + 0xc], edx
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x30  ; fld dword ptr [esp + 0x30]
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x34  ; fld dword ptr [esp + 0x34]
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x8b __asm _emit 0xcc  ; mov ecx, esp
-    __asm _emit 0x89 __asm _emit 0x39  ; mov dword ptr [ecx], edi
-    __asm _emit 0x8b __asm _emit 0xd8  ; mov ebx, eax
-    __asm _emit 0x89 __asm _emit 0x59 __asm _emit 0x04  ; mov dword ptr [ecx + 4], ebx
-    __asm _emit 0x8d __asm _emit 0x6f __asm _emit 0x01  ; lea ebp, [edi + 1]
-    __asm _emit 0x8d __asm _emit 0x43 __asm _emit 0x01  ; lea eax, [ebx + 1]
-    __asm _emit 0x89 __asm _emit 0x69 __asm _emit 0x08  ; mov dword ptr [ecx + 8], ebp
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x0c  ; mov dword ptr [ecx + 0xc], eax
-    __asm _emit 0x6a __asm _emit 0x0a  ; push 0xa
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x68  ; mov dword ptr [esp + 0x68], eax
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xa2 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0xa2]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x33  ; je 0x10072c1f
-    __asm _emit 0x8b __asm _emit 0x06  ; mov eax, dword ptr [esi]
-    __asm _emit 0xba __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov edx, 0xfffffffe
-    __asm _emit 0x2b __asm _emit 0xd0  ; sub edx, eax
-    __asm _emit 0x03 __asm _emit 0xfa  ; add edi, edx
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x8b __asm _emit 0xd4  ; mov edx, esp
-    __asm _emit 0x89 __asm _emit 0x3a  ; mov dword ptr [edx], edi
-    __asm _emit 0xb9 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov ecx, 0xfffffffe
-    __asm _emit 0x2b __asm _emit 0xc8  ; sub ecx, eax
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x64  ; mov eax, dword ptr [esp + 0x64]
-    __asm _emit 0x03 __asm _emit 0xe9  ; add ebp, ecx
-    __asm _emit 0x89 __asm _emit 0x5a __asm _emit 0x04  ; mov dword ptr [edx + 4], ebx
-    __asm _emit 0x89 __asm _emit 0x6a __asm _emit 0x08  ; mov dword ptr [edx + 8], ebp
-    __asm _emit 0x6a __asm _emit 0x05  ; push 5
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x42 __asm _emit 0x0c  ; mov dword ptr [edx + 0xc], eax
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0xeb __asm _emit 0x0b  ; jmp 0x10072c2a
-    __asm _emit 0x8d __asm _emit 0x4e __asm _emit 0x58  ; lea ecx, [esi + 0x58]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_dbcaf2f7c0
-    __asm _emit 0x8b __asm _emit 0x06  ; mov eax, dword ptr [esi]
-    __asm _emit 0xba __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov edx, 0xfffffffe
-    __asm _emit 0x2b __asm _emit 0xd0  ; sub edx, eax
-    __asm _emit 0x03 __asm _emit 0xfa  ; add edi, edx
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x8b __asm _emit 0xd4  ; mov edx, esp
-    __asm _emit 0x89 __asm _emit 0x3a  ; mov dword ptr [edx], edi
-    __asm _emit 0xb9 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov ecx, 0xfffffffe
-    __asm _emit 0x2b __asm _emit 0xc8  ; sub ecx, eax
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x64  ; mov eax, dword ptr [esp + 0x64]
-    __asm _emit 0x03 __asm _emit 0xe9  ; add ebp, ecx
-    __asm _emit 0x89 __asm _emit 0x5a __asm _emit 0x04  ; mov dword ptr [edx + 4], ebx
-    __asm _emit 0x89 __asm _emit 0x6a __asm _emit 0x08  ; mov dword ptr [edx + 8], ebp
-    __asm _emit 0x6a __asm _emit 0x04  ; push 4
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x42 __asm _emit 0x0c  ; mov dword ptr [edx + 0xc], eax
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0x8b __asm _emit 0x06  ; mov eax, dword ptr [esi]
-    __asm _emit 0xb9 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov ecx, 0xfffffffe
-    __asm _emit 0x2b __asm _emit 0xc8  ; sub ecx, eax
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x10  ; sub esp, 0x10
-    __asm _emit 0x03 __asm _emit 0xf9  ; add edi, ecx
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x64  ; mov ecx, dword ptr [esp + 0x64]
-    __asm _emit 0xba __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov edx, 0xfffffffe
-    __asm _emit 0x2b __asm _emit 0xd0  ; sub edx, eax
-    __asm _emit 0x8b __asm _emit 0xc4  ; mov eax, esp
-    __asm _emit 0x89 __asm _emit 0x38  ; mov dword ptr [eax], edi
-    __asm _emit 0x89 __asm _emit 0x58 __asm _emit 0x04  ; mov dword ptr [eax + 4], ebx
-    __asm _emit 0x03 __asm _emit 0xea  ; add ebp, edx
-    __asm _emit 0x89 __asm _emit 0x68 __asm _emit 0x08  ; mov dword ptr [eax + 8], ebp
-    __asm _emit 0x89 __asm _emit 0x48 __asm _emit 0x0c  ; mov dword ptr [eax + 0xc], ecx
-    __asm _emit 0x6a __asm _emit 0x03  ; push 3
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_3b566e3ef3
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xb8 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x48  ; add esp, 0x48
-    __asm _emit 0xc2 __asm _emit 0x08 __asm _emit 0x00  ; ret 8
+    if (!line)
+        return FALSE;
+    RECT measured; // Native does not initialize this, including the null-font path.
+    if (largeFont)
+        largeFont->DrawTextA(0, GetMaxSizeChar(), -1, &measured, 0x505, 0xff000000);
+    buttonSize.cx = measured.right - measured.left;
+    buttonSize.cy = measured.bottom - measured.top;
+    line->SetAntialias(TRUE);
+    D3DXVECTOR2 vertices[2];
+    CVector delta, point;
+    RECT rect;
+    delta.x = axisSize;
+    delta.y = 0;
+    delta.z = 0;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
+        return FALSE;
+    delta.x = -axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
+        return FALSE;
+    line->Begin();
+    line->Draw(vertices, 2, 0xff9999cc);
+    line->End();
+    if (!dragging)
+    {
+        if (abs(vertices[0].x - vertices[1].x) > abs(vertices[0].y - vertices[1].y))
+        {
+            if (vertices[0].x < vertices[1].x)
+                axisReversed[0] = 1;
+            else
+                axisReversed[0] = 0;
+            axisVertical[0] = 0;
+        }
+        else
+        {
+            if (vertices[0].y < vertices[1].y)
+            {
+                axisReversed[0] = 1;
+            }
+            else
+            {
+                axisReversed[0] = 0;
+            }
+            axisVertical[0] = 1;
+        }
+    }
+    rect.left = (LONG)vertices[0].x;
+    rect.top = (LONG)vertices[0].y;
+    rect.right = rect.left + 1;
+    rect.bottom = rect.top + 1;
+    DrawButton(OBJECT_EDIT_BUTTON_X_AXIS, rect);
+    delta.x = 0;
+    delta.y = axisSize;
+    delta.z = 0;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
+        return FALSE;
+    delta.y = -axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
+        return FALSE;
+    line->Begin();
+    line->Draw(vertices, 2, 0xffcc9999);
+    line->End();
+    if (!dragging)
+    {
+        if (abs(vertices[0].x - vertices[1].x) > abs(vertices[0].y - vertices[1].y))
+        {
+            if (vertices[0].x < vertices[1].x)
+                axisReversed[1] = 1;
+            else
+                axisReversed[1] = 0;
+            axisVertical[1] = 0;
+        }
+        else
+        {
+            if (vertices[0].y < vertices[1].y)
+                axisReversed[1] = 1;
+            else
+                axisReversed[1] = 0;
+            axisVertical[1] = 1;
+        }
+    }
+    rect.left = (LONG)vertices[0].x;
+    rect.top = (LONG)vertices[0].y;
+    rect.right = rect.left + 1;
+    rect.bottom = rect.top + 1;
+    DrawButton(OBJECT_EDIT_BUTTON_Y_AXIS, rect);
+    delta.x = 0;
+    delta.y = 0;
+    delta.z = axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
+        return FALSE;
+    delta.z = -axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
+        return FALSE;
+    line->Begin();
+    line->Draw(vertices, 2, 0xff99cc99);
+    line->End();
+    if (!dragging)
+    {
+        if (abs(vertices[0].x - vertices[1].x) > abs(vertices[0].y - vertices[1].y))
+        {
+            if (vertices[0].x < vertices[1].x)
+                axisReversed[2] = 1;
+            else
+                axisReversed[2] = 0;
+            axisVertical[2] = 0;
+        }
+        else
+        {
+            if (vertices[0].y < vertices[1].y)
+                axisReversed[2] = 1;
+            else
+                axisReversed[2] = 0;
+            axisVertical[2] = 1;
+        }
+    }
+    rect.left = (LONG)vertices[0].x;
+    rect.top = (LONG)vertices[0].y;
+    rect.right = rect.left + 1;
+    rect.bottom = rect.top + 1;
+    DrawButton(OBJECT_EDIT_BUTTON_Z_AXIS, rect);
+    rect.left = (LONG)vertices[1].x;
+    rect.top = (LONG)vertices[1].y;
+    rect.right = rect.left + 1;
+    rect.bottom = rect.top + 1;
+    DrawButton(OBJECT_EDIT_BUTTON_SAVE, rect);
+    if (attached)
+    {
+        rect.left -= buttonSize.cx + 2;
+        rect.right -= buttonSize.cx + 2;
+        DrawButton(OBJECT_EDIT_BUTTON_SCALE, rect);
+    }
+    else
+        ClearButtonRect(&scaleButton);
+    rect.left -= buttonSize.cx + 2;
+    rect.right -= buttonSize.cx + 2;
+    DrawButton(OBJECT_EDIT_BUTTON_ROTATION, rect);
+    rect.left -= buttonSize.cx + 2;
+    rect.right -= buttonSize.cx + 2;
+    DrawButton(OBJECT_EDIT_BUTTON_POSITION, rect);
+    return TRUE;
 }
 
 // 0x00072ca0
@@ -958,71 +634,70 @@ BOOL CObjectEdit::RenderControls(const CMatrix* matrix, float axisSize)
 void CObjectEdit::ApplyObjectChanges(int axis, float difference)
 {
     CVector position = {0, 0, 0}, delta = {0, 0, 0};
-    CObject* object = (CObject*)((CNetGame*)g_pNetGame)->GetObjectPool()->Get(objectId);
+    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(objectId);
     if (!object)
         return;
     float x, y, z;
     object->GetEulerInverted(&x, &y, &z);
     object->ClearBackendFlag8();
     CMatrix matrix;
-    memcpy(&matrix, (BYTE*)this + 0xc3, 64);
+    matrix = dragMatrix;
     position = matrix.position;
     if (axis == 0)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
         {
             delta.x = difference;
             GameTransformPoint(&position, &matrix, &delta);
             matrix.position = position;
             object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
-        else if (unknown7c == 1)
+        else if (mode == OBJECT_EDIT_MODE_ROTATION)
         {
-            float* rotation = (float*)((BYTE*)this + 0x92);
-            rotation[0] = GameNormalizeAngle(difference * 10.0f + rotation[0]);
-            object->SetRotation((CVector*)rotation);
+            rotation.x = GameNormalizeAngle(difference * 10.0f + rotation.x);
+            object->SetRotation(&rotation);
         }
     }
     else if (axis == 1)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
         {
             delta.y = difference;
             GameTransformPoint(&position, &matrix, &delta);
             matrix.position = position;
             object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
-        else if (unknown7c == 1)
+        else if (mode == OBJECT_EDIT_MODE_ROTATION)
         {
-            *(float*)((BYTE*)this + 0x96) = GameNormalizeAngle(difference * 10.0f + *(float*)((BYTE*)this + 0x96));
-            object->SetRotation((CVector*)((BYTE*)this + 0x92));
+            rotation.y = GameNormalizeAngle(difference * 10.0f + rotation.y);
+            object->SetRotation(&rotation);
         }
     }
     else if (axis == 2)
     {
-        if (unknown7c == 0)
+        if (mode == OBJECT_EDIT_MODE_POSITION)
         {
             delta.z = difference;
             GameTransformPoint(&position, &matrix, &delta);
             matrix.position = position;
             object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
-        else if (unknown7c == 1)
+        else if (mode == OBJECT_EDIT_MODE_ROTATION)
         {
-            *(float*)((BYTE*)this + 0x9a) = GameNormalizeAngle(difference * 10.0f + *(float*)((BYTE*)this + 0x9a));
-            object->SetRotation((CVector*)((BYTE*)this + 0x92));
+            rotation.z = GameNormalizeAngle(difference * 10.0f + rotation.z);
+            object->SetRotation(&rotation);
         }
     }
     SendEditEndNotification(2);
-    memcpy((BYTE*)this + 0xc3, &matrix, 64);
+    dragMatrix = matrix;
 }
 
 // 0x00072f00
 void CObjectEdit::ApplyChanges(int axis, float difference)
 {
-    if (unknown78 == 1)
+    if (target == OBJECT_EDIT_TARGET_OBJECT)
         ApplyObjectChanges(axis, difference);
-    else if (unknown78 == 2)
+    else if (target == OBJECT_EDIT_TARGET_ATTACHED)
         ApplyAttachedChanges(axis, difference);
 }
 
@@ -1032,38 +707,37 @@ void CObjectEdit::ProcessMouseMove()
     POINT point;
     DWORD vertical = 0;
     GetCursorPos(&point);
-    BYTE* state = (BYTE*)this;
-    int axis = (int)unknown113;
+    int axis = (int)hoveredButton;
     BYTE reverse = 0;
     if (axis == 0)
     {
-        reverse = state[0xa4];
-        vertical = *(DWORD*)(state + 0xb7);
+        reverse = axisReversed[0];
+        vertical = axisVertical[0];
     }
     else if (axis == 1)
     {
-        reverse = state[0xa5];
-        vertical = *(DWORD*)(state + 0xbb);
+        reverse = axisReversed[1];
+        vertical = axisVertical[1];
     }
     else if (axis == 2)
     {
-        reverse = state[0xa6];
-        vertical = *(DWORD*)(state + 0xbf);
+        reverse = axisReversed[2];
+        vertical = axisVertical[2];
     }
     int delta;
-    if (unknown7c == 1)
+    if (mode == OBJECT_EDIT_MODE_ROTATION)
     {
         if (!vertical)
-            delta = reverse ? *(int*)(state + 0xab) - point.y : point.y - *(int*)(state + 0xab);
+            delta = reverse ? mouse.y - point.y : point.y - mouse.y;
         else
-            delta = reverse ? *(int*)(state + 0xa7) - point.x : point.x - *(int*)(state + 0xa7);
+            delta = reverse ? mouse.x - point.x : point.x - mouse.x;
     }
     else
     {
         if (!vertical)
-            delta = reverse ? *(int*)(state + 0xa7) - point.x : point.x - *(int*)(state + 0xa7);
+            delta = reverse ? mouse.x - point.x : point.x - mouse.x;
         else
-            delta = reverse ? *(int*)(state + 0xab) - point.y : point.y - *(int*)(state + 0xab);
+            delta = reverse ? mouse.y - point.y : point.y - mouse.y;
     }
     if (delta)
     {
@@ -1076,70 +750,69 @@ void CObjectEdit::ProcessMouseMove()
 #pragma inline_depth(0)
 BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
 {
-    BYTE* state = (BYTE*)this;
-    if (!unknown80)
+    if (!enabled)
         return FALSE;
     if (message == WM_LBUTTONDOWN)
     {
-        if (!state[0xa3] && (DWORD)unknown113 != (DWORD)-1 && ((DWORD)unknown113 == 0 || (DWORD)unknown113 == 1 || (DWORD)unknown113 == 2))
+        if (!dragging && hoveredButton != (DWORD)OBJECT_EDIT_BUTTON_NONE && (hoveredButton == OBJECT_EDIT_BUTTON_X_AXIS || hoveredButton == OBJECT_EDIT_BUTTON_Y_AXIS || hoveredButton == OBJECT_EDIT_BUTTON_Z_AXIS))
         {
-            state[0xa3] = 1;
-            GetCursorPos((POINT*)(state + 0xa7));
-            GetCursorPos((POINT*)(state + 0xaf));
-            ScreenToClient(g_inputGameWindow, (POINT*)(state + 0xaf));
+            dragging = true;
+            GetCursorPos(&mouse);
+            GetCursorPos(&dragStart);
+            ScreenToClient(g_inputGameWindow, &dragStart);
             SetCapture(g_inputGameWindow);
             ((int(WINAPI*)(BOOL))g_archiveRealShowCursor)(FALSE);
             ClipCursor(0);
-            CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+            CObjectPool* pool = g_pNetGame->pools->objects;
             CEntity* object = pool->Get(objectId);
             if (object)
-                object->GetMatrix((CMatrix*)(state + 0xc3));
+                object->GetMatrix(&dragMatrix);
             return TRUE;
         }
     }
     else if (message == WM_LBUTTONUP)
     {
-        if (state[0xa3])
+        if (dragging)
         {
-            state[0xa3] = 0;
+            dragging = false;
             ReleaseCapture();
             ((int(WINAPI*)(BOOL))g_archiveRealShowCursor)(TRUE);
             POINT point;
-            if (unknown113 == 0)
-                point = *(POINT*)(state + 8);
-            else if (unknown113 == 1)
-                point = *(POINT*)(state + 0x18);
-            else if (unknown113 == 2)
-                point = *(POINT*)(state + 0x28);
+            if (hoveredButton == OBJECT_EDIT_BUTTON_X_AXIS)
+                point = *(POINT*)&xAxisButton;
+            else if (hoveredButton == OBJECT_EDIT_BUTTON_Y_AXIS)
+                point = *(POINT*)&yAxisButton;
+            else if (hoveredButton == OBJECT_EDIT_BUTTON_Z_AXIS)
+                point = *(POINT*)&zAxisButton;
             else
-                point = *(POINT*)(state + 0xaf);
+                point = dragStart;
             ClientToScreen(g_inputGameWindow, &point);
             SetCursorPos(point.x, point.y);
             TryChangeProcessType();
             return TRUE;
         }
-        if (unknown113 == 3)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_POSITION)
         {
-            SetEditMode(0);
+            SetEditMode(OBJECT_EDIT_MODE_POSITION);
             return TRUE;
         }
-        if (unknown113 == 4)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_ROTATION)
         {
-            SetEditMode(1);
+            SetEditMode(OBJECT_EDIT_MODE_ROTATION);
             return TRUE;
         }
-        if (unknown113 == 5)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_SCALE)
         {
-            SetEditMode(2);
+            SetEditMode(OBJECT_EDIT_MODE_SCALE);
             return TRUE;
         }
-        if (unknown113 == 10)
+        if (hoveredButton == OBJECT_EDIT_BUTTON_SAVE)
         {
             Disable(TRUE);
             return TRUE;
         }
     }
-    else if (message == WM_MOUSEMOVE && state[0xa3])
+    else if (message == WM_MOUSEMOVE && dragging)
     {
         ProcessMouseMove();
         return TRUE;
@@ -1152,12 +825,12 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
 void CObjectEdit::Render()
 {
     CMatrix matrix;
-    unknown84 = 0;
-    if (!unknown80)
+    controlsVisible = FALSE;
+    if (!enabled)
         return;
     WORD leftRight, upDown;
     WORD keys = g_pGame->GetPlayerPed()->GetKeys(&leftRight, &upDown);
-    if (flags[1])
+    if (dragging)
         g_gameD3DDevice->ShowCursor(FALSE);
     else if (keys & 8)
         g_pGame->SetCursorMode(0, TRUE);
@@ -1168,52 +841,41 @@ void CObjectEdit::Render()
     }
     if (!g_pNetGame)
         return;
-    if (unknown78 == 1)
+    if (target == OBJECT_EDIT_TARGET_OBJECT)
     {
         WORD id = objectId;
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-        if (id <= 2100 && *(DWORD*)(pool + 4 + id * 4))
+        CObjectPool* pool = g_pNetGame->GetObjectPool();
+        CEntity* object = pool->Get(id);
+        if (object)
         {
-            CEntity* object = *(CEntity**)(pool + 0x20d4 + id * 4);
-            if (object)
-            {
-                object->GetMatrix(&matrix);
-                if (RenderControls(&matrix, object->GetDistanceToCamera() * g_objectEditDistanceScale))
-                    unknown84 = 1;
-            }
+            object->GetMatrix(&matrix);
+            if (RenderControls(&matrix, object->GetDistanceToCamera() * g_objectEditDistanceScale))
+                controlsVisible = TRUE;
         }
     }
-    else if (unknown78 == 2)
+    else if (target == OBJECT_EDIT_TARGET_ATTACHED)
     {
-        CEntity* object = (CEntity*)g_pGame->GetPlayerPed()->GetAccessory(*(int*)((BYTE*)this + 0x8a));
+        CEntity* object = (CEntity*)g_pGame->GetPlayerPed()->GetAccessory(attachedIndex);
         // Reload the index and player after the first call, even when object is null.
-        PedAccessoryState* info = g_pGame->GetPlayerPed()->GetAccessoryInfo(*(int*)((BYTE*)this + 0x8a));
+        PedAccessoryState* info = g_pGame->GetPlayerPed()->GetAccessoryInfo(attachedIndex);
         if (object)
         {
             object->GetMatrix(&matrix);
             float distance = object->GetDistanceToCamera();
-            if (!unknown7c)
+            if (mode == OBJECT_EDIT_MODE_POSITION)
             {
                 CMatrix boneMatrix;
-                g_pGame->GetPlayerPed()->GetBoneMatrix(&boneMatrix, *(int*)((BYTE*)info + 4));
+                g_pGame->GetPlayerPed()->GetBoneMatrix(&boneMatrix, info->bone);
                 // Preserve matrix position and all three untouched padding DWORDs.
                 matrix.up = boneMatrix.up;
                 matrix.right = boneMatrix.right;
                 matrix.at = boneMatrix.at;
             }
             if (RenderControls(&matrix, distance * g_objectEditDistanceScale))
-                unknown84 = 1;
+                controlsVisible = TRUE;
         }
     }
-    if (!flags[1])
+    if (!dragging)
         TryChangeProcessType();
 }
 
-// Out-of-line copies the original keeps (nothing calls them); transcribed (see tools: asmgen.py).
-// 0x000715a0
-__declspec(naked) float ObjectEditFabsCopy(float)
-{
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; fld dword ptr [esp + 4]
-    __asm _emit 0xd9 __asm _emit 0xe1  ; fabs
-    __asm _emit 0xc3  ; ret
-}

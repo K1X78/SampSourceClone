@@ -32,7 +32,7 @@ DWORD __stdcall GameCountUnusedModelSlots();
 #endif
 
 // Raw original debug export state; broader flag semantics remain unresolved.
-extern BYTE g_nativeDebugFlag18DC20;
+extern BYTE g_debugFlag;
 extern float g_debugHeightmapStartX;
 extern float g_debugHeightmapStartY;
 extern DWORD g_debugHeightmapStage;
@@ -44,7 +44,7 @@ extern const char g_customDownloadWriteMode[];
 float GameDebugGroundHeight(const CVector* position);
 void GameDebugWriteHeightmap();
 void GameDebugOpenHeightmap();
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value);
+void __stdcall GameSetDebugFlag(BYTE value);
 
 #ifndef SAMP_GAME_DEBUG_PLACEMENT_H
 #define SAMP_GAME_DEBUG_PLACEMENT_H
@@ -82,7 +82,10 @@ void GameDebugProcessHeightmap();
 
 extern void* g_debugRasterSource;
 extern void* g_debugRasterResult;
-extern void* g_debugRasterAlternate;
+extern void* g_sceneColorRaster;
+extern void* g_sceneDepthRaster;
+extern void* g_sceneSavedColorRaster;
+extern void* g_sceneSavedDepthRaster;
 extern const char g_debugAllBuildingsFilename[];
 extern const char g_debugRasterFirstFilename[];
 extern const char g_debugRasterSecondFilename[];

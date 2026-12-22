@@ -152,8 +152,8 @@ void CCustomModels::Initialize()
     _snprintf(m_szLocalCache, 260, g_customLocalCachePattern, ClientGetCacheDirectory());
     char host[26];
     memset(host, 0, sizeof(host));
-    SanitizeCacheHost(host, 25, (const char*)((CNetGame*)g_pNetGame)->nativeState + 0x30);
-    _snprintf(m_szServerCache, 260, g_customServerCachePattern, ClientGetCacheDirectory(), host, *(int*)(((CNetGame*)g_pNetGame)->nativeState + 0x235));
+    SanitizeCacheHost(host, 25, g_pNetGame->hostOrIp);
+    _snprintf(m_szServerCache, 260, g_customServerCachePattern, ClientGetCacheDirectory(), host, g_pNetGame->serverPort);
     if (!GameFileExists(m_szServerCache))
         CreateDirectoryA(m_szServerCache, 0);
     m_bInitialized = 1;
@@ -884,14 +884,14 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     (void)size;
     if (!g_pNetGame)
         return FALSE;
-    if (!*(DWORD*)(g_renderDownloadWindow->nativeState + 0x28))
+    if (!g_renderDownloadWindow->visible)
         g_renderDownloadWindow->Show(MarkResourceRequests());
     RakNet::BitStream stream;
     stream.Write(hash);
     if (type == 1)
-        (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC(const_cast<int*>(&g_customRequestDffRpc), &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+        g_pNetGame->rakClient->RPC(const_cast<int*>(&g_customRequestDffRpc), &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     else if (type == 2)
-        (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC(const_cast<int*>(&g_customRequestTxdRpc), &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+        g_pNetGame->rakClient->RPC(const_cast<int*>(&g_customRequestTxdRpc), &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     m_nTransferState = 1;
     PauseReadyWorker();
     return TRUE;
@@ -943,7 +943,7 @@ void CCustomModels::Process()
         RakNet::BitStream stream;
         stream.Write(true);
         if (g_pNetGame)
-            (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC(const_cast<int*>(&g_customRequestsCompleteRpc), &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+            g_pNetGame->rakClient->RPC(const_cast<int*>(&g_customRequestsCompleteRpc), &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 
@@ -1220,12 +1220,5 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
     m_nTransferState = 1;
     if (CountReadyWorkers() > 0)
         m_nTransferState = 2;
-}
-
-// 0x0000e280
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-DWORD __fastcall OfficialUnused_0000e280(const BYTE* object)
-{
-    return *(const DWORD*)(object + 0x48);
 }
 

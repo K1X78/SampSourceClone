@@ -270,13 +270,13 @@ endforeach()
 # These objects have the functions in the order VC7.1 gives without a
 # precompiled header (it emits the headers' inline functions first then).
 set(_pch_sources ${SAMP_CLIENT_SOURCES} ${SAMP_CLIENT_DXUT_SOURCES})
-list(REMOVE_ITEM _pch_sources scoreboard.cpp dialog.cpp downloadwindow.cpp)
+list(REMOVE_ITEM _pch_sources scoreboard.cpp dialog.cpp downloadwindow.cpp gui.cpp)
 samp_vc71_precompile(samp_client_pch dxstdafx.h FORCED ${_pch_sources})
 
 # Sources sa-mp.vcproj builds with InlineFunctionExpansion="1" (/Ob1), chosen
 # per object by comparison with the official functions.
 set_property(SOURCE
-    config.cpp d3dhook/screenshot.cpp d3dhook/IDirect3DDevice9Hook.cpp dialog.cpp dllmain.cpp downloadwindow.cpp
+    audiostream.cpp config.cpp d3dhook/screenshot.cpp d3dhook/IDirect3DDevice9Hook.cpp dialog.cpp dllmain.cpp downloadwindow.cpp
     deathwindow.cpp filechecks.cpp archivesha1.cpp filehooks.cpp gui.cpp KeyPair.cpp licenseplate.cpp menu.cpp
     objectedit.cpp objectmaterialtext.cpp
     anticheat.cpp fontrender.cpp game/animation.cpp net/textdrawpool.cpp
@@ -393,6 +393,20 @@ set_target_properties(samp_client_dll PROPERTIES
 if(SAMP_PARITY_FILL)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        # samp.order places the local statics of the scroll bar and the frame timer.
+        add_custom_command(TARGET samp_client_dll PRE_LINK
+            COMMAND Python3::Interpreter -I "${_samp_root}/src/client/parity/extern_statics.py"
+                "$<FILTER:$<TARGET_OBJECTS:samp_client_game>,INCLUDE,DXUTgui>"
+                "$<FILTER:$<TARGET_OBJECTS:samp_client_tail>,INCLUDE,/main[.]cpp>"
+            COMMAND Python3::Interpreter -I "${_samp_root}/src/client/parity/drop_inlined.py"
+                "$<TARGET_OBJECTS:samp_client_game>"
+                "$<TARGET_OBJECTS:samp_client_ped>"
+                "$<TARGET_OBJECTS:samp_client_model>"
+            COMMAND Python3::Interpreter -I "${_samp_root}/src/client/parity/order_handlers.py"
+                "$<FILTER:$<TARGET_OBJECTS:samp_client_model>,INCLUDE,modelcollision>"
+            COMMAND_EXPAND_LISTS
+            VERBATIM
+        )
         add_custom_command(TARGET samp_client_dll POST_BUILD
             COMMAND Python3::Interpreter -I "${_samp_root}/tools/parity/stamp.py" "$<TARGET_FILE:samp_client_dll>"
             VERBATIM

@@ -128,11 +128,7 @@ void GameApplyManualVehicleControlPatches()
     g_gameManualVehicleControl = 1;
 }
 extern BYTE g_gamePatchStreamBytes[7];
-extern DWORD g_gamePatchValue1546c8;
-extern DWORD g_gamePatchValue1546cc;
 extern DWORD g_gameCount44OperandSites[7];
-extern DWORD g_gamePatchValue1546f0;
-extern DWORD g_gamePatchValue1546f4;
 // 0x0018f498
 __declspec(selectany) DWORD g_gameVersionAddressA;
 // 0x0018f49c
@@ -308,9 +304,9 @@ void GameApplyInGamePatches()
         *(BYTE*)0x00746a00 = 0xc0;
     }
     UnFuck((void*)0x0061e0c2, 4);
-    *(DWORD*)0x0061e0c2 = (DWORD)&g_gamePatchValue1546f0;
+    *(DWORD*)0x0061e0c2 = (DWORD)&g_gameTimeScaleFactor;
     UnFuck((void*)0x00454cc9, 4);
-    *(DWORD*)0x00454cc9 = (DWORD)&g_gamePatchValue1546f4;
+    *(DWORD*)0x00454cc9 = (DWORD)&g_gameExtendedRange;
     UnFuck((void*)0x005952a6, 5);
     memset((void*)0x005952a6, 0x90, 5);
     UnFuck((void*)0x006884c4, 6);
@@ -363,13 +359,13 @@ void GameApplyInGamePatches()
     *(BYTE*)0x0071a5b6 = 3;
     *(BYTE*)0x0071a3bb = 3;
     UnFuck((void*)0x007361b2, 4);
-    *(DWORD*)0x007361b2 = (DWORD)&g_gamePatchValue1546cc;
+    *(DWORD*)0x007361b2 = (DWORD)&g_gameBulletBoundMin;
     UnFuck((void*)0x007361cb, 4);
-    *(DWORD*)0x007361cb = (DWORD)&g_gamePatchValue1546c8;
+    *(DWORD*)0x007361cb = (DWORD)&g_gameBulletBoundMax;
     UnFuck((void*)0x007361e0, 4);
-    *(DWORD*)0x007361e0 = (DWORD)&g_gamePatchValue1546cc;
+    *(DWORD*)0x007361e0 = (DWORD)&g_gameBulletBoundMin;
     UnFuck((void*)0x007361f5, 4);
-    *(DWORD*)0x007361f5 = (DWORD)&g_gamePatchValue1546c8;
+    *(DWORD*)0x007361f5 = (DWORD)&g_gameBulletBoundMax;
     UnFuck((void*)0x00524582, 5);
     memset((void*)0x00524582, 0x90, 5);
     UnFuck((void*)0x00712025, 1);

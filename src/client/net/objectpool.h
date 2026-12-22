@@ -2,7 +2,6 @@
 #define SAMP_OBJECT_POOL_H
 #include "game/object.h"
 #include <windows.h>
-struct RPCParameters;
 #pragma pack(push, 1)
 class CObjectPool
 {
@@ -41,12 +40,12 @@ class CObjectPool
     typedef char ObjectMaterialStateOffset[(offsetof(CObject, materials) == 0x1c3) ? 1 : -1];
     typedef char ObjectMaterialPassOffset[(offsetof(CObject, materialPassState) == 0x118f) ? 1 : -1];
     typedef char ObjectMaterialGateOffset[(offsetof(CObject, hasMaterials) == 0x118b) ? 1 : -1];
-    friend void ScrAttachCameraToObject(RPCParameters* parameters);
+
+public:
     int largestId;
     DWORD active[2100];
     CObject* objects[2100];
 
-public:
     // 0x00012670
     int GetLargestId() { return largestId; }
     // 0x00012680

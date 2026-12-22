@@ -21,13 +21,6 @@ extern __declspec(selectany) const char g_skinBoneNameFormat[] = "Bone(%u) name:
 // 0x0011f8b8
 extern __declspec(selectany) const char g_skinBoneCountFormat[] = "Num bones: %u";
 
-// 0x000b86a0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void* __fastcall OfficialUnused_000b86a0(void* object)
-{
-    return object;
-}
-
 // 0x000b86b0
 HRESULT __stdcall CSkinHierarchyAllocator::DestroyFrame(D3DXFRAME* frame)
 {
@@ -185,7 +178,7 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
 // 0x000b8ad0
 HRESULT __stdcall CSkinHierarchyAllocator::CreateFrame(LPCSTR name, D3DXFRAME** out)
 {
-    SkinFrame* frame = (SkinFrame*)::operator new(sizeof(SkinFrame));
+    SkinFrame* frame = new SkinFrame;
     memset(frame, 0, sizeof(SkinFrame));
     *out = 0;
     if (name)

@@ -1,6 +1,7 @@
 #ifndef SAMP_RECOVERED_PED_H
 #define SAMP_RECOVERED_PED_H
 #include "game/entity.h"
+#include "game/gta_types.h"
 #include "game/aimstuff.h"
 #include "game/scripting.h"
 #include "game/game.h"
@@ -129,23 +130,24 @@ public:
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
     void* GetGtaActor() { return m_pGamePed; }
-    void* m_pGamePed;
+    GtaPed* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;
     BYTE unknown2b1[8];
     DWORD m_parachuteObject;
-    BYTE unknown2bd[4];
+    BYTE m_urinationEffect[4];
     DWORD m_stuffType, m_stuffObject, m_drunkLevel, m_arrow;
     BYTE unknown2d1;
-    DWORD unknown2d2;
-    BYTE unknown2d6[8];
     BOOL m_bDancing;
-    DWORD m_danceStyle, m_lastDanceMove;
+    int m_danceStyle, m_danceMove;
+    DWORD m_dancePose, m_secondaryPose;
+    BOOL m_bGogglesOn;
     BYTE unknown2ea[8];
     BOOL m_bUrinating;
-    BYTE unknown2f6, unknown2f7, unknown2f8;
-    DWORD unknown2f9;
-    BYTE unknown2fd[48];
+    BYTE m_bBlockJumpKey, m_bBlockCrouchKey, m_bBlockSprintKey;
+    CObject* m_aimMarkerObject;
+    PedBulletData m_bulletData;
+    BOOL m_bHasBulletData;
     CPed();
     CPed(BYTE player, int model, float x, float y, float z, float rotation);
     void ProcessDrunk();
@@ -157,7 +159,7 @@ public:
     void EnterVehicle(int vehicle, BOOL passenger);
     void* GetFloor();
     void Kill();
-    void CallBackend730AndVehicle490();
+    void ExtinguishFires();
     void SetControllable(BOOL enabled);
     void LinkToInterior(BYTE interior, BOOL refresh);
     const char* GetAnimationForDance(int move);
@@ -272,6 +274,8 @@ public:
     // Descriptive predicates for native dance state/style fields.
     BOOL HasDanceState();
     BOOL HasDanceStyle();
+    void UnusedStub(DWORD, DWORD, DWORD);
+    BOOL UnusedQuery();
     BYTE GetCurrentWeapon();
     void SetArmedWeapon(DWORD weapon, BYTE direct);
 };
@@ -307,7 +311,7 @@ extern DWORD g_gamePlayerFlags[210];
 void __stdcall GameSetPlayerFlag(BYTE player, DWORD value);
 extern const Scripting::OpcodeInfo g_pedCreatePlayerCommand;
 extern const Scripting::OpcodeInfo g_pedGetPlayerHandleCommand;
-extern const Scripting::OpcodeInfo g_pedCommand03fe;
+extern const Scripting::OpcodeInfo g_pedSetMoneyCommand;
 extern const float g_pedSpawnLift;
 
 extern const Scripting::OpcodeInfo g_pedBehaviorWalkStyleCommand;
@@ -370,7 +374,7 @@ extern const double g_pedStuffOffset3Z;
 extern char g_pedShoppingName[32];
 
 extern CPed* g_pedFiringContext;
-extern void* g_pedFiringData;
+extern PedBulletData* g_pedFiringData;
 extern const char g_pedBoneIdFormat[3];
 
 BYTE* __stdcall GameGetPlayerControlFlags(BYTE player);

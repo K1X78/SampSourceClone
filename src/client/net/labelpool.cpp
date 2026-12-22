@@ -17,10 +17,10 @@
 #include "NetworkTypes.h"
 
 // 0x00001000
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void* __fastcall OfficialUnused_00001000(void* object)
+// Not called.
+TextLabel* TextLabel::Get()
 {
-    return object;
+    return this;
 }
 
 // 0x00001190
@@ -80,9 +80,9 @@ void CLabelPool::Draw()
     CPed* local = g_pGame->GetPlayerPed();
     if (!local || !g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CPlayerPool* players = pools->players;
+    CVehiclePool* vehicles = pools->vehicles;
     if (g_deviceLabel)
         g_deviceLabel->Begin();
     for (int id = 0; id < 2048; id++)
@@ -96,7 +96,7 @@ void CLabelPool::Draw()
         CVector position;
         if (entry->attachedPlayer != 0xffff)
         {
-            if (entry->attachedPlayer >= 1004 || !*(DWORD*)((BYTE*)players + 0xfd6 + entry->attachedPlayer * 4))
+            if (entry->attachedPlayer >= 1004 || !players->connected[entry->attachedPlayer])
                 continue;
             WORD player = entry->attachedPlayer;
             CRemotePlayer* remote = players->GetPlayer(player);
@@ -104,7 +104,7 @@ void CLabelPool::Draw()
             if (!remote->IsActive())
                 continue;
             remote = players->GetPlayer(player);
-            CPed* ped = *(CPed**)((BYTE*)remote + 4);
+            CPed* ped = remote->m_state.ped;
             if (!ped)
                 continue;
             if (ped->GetDistanceToLocalPlayer() <= entry->drawDistance)

@@ -2,13 +2,6 @@
 #include "game/textdraw.h"
 #include "gui.h"
 
-// 0x0001e250
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-DWORD __fastcall OfficialUnused_0001e250(const DWORD* object)
-{
-    return *object;
-}
-
 // 0x0001e260
 CTextDrawPool::CTextDrawPool()
 {
@@ -35,7 +28,7 @@ void CTextDrawPool::Delete(WORD id)
 void CTextDrawPool::Draw()
 {
     int i = 0;
-    if (g_deviceScoreboard && *(DWORD*)g_deviceScoreboard)
+    if (g_deviceScoreboard && g_deviceScoreboard->IsEnabled())
         return;
     for (; i != 2304; i++)
         if (active[i])
@@ -43,11 +36,11 @@ void CTextDrawPool::Draw()
 }
 
 // 0x0001e330
-void CTextDrawPool::Native01E330()
+void CTextDrawPool::CreatePreviews()
 {
     for (int i = 0; i != 2304; i++)
         if (active[i])
-            draws[i]->Native0B30A0();
+            draws[i]->CreatePreview();
 }
 
 // 0x0001e360

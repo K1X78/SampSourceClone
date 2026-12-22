@@ -49,8 +49,10 @@ extern CLabel* g_deviceLabel;
 extern CObjectMaterialText* g_deviceMaterialText;
 // These unresolved UI prefixes are used for the established resource slots only.
 // 0x002aca18
-extern BYTE* g_deviceDeathWindow;
-extern BYTE* g_deviceObjectEdit;
+class CDeathWindow;
+class CObjectEdit;
+extern CDeathWindow* g_deviceDeathWindow;
+extern CObjectEdit* g_deviceObjectEdit;
 // 0x002ac9dc
 extern CScoreboard* g_deviceScoreboard;
 extern CDXUTDialogResourceManager* g_deviceDialogResources;

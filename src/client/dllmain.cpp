@@ -2,7 +2,6 @@
 #include "filehooks.h"
 #include "game/hooks.h"
 #include "main.h"
-#include <DXUTgui.h>
 #include <process.h>
 #include <string.h>
 
@@ -21,9 +20,5 @@ __declspec(selectany) DWORD g_clientStartupMarker;
 void GameMarkStartupStage()
 {
     g_clientStartupMarker = 1;
-    // Emits no code: the reference makes this unit, linked before fontrender,
-    // carry the out-of-line SetBackgroundColors copy, as samp.dll places it.
-    if (0)
-        ((CDXUTDialog*)0)->SetBackgroundColors(0);
 }
 

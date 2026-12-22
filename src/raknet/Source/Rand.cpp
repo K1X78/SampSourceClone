@@ -132,111 +132,32 @@ void seedMT( unsigned int seed )   // Defined in cokus_c.c
 
 
 // 0x000435a0
-extern "C" char asm_d_179c2e08c4[];
-#pragma comment(linker, "/alternatename:_asm_d_179c2e08c4=?OPEN_CONNECTION_COOKIE_XOR@@3IA") // @0x1013c7c8
-extern "C" char asm_d_3c953d5392[];
-#pragma comment(linker, "/alternatename:_asm_d_3c953d5392=?randomMtState@@3PAIA") // @0x10156ef0
-extern "C" char asm_d_c0a80317eb[];
-#pragma comment(linker, "/alternatename:_asm_d_c0a80317eb=?randomMtNext@@3PAIA") // @0x101578b4
-extern "C" void asm_f_dddf3a8fe1();
-#pragma comment(linker, "/alternatename:_asm_f_dddf3a8fe1=?seedMT@@YAXI@Z")
-__declspec(naked) unsigned int reloadMT( void )
+unsigned int reloadMT( void )
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm cmp dword ptr [asm_d_179c2e08c4+36], -1  ; 833decc71310ff
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm mov edi, offset asm_d_3c953d5392  ; bff06e1510
-    __asm mov esi, offset asm_d_3c953d5392+8  ; bef86e1510
-    __asm _emit 0x7d __asm _emit 0x0d  ; jge 0x100435c4
-    __asm _emit 0x68 __asm _emit 0x05 __asm _emit 0x11 __asm _emit 0x00 __asm _emit 0x00  ; push 0x1105
-    __asm call asm_f_dddf3a8fe1
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x04  ; add esp, 4
-    __asm mov ecx, dword ptr [asm_d_3c953d5392]  ; 8b0df06e1510
-    __asm mov eax, dword ptr [asm_d_3c953d5392+4]  ; a1f46e1510
-    __asm mov dword ptr [asm_d_179c2e08c4+36], 0x26f  ; c705ecc713106f020000
-    __asm mov dword ptr [asm_d_c0a80317eb], offset asm_d_3c953d5392+4  ; c705b4781510f46e1510
-    __asm _emit 0xba __asm _emit 0xe3 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, 0xe3
-    __asm _emit 0xeb __asm _emit 0x06  ; jmp 0x100435f0
-    __asm _emit 0x8d __asm _emit 0x9b __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; lea ebx, [ebx]
-    __asm _emit 0x8b __asm _emit 0xae __asm _emit 0x2c __asm _emit 0x06 __asm _emit 0x00 __asm _emit 0x00  ; mov ebp, dword ptr [esi + 0x62c]
-    __asm _emit 0x8b __asm _emit 0xd8  ; mov ebx, eax
-    __asm _emit 0x33 __asm _emit 0xd9  ; xor ebx, ecx
-    __asm _emit 0x81 __asm _emit 0xe3 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0x7f  ; and ebx, 0x7ffffffe
-    __asm _emit 0x33 __asm _emit 0xd9  ; xor ebx, ecx
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0x80 __asm _emit 0xe1 __asm _emit 0x01  ; and cl, 1
-    __asm _emit 0xd1 __asm _emit 0xeb  ; shr ebx, 1
-    __asm _emit 0xf6 __asm _emit 0xd9  ; neg cl
-    __asm _emit 0x1b __asm _emit 0xc9  ; sbb ecx, ecx
-    __asm _emit 0x81 __asm _emit 0xe1 __asm _emit 0xdf __asm _emit 0xb0 __asm _emit 0x08 __asm _emit 0x99  ; and ecx, 0x9908b0df
-    __asm _emit 0x33 __asm _emit 0xd9  ; xor ebx, ecx
-    __asm _emit 0x33 __asm _emit 0xdd  ; xor ebx, ebp
-    __asm _emit 0x89 __asm _emit 0x1f  ; mov dword ptr [edi], ebx
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0x8b __asm _emit 0x06  ; mov eax, dword ptr [esi]
-    __asm _emit 0x83 __asm _emit 0xc7 __asm _emit 0x04  ; add edi, 4
-    __asm _emit 0x83 __asm _emit 0xc6 __asm _emit 0x04  ; add esi, 4
-    __asm _emit 0x4a  ; dec edx
-    __asm _emit 0x75 __asm _emit 0xca  ; jne 0x100435f0
-    __asm mov ebx, offset asm_d_3c953d5392  ; bbf06e1510
-    __asm _emit 0xbd __asm _emit 0x8c __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; mov ebp, 0x18c
-    __asm _emit 0x8b __asm _emit 0xd0  ; mov edx, eax
-    __asm _emit 0x33 __asm _emit 0xd1  ; xor edx, ecx
-    __asm _emit 0x81 __asm _emit 0xe2 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0x7f  ; and edx, 0x7ffffffe
-    __asm _emit 0x33 __asm _emit 0xd1  ; xor edx, ecx
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0x80 __asm _emit 0xe1 __asm _emit 0x01  ; and cl, 1
-    __asm _emit 0xd1 __asm _emit 0xea  ; shr edx, 1
-    __asm _emit 0xf6 __asm _emit 0xd9  ; neg cl
-    __asm _emit 0x1b __asm _emit 0xc9  ; sbb ecx, ecx
-    __asm _emit 0x81 __asm _emit 0xe1 __asm _emit 0xdf __asm _emit 0xb0 __asm _emit 0x08 __asm _emit 0x99  ; and ecx, 0x9908b0df
-    __asm _emit 0x33 __asm _emit 0xd1  ; xor edx, ecx
-    __asm _emit 0x33 __asm _emit 0x13  ; xor edx, dword ptr [ebx]
-    __asm _emit 0x89 __asm _emit 0x17  ; mov dword ptr [edi], edx
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0x8b __asm _emit 0x06  ; mov eax, dword ptr [esi]
-    __asm _emit 0x83 __asm _emit 0xc7 __asm _emit 0x04  ; add edi, 4
-    __asm _emit 0x83 __asm _emit 0xc3 __asm _emit 0x04  ; add ebx, 4
-    __asm _emit 0x83 __asm _emit 0xc6 __asm _emit 0x04  ; add esi, 4
-    __asm _emit 0x4d  ; dec ebp
-    __asm _emit 0x75 __asm _emit 0xcd  ; jne 0x10043630
-    __asm mov esi, dword ptr [asm_d_3c953d5392]  ; 8b35f06e1510
-    __asm _emit 0x8b __asm _emit 0xc6  ; mov eax, esi
-    __asm _emit 0x33 __asm _emit 0xc1  ; xor eax, ecx
-    __asm _emit 0x25 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff __asm _emit 0x7f  ; and eax, 0x7ffffffe
-    __asm _emit 0x33 __asm _emit 0xc1  ; xor eax, ecx
-    __asm _emit 0xd1 __asm _emit 0xe8  ; shr eax, 1
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x80 __asm _emit 0xe1 __asm _emit 0x01  ; and cl, 1
-    __asm _emit 0xf6 __asm _emit 0xd9  ; neg cl
-    __asm _emit 0x8b __asm _emit 0xd6  ; mov edx, esi
-    __asm _emit 0x1b __asm _emit 0xc9  ; sbb ecx, ecx
-    __asm _emit 0x81 __asm _emit 0xe1 __asm _emit 0xdf __asm _emit 0xb0 __asm _emit 0x08 __asm _emit 0x99  ; and ecx, 0x9908b0df
-    __asm _emit 0x33 __asm _emit 0xc1  ; xor eax, ecx
-    __asm _emit 0x33 __asm _emit 0x03  ; xor eax, dword ptr [ebx]
-    __asm _emit 0x89 __asm _emit 0x07  ; mov dword ptr [edi], eax
-    __asm _emit 0x8b __asm _emit 0xc2  ; mov eax, edx
-    __asm _emit 0xc1 __asm _emit 0xe8 __asm _emit 0x0b  ; shr eax, 0xb
-    __asm _emit 0x33 __asm _emit 0xd0  ; xor edx, eax
-    __asm _emit 0x8b __asm _emit 0xca  ; mov ecx, edx
-    __asm _emit 0x81 __asm _emit 0xe1 __asm _emit 0xad __asm _emit 0x58 __asm _emit 0x3a __asm _emit 0xff  ; and ecx, 0xff3a58ad
-    __asm _emit 0xc1 __asm _emit 0xe1 __asm _emit 0x07  ; shl ecx, 7
-    __asm _emit 0x33 __asm _emit 0xd1  ; xor edx, ecx
-    __asm _emit 0x8b __asm _emit 0xc2  ; mov eax, edx
-    __asm _emit 0x25 __asm _emit 0x8c __asm _emit 0xdf __asm _emit 0xff __asm _emit 0xff  ; and eax, 0xffffdf8c
-    __asm _emit 0xc1 __asm _emit 0xe0 __asm _emit 0x0f  ; shl eax, 0xf
-    __asm _emit 0x33 __asm _emit 0xd0  ; xor edx, eax
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x8b __asm _emit 0xc2  ; mov eax, edx
-    __asm _emit 0xc1 __asm _emit 0xe8 __asm _emit 0x12  ; shr eax, 0x12
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x33 __asm _emit 0xc2  ; xor eax, edx
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc3  ; ret 
+	register unsigned int * p0 = randomMtState, *p2 = randomMtState + 2, *pM = randomMtState + M, s0, s1;
+	register int j;
+
+	if ( left < -1 )
+		seedMT( 4357U );
+
+	left = N - 1, randomMtNext = randomMtState + 1;
+
+	for ( s0 = randomMtState[ 0 ], s1 = randomMtState[ 1 ], j = N - M + 1; --j; s0 = s1, s1 = *p2++ )
+		* p0++ = *pM++ ^ ( mixBits( s0, s1 ) >> 1 ) ^ ( loBit( s1 ) ? K : 0U );
+
+	for ( pM = randomMtState, j = M; --j; s0 = s1, s1 = *p2++ )
+		* p0++ = *pM++ ^ ( mixBits( s0, s1 ) >> 1 ) ^ ( loBit( s1 ) ? K : 0U );
+
+	s1 = randomMtState[ 0 ];
+	*p0 = *pM ^ ( mixBits( s0, randomMtState[ 0 ] ) >> 1 ) ^ ( loBit( randomMtState[ 0 ] ) ? K : 0U );
+
+	s1 ^= ( s1 >> 11 );
+
+	s1 ^= ( s1 << 7 ) & 0x9D2C5680U;
+
+	s1 ^= ( s1 << 15 ) & 0xEFC60000U;
+
+	return ( s1 ^ ( s1 >> 18 ) );
 }
 
 

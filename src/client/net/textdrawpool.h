@@ -25,7 +25,7 @@ public:
     void Delete(WORD id);
     CTextDraw* Create(WORD id, const TextDrawTransmit* info, const char* text);
     void Draw();
-    void Native01E330();
+    void CreatePreviews();
     void OnLostDevice();
 };
 #pragma pack(pop)

@@ -118,7 +118,7 @@ void CMenuPool::Process()
     if (currentMenu == 128)
         return;
     KeyPad* keys = KeyStuff::GetInternalKeys();
-    RakClientInterface* client = ((CNetGame*)g_pNetGame)->GetRakClient();
+    RakClientInterface* client = g_pNetGame->GetRakClient();
     if (keys->keys1[16] && !keys->keys2[16])
     {
         BYTE row = menus[currentMenu]->GetActiveRow();

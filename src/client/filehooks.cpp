@@ -140,13 +140,6 @@ DWORD ArchiveHashLowercaseName(const char* name)
     return hash * 0x8001;
 }
 
-// 0x00061ff0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void __fastcall OfficialUnused_00061ff0(BYTE* object)
-{
-    ++*(DWORD*)(object + 0x55);
-}
-
 // 0x00062000
 BOOL ArchiveIsCustomHandle(DWORD handle)
 {
@@ -359,11 +352,11 @@ char* ArchiveLowercaseName(char* name)
 void ArchivePublishNameDigest(const DWORD* digest)
 {
     if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] && digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
+        g_pGame->CountTrackedNameDigestMatch();
     if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] && digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
+        g_pGame->CountTrackedNameDigestMatch();
     if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] && digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
+        g_pGame->CountTrackedNameDigestMatch();
 }
 
 // 0x000625d0

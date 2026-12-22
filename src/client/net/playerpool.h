@@ -64,7 +64,7 @@ public:
     const char* GetLocalPlayerName() { return localName.c_str(); }
     // Native adjusts this by2 to the embedded VC7 string; external B580 anchor does not.
     // 0x0000b5e0
-    void SetLocalPlayerName(const char* text) { localName.assign(text, strlen(text)); }
+    void SetLocalPlayerName(const char* text) { localName = text; }
     // Raw slot write, including adjacent ID1004; no ownership/connected-state change.
     void SetAt(WORD player, CPlayerInfo* info);
     BOOL Process();
@@ -131,7 +131,7 @@ public:
     // Local accessories first, then connected remote-player accessories.
     CObject* FindAccessory(void* backend);
     // Local pose/accessories first, then remote slots whose connected DWORD equals1.
-    void Native013840();
+    void ProcessPosesAndAccessories();
     // Matches the GTA ped backend and retains live pool reloads after backend calls.
     WORD Find(void* ped);
     // Native accepts player <=1004; allocation adjacency is not established here.
@@ -139,12 +139,8 @@ public:
     // 0x000010f0
     CRemotePlayer* GetPlayer(WORD player)
     {
-        if (player <= 1004)
-        {
-            CPlayerInfo* entry = players[player];
-            if (entry)
-                return entry->GetRemotePlayer();
-        }
+        if (player <= 1004 && players[player])
+            return players[player]->GetRemotePlayer();
         return 0;
     }
     // 0x00001a80
@@ -156,7 +152,7 @@ public:
     {
         if (player >= 1004)
             return 0;
-        return *(DWORD*)((BYTE*)this + 0xfd6 + player * 4);
+        return connected[player];
     }
     // Raw player-info DWORD +4; broader flag semantics not established.
     // 0x0000e300
@@ -171,7 +167,7 @@ public:
 };
 #pragma pack(pop)
 // Native callers expand the lookup in place; there is no standalone copy.
-#define PLAYER_POOL_GET_PLAYER_AT(pool, player)     ((WORD)(player) <= 1004 && *(BYTE**)((BYTE*)(pool) + 0x26 + (WORD)(player) * 4)          ? *(CRemotePlayer**)(*(BYTE**)((BYTE*)(pool) + 0x26 + (WORD)(player) * 4) + 8)          : (CRemotePlayer*)0)
+#define PLAYER_POOL_GET_PLAYER_AT(pool, player) ((WORD)(player) <= 1004 && (pool)->players[(WORD)(player)] ? (pool)->players[(WORD)(player)]->remote : (CRemotePlayer*)0)
 typedef char PlayerPoolLocalNameOffset[(offsetof(CPlayerPool, localName) == 2) ? 1 : -1];
 typedef char PlayerPoolLocalOffset[(offsetof(CPlayerPool, local) == 0x1e) ? 1 : -1];
 typedef char PlayerPoolPlayersOffset[(offsetof(CPlayerPool, players) == 0x26) ? 1 : -1];

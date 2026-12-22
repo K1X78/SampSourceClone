@@ -11,6 +11,7 @@ struct TextLabel
     float drawDistance;
     BYTE behindWalls;
     WORD attachedPlayer, attachedVehicle;
+    TextLabel* Get();
 };
 class CLabelPool
 {

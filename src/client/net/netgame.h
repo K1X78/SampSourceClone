@@ -22,25 +22,25 @@ struct CVector;
 struct CNetGameSettings
 {
     BYTE useCJWalk;
-    DWORD unknown01;
+    DWORD deathDropMoney;
     float worldBounds[4];
-    BYTE unknown15;
+    BYTE allowInteriorWeapons;
     float gravity;
     BYTE disableEnterExits;
     DWORD vehicleDamageFilter;
     BYTE holdWorldTime;
     BYTE instantKill;
     BYTE zoneNames;
-    BYTE unknown22;
+    BYTE teamDamageDisabled;
     DWORD spawnsAvailable;
     float nameTagDrawDistance;
     BYTE manualVehicleControl;
     BYTE worldHour, worldMinute, weather;
     BYTE nameTagLineOfSight;
     DWORD playerMarkersMode;
-    DWORD unknown34;
+    DWORD globalChatRadius;
     BYTE showNameTags;
-    BYTE unknown39;
+    BYTE limitGlobalChatRadius;
 };
 typedef char NetGameSettingsExtent[(sizeof(CNetGameSettings) == 0x3a) ? 1 : -1];
 typedef char NetGameSettingsBoundsOffset[(offsetof(CNetGameSettings, worldBounds) == 5) ? 1 : -1];
@@ -52,7 +52,7 @@ typedef char NetGameSettingsTagDistanceOffset[(offsetof(CNetGameSettings, nameTa
 typedef char NetGameSettingsHourOffset[(offsetof(CNetGameSettings, worldHour) == 0x2c) ? 1 : -1];
 typedef char NetGameSettingsMarkersOffset[(offsetof(CNetGameSettings, playerMarkersMode) == 0x30) ? 1 : -1];
 typedef char NetGameSettingsTagsOffset[(offsetof(CNetGameSettings, showNameTags) == 0x38) ? 1 : -1];
-typedef char NetGameSettingsTailOffset[(offsetof(CNetGameSettings, unknown39) == 0x39) ? 1 : -1];
+typedef char NetGameSettingsTailOffset[(offsetof(CNetGameSettings, limitGlobalChatRadius) == 0x39) ? 1 : -1];
 struct CNetGamePools
 {
     CMenuPool* menus;
@@ -84,9 +84,8 @@ public:
     CTextDrawPool* GetTextDrawPool() { return pools->textDraws; }
     // 0x00017810
     CGangZonePool* GetGangZonePool();
-    // Raw first settings byte, zero-extended; no settings pointer guard.
     // 0x000a21f0
-    DWORD GetSettingsByte0() { return settings->useCJWalk; }
+    DWORD GetUseCJWalk() { return settings->useCJWalk; }
 
     // 0x0000e3e0
     CLabelPool* GetLabelPool() { return pools->labels; }
@@ -124,6 +123,7 @@ public:
     void Packet_DisconnectionNotification(Packet* packet);
     void Packet_InvalidPassword(Packet* packet);
     void Packet_ConnectionAttemptFailed(Packet* packet);
+    void Packet_ModifiedPacket(Packet* packet);
     void ResetMapIcons();
     void CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type);
     // Native excludes the player pool from this reset sequence.
@@ -155,29 +155,22 @@ public:
     CObjectPool* GetObjectPool() { return pools->objects; }
     // Native coordinator allocation extent. Both strings have an extra byte;
     // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.
-    union
-    {
-        BYTE nativeState[0x3e2];
-        struct
-        {
-            BYTE unknown00[0x2c];
-            RakClientInterface* rakClient;
-            char hostOrIp[257];
-            char hostName[257];
-            BYTE disableVehicleCollisions;
-            BYTE updateCameraTarget;
-            BYTE showNameTagStatus;
-            int serverPort;
-            DWORD lanMode;
-            DWORD mapIcons[100];
-            DWORD gameState;
-            DWORD lastConnectAttempt;
-            CNetGameSettings* settings;
-            BYTE modelWaitActive;
-            DWORD modelWaitTick;
-            CNetGamePools* pools;
-        };
-    };
+    BYTE unknown00[0x2c];
+    RakClientInterface* rakClient;
+    char hostOrIp[257];
+    char hostName[257];
+    BYTE disableVehicleCollisions;
+    BYTE updateCameraTarget;
+    BYTE showNameTagStatus;
+    int serverPort;
+    DWORD lanMode;
+    DWORD mapIcons[100];
+    DWORD gameState;
+    DWORD lastConnectAttempt;
+    CNetGameSettings* settings;
+    BYTE modelWaitActive;
+    DWORD modelWaitTick;
+    CNetGamePools* pools;
     CNetGame(const char* host, int port, const char* nickname, const char* password);
     // Address-only command dependency.
     void ToggleNameTagStatus();

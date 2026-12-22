@@ -3242,234 +3242,117 @@ bool CDXUTScrollBar::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
 
 
 //--------------------------------------------------------------------------------------
-__declspec(selectany) bool s_bDrag;
-__declspec(selectany) int s_nThumbOffsetY;
 // 0x00088250
 // samp.dll 0x10088250 is outside the reference inventory; no standalone native entry.
-extern "C" char asm_d_40d1d5f39e[];
-#pragma comment(linker, "/alternatename:_asm_d_40d1d5f39e=?s_bDrag@@3_NA") // @0x10181a8d
-extern "C" char asm_d_703c138997[];
-#pragma comment(linker, "/alternatename:_asm_d_703c138997=?s_nThumbOffsetY@@3HA") // @0x10181a90
-extern "C" void asm_f_0fe43c9804();
-#pragma comment(linker, "/alternatename:_asm_f_0fe43c9804=?Scroll@CDXUTScrollBar@@QAEXH@Z")
-extern "C" void asm_f_2822a92795();
-#pragma comment(linker, "/alternatename:_asm_f_2822a92795=?DXUTGetHWND@@YAPAUHWND__@@XZ")
-extern "C" void asm_f_43842e808a();
-#pragma comment(linker, "/alternatename:_asm_f_43842e808a=?DXUTGetTime@@YANXZ")
-extern "C" void asm_f_8111fce7b5();
-#pragma comment(linker, "/alternatename:_asm_f_8111fce7b5=?UpdateThumbRect@CDXUTScrollBar@@IAEXXZ")
-extern "C" char asm_s_088250[];
-#pragma comment(linker, "/alternatename:_asm_s_088250=?HandleMouse@CDXUTScrollBar@@UAE_NIUtagPOINT@@IJ@Z")
-struct asm_jt_088250_t { const char* p0[4]; unsigned char pad[8]; };
-#pragma const_seg(".text")
-// The switch tables that follow the function in .text (ordered in samp.order).
-extern __declspec(selectany) const asm_jt_088250_t asm_jt_088250 = {{asm_s_088250 + 0x1af, asm_s_088250 + 0x33, asm_s_088250 + 0x188, asm_s_088250 + 0x33}, {0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc}};
-#pragma const_seg()
-__declspec(naked) bool CDXUTScrollBar::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam )
+bool CDXUTScrollBar::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam )
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov eax, dword ptr [esp + 4]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x8b __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x0c  ; mov ebx, dword ptr [esp + 0xc]
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8b __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x1c  ; mov edi, dword ptr [esp + 0x1c]
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x05 __asm _emit 0x00 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff  ; add eax, 0xfffffe00
-    __asm _emit 0x83 __asm _emit 0xf8 __asm _emit 0x03  ; cmp eax, 3
-    __asm _emit 0x89 __asm _emit 0x9e __asm _emit 0x9e __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9e], ebx
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xa2 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xa2], edi
-    __asm _emit 0x0f __asm _emit 0x87 __asm _emit 0x7a __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; ja 0x100883f6
-    __asm jmp dword ptr [eax*4 + asm_jt_088250]  ; ff2485b8840810
-    __asm mov ebp, dword ptr [PtInRect]  ; 8b2de4731110
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x8d __asm _emit 0x46 __asm _emit 0x4e  ; lea eax, [esi + 0x4e]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0xd5  ; call ebp
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x46  ; je 0x100882db
-    __asm call asm_f_2822a92795
-    __asm _emit 0x50  ; push eax
-    __asm call dword ptr [SetCapture]  ; ff151c741110
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x8e __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x8e]
-    __asm _emit 0x3b __asm _emit 0x86 __asm _emit 0x96 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, dword ptr [esi + 0x96]
-    __asm _emit 0x7e __asm _emit 0x07  ; jle 0x100882b6
-    __asm _emit 0x48  ; dec eax
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0x8e __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x8e], eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_8111fce7b5
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xa6], 1
-    __asm call asm_f_43842e808a
-    __asm _emit 0xdd __asm _emit 0x9e __asm _emit 0xaa __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; fstp qword ptr [esi + 0xaa]
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x8d __asm _emit 0x4e __asm _emit 0x5e  ; lea ecx, [esi + 0x5e]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xff __asm _emit 0xd5  ; call ebp
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x50  ; je 0x10088337
-    __asm call asm_f_2822a92795
-    __asm _emit 0x50  ; push eax
-    __asm call dword ptr [SetCapture]  ; ff151c741110
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x8e __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x8e]
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x92 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x92]
-    __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0x9a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esi + 0x9a]
-    __asm _emit 0x03 __asm _emit 0xd0  ; add edx, eax
-    __asm _emit 0x3b __asm _emit 0xd1  ; cmp edx, ecx
-    __asm _emit 0x7d __asm _emit 0x07  ; jge 0x10088312
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0x8e __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x8e], eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_8111fce7b5
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xa6], 2
-    __asm call asm_f_43842e808a
-    __asm _emit 0xdd __asm _emit 0x9e __asm _emit 0xaa __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; fstp qword ptr [esi + 0xaa]
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8d __asm _emit 0x46 __asm _emit 0x7e  ; lea eax, [esi + 0x7e]
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0xd5  ; call ebp
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x28  ; je 0x1008836b
-    __asm call asm_f_2822a92795
-    __asm _emit 0x50  ; push eax
-    __asm call dword ptr [SetCapture]  ; ff151c741110
-    __asm _emit 0x2b __asm _emit 0xbe __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; sub edi, dword ptr [esi + 0x82]
-    __asm mov dword ptr [asm_d_703c138997], edi  ; 893d901a1810
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm mov byte ptr [asm_d_40d1d5f39e], 1  ; c6058d1a181001
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm _emit 0x39 __asm _emit 0x5e __asm _emit 0x7e  ; cmp dword ptr [esi + 0x7e], ebx
-    __asm _emit 0x0f __asm _emit 0x8f __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jg 0x100883f6
-    __asm _emit 0x39 __asm _emit 0x9e __asm _emit 0x86 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; cmp dword ptr [esi + 0x86], ebx
-    __asm _emit 0x7e __asm _emit 0x7a  ; jle 0x100883f6
-    __asm call asm_f_2822a92795
-    __asm _emit 0x50  ; push eax
-    __asm call dword ptr [SetCapture]  ; ff151c741110
-    __asm _emit 0x39 __asm _emit 0xbe __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; cmp dword ptr [esi + 0x82], edi
-    __asm _emit 0x7e __asm _emit 0x23  ; jle 0x100883b3
-    __asm _emit 0x39 __asm _emit 0x7e __asm _emit 0x72  ; cmp dword ptr [esi + 0x72], edi
-    __asm _emit 0x7f __asm _emit 0x1e  ; jg 0x100883b3
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x92 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x92]
-    __asm _emit 0xb8 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, 1
-    __asm _emit 0x2b __asm _emit 0xc2  ; sub eax, edx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_0fe43c9804
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm _emit 0x39 __asm _emit 0xbe __asm _emit 0x8a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; cmp dword ptr [esi + 0x8a], edi
-    __asm _emit 0x7f __asm _emit 0x3b  ; jg 0x100883f6
-    __asm _emit 0x39 __asm _emit 0x7e __asm _emit 0x7a  ; cmp dword ptr [esi + 0x7a], edi
-    __asm _emit 0x7e __asm _emit 0x36  ; jle 0x100883f6
-    __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0x92 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esi + 0x92]
-    __asm _emit 0x49  ; dec ecx
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_0fe43c9804
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm mov byte ptr [asm_d_40d1d5f39e], 0  ; c6058d1a181000
-    __asm call dword ptr [ReleaseCapture]  ; ff1524741110
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_8111fce7b5
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xa6 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0xa6], 0
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x32 __asm _emit 0xc0  ; xor al, al
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm mov al, byte ptr [asm_d_40d1d5f39e]  ; a08d1a1810
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0xee  ; je 0x100883f6
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x82]
-    __asm _emit 0x8b __asm _emit 0x9e __asm _emit 0x8a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebx, dword ptr [esi + 0x8a]
-    __asm _emit 0x8b __asm _emit 0xd7  ; mov edx, edi
-    __asm _emit 0x2b __asm _emit 0xd0  ; sub edx, eax
-    __asm mov eax, dword ptr [asm_d_703c138997]  ; a1901a1810
-    __asm _emit 0x2b __asm _emit 0xd0  ; sub edx, eax
-    __asm _emit 0x2b __asm _emit 0xf8  ; sub edi, eax
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x72  ; mov eax, dword ptr [esi + 0x72]
-    __asm _emit 0x03 __asm _emit 0xda  ; add ebx, edx
-    __asm _emit 0x3b __asm _emit 0xf8  ; cmp edi, eax
-    __asm _emit 0x89 __asm _emit 0x9e __asm _emit 0x8a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x8a], ebx
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x82], edi
-    __asm _emit 0x7d __asm _emit 0x0b  ; jge 0x10088441
-    __asm _emit 0x2b __asm _emit 0xc7  ; sub eax, edi
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x8d __asm _emit 0x46 __asm _emit 0x7e  ; lea eax, [esi + 0x7e]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xeb __asm _emit 0x16  ; jmp 0x10088457
-    __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0x8a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esi + 0x8a]
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x7a  ; mov eax, dword ptr [esi + 0x7a]
-    __asm _emit 0x3b __asm _emit 0xc8  ; cmp ecx, eax
-    __asm _emit 0x7e __asm _emit 0x0f  ; jle 0x1008845d
-    __asm _emit 0x2b __asm _emit 0xc1  ; sub eax, ecx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x8d __asm _emit 0x4e __asm _emit 0x7e  ; lea ecx, [esi + 0x7e]
-    __asm _emit 0x51  ; push ecx
-    __asm call dword ptr [OffsetRect]  ; ff15fc731110
-    __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0x92 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esi + 0x92]
-    __asm _emit 0x8b __asm _emit 0xbe __asm _emit 0x9a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edi, dword ptr [esi + 0x9a]
-    __asm _emit 0x8b __asm _emit 0xae __asm _emit 0x8a __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebp, dword ptr [esi + 0x8a]
-    __asm _emit 0x8b __asm _emit 0x56 __asm _emit 0x72  ; mov edx, dword ptr [esi + 0x72]
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x7a  ; mov eax, dword ptr [esi + 0x7a]
-    __asm _emit 0x8b __asm _emit 0x9e __asm _emit 0x96 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebx, dword ptr [esi + 0x96]
-    __asm _emit 0x2b __asm _emit 0xf9  ; sub edi, ecx
-    __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esi + 0x82]
-    __asm _emit 0x2b __asm _emit 0xcd  ; sub ecx, ebp
-    __asm _emit 0x2b __asm _emit 0xca  ; sub ecx, edx
-    __asm _emit 0x03 __asm _emit 0xc8  ; add ecx, eax
-    __asm _emit 0x2b __asm _emit 0xfb  ; sub edi, ebx
-    __asm _emit 0x8b __asm _emit 0xc1  ; mov eax, ecx
-    __asm _emit 0x99  ; cdq 
-    __asm _emit 0x8d __asm _emit 0x2c __asm _emit 0x3f  ; lea ebp, [edi + edi]
-    __asm _emit 0xf7 __asm _emit 0xfd  ; idiv ebp
-    __asm _emit 0x8b __asm _emit 0x6e __asm _emit 0x72  ; mov ebp, dword ptr [esi + 0x72]
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0x82 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x82]
-    __asm _emit 0x2b __asm _emit 0xc5  ; sub eax, ebp
-    __asm _emit 0x03 __asm _emit 0xc2  ; add eax, edx
-    __asm _emit 0x0f __asm _emit 0xaf __asm _emit 0xc7  ; imul eax, edi
-    __asm _emit 0x99  ; cdq 
-    __asm _emit 0xf7 __asm _emit 0xf9  ; idiv ecx
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x03 __asm _emit 0xc3  ; add eax, ebx
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0x8e __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x8e], eax
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
-    __asm _emit 0x90  ; nop 
+    static bool s_bDrag;
+    static int s_nThumbOffsetY;
+
+    m_LastMouse = pt;
+    switch( uMsg )
+    {
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
+        {
+            // Check for click on up button
+
+            if( PtInRect( &m_rcUpButton, pt ) )
+            {
+                SetCapture( DXUTGetHWND() );
+                if( m_nPosition > m_nStart )
+                    --m_nPosition;
+                UpdateThumbRect();
+                m_Arrow = CLICKED_UP;
+                m_dArrowTS = DXUTGetTime();
+                return true;
+            }
+
+            // Check for click on down button
+
+            if( PtInRect( &m_rcDownButton, pt ) )
+            {
+                SetCapture( DXUTGetHWND() );
+                if( m_nPosition + m_nPageSize < m_nEnd )
+                    ++m_nPosition;
+                UpdateThumbRect();
+                m_Arrow = CLICKED_DOWN;
+                m_dArrowTS = DXUTGetTime();
+                return true;
+            }
+
+            // Check for click on thumb
+
+            if( PtInRect( &m_rcThumb, pt ) )
+            {
+                SetCapture( DXUTGetHWND() );
+                s_nThumbOffsetY = pt.y - m_rcThumb.top;
+                s_bDrag = true;
+                return true;
+            }
+
+            // Check for click on track
+
+            if( m_rcThumb.left <= pt.x &&
+                m_rcThumb.right > pt.x )
+            {
+                SetCapture( DXUTGetHWND() );
+                if( m_rcThumb.top > pt.y &&
+                    m_rcTrack.top <= pt.y )
+                {
+                    Scroll( -( m_nPageSize - 1 ) );
+                    return true;
+                } else
+                if( m_rcThumb.bottom <= pt.y &&
+                    m_rcTrack.bottom > pt.y )
+                {
+                    Scroll( m_nPageSize - 1 );
+                    return true;
+                }
+            }
+
+            break;
+        }
+
+        case WM_LBUTTONUP:
+        {
+            s_bDrag = false;
+            ReleaseCapture();
+            UpdateThumbRect();
+            m_Arrow = CLEAR;
+            break;
+        }
+
+        case WM_MOUSEMOVE:
+        {
+            if(s_bDrag )
+            {
+                m_rcThumb.bottom += pt.y - s_nThumbOffsetY - m_rcThumb.top;
+                m_rcThumb.top = pt.y - s_nThumbOffsetY;
+                if( m_rcThumb.top < m_rcTrack.top )
+                    OffsetRect( &m_rcThumb, 0, m_rcTrack.top - m_rcThumb.top );
+                else
+                if( m_rcThumb.bottom > m_rcTrack.bottom )
+                    OffsetRect( &m_rcThumb, 0, m_rcTrack.bottom - m_rcThumb.bottom );
+
+                // Compute first item index based on thumb position
+
+                int nMaxFirstItem = m_nEnd - m_nStart - m_nPageSize;  // Largest possible index for first item
+                int nMaxThumb = RectHeight( m_rcTrack ) - RectHeight( m_rcThumb );  // Largest possible thumb position from the top
+
+                m_nPosition = m_nStart +
+                              ( m_rcThumb.top - m_rcTrack.top +
+                                nMaxThumb / ( nMaxFirstItem * 2 ) ) * // Shift by half a row to avoid last row covered by only one pixel
+                              nMaxFirstItem  / nMaxThumb;
+
+                return true;
+            }
+
+            break;
+        }
+    }
+
+    return false;
 }
 
 

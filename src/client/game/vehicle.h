@@ -1,6 +1,7 @@
 #ifndef SAMP_RECOVERED_VEHICLE_H
 #define SAMP_RECOVERED_VEHICLE_H
 #include "game/entity.h"
+#include "game/gta_types.h"
 #include "game/scripting.h"
 #include <stddef.h>
 struct IDirect3DTexture9;
@@ -25,8 +26,8 @@ public:
     BOOL IsWrecked();
 
     CVehicle* m_pTrailer;
-    void* m_pGameVehicle;
-    DWORD m_dwField50, m_dwField54;
+    GtaVehicle* m_pGameVehicle;
+    DWORD m_dwEngineState, m_dwLightsState;
     DWORD m_dwInvulnerable, m_dwUnknown5c, m_dwLocked;
     BYTE m_byteObjective;
     DWORD m_dwObjectiveMarker, m_dwLastDrivenTime, m_dwHasBeenDriven;
@@ -58,7 +59,7 @@ public:
     BYTE GetTires();
     void UpdateDamage(DWORD panels, DWORD doors, BYTE lights);
     BOOL IsTrailer();
-    void CallBackend6a6ae0(DWORD first, DWORD second, DWORD third);
+    void OpenDoor(DWORD first, DWORD second, DWORD third);
     void SetTrainSpeed(float speed);
     void SetBackendFloat64c(float speed);
     void ChangeInterior(int interior);
@@ -89,6 +90,7 @@ public:
     BOOL SirenEnabled();
     void SetBackendWord45c(WORD value);
     void SetHydraThrusters(DWORD value);
+    BOOL UnusedQuery();
     DWORD GetHydraThrusters();
     float GetTrainSpeed();
     DWORD GetPanelsDamage();
@@ -97,10 +99,10 @@ public:
     void SetTrailer(CVehicle* trailer);
     BOOL IsTowtruck();
     BOOL DoesExist();
-    void SetField50(DWORD value);
-    DWORD GetField50();
-    void SetField54(DWORD value);
-    DWORD GetField54();
+    void SetEngineState(DWORD value);
+    DWORD GetEngineState();
+    void SetLightsState(DWORD value);
+    DWORD GetLightsState();
     void SetColor(int primary, int secondary);
     BOOL IsTrainPart();
     BOOL IsRC();
@@ -119,7 +121,7 @@ typedef char VehicleHandleOffset[(offsetof(CVehicle, m_nHandle) == 0x44) ? 1 : -
 typedef char VehicleTrailerOffset[(offsetof(CVehicle, m_pTrailer) == 0x48) ? 1 : -1];
 typedef char VehicleBackendOffset[(offsetof(CVehicle, m_pGameVehicle) == 0x4c) ? 1 : -1];
 typedef char VehicleColorOffset[(offsetof(CVehicle, m_bColorChanged) == 0x7b) ? 1 : -1];
-typedef char VehicleField50Offset[(offsetof(CVehicle, m_dwField50) == 0x50) ? 1 : -1];
+typedef char VehicleField50Offset[(offsetof(CVehicle, m_dwEngineState) == 0x50) ? 1 : -1];
 typedef char VehicleInvulnerableOffset[(offsetof(CVehicle, m_dwInvulnerable) == 0x58) ? 1 : -1];
 typedef char VehicleLockOffset[(offsetof(CVehicle, m_dwLocked) == 0x60) ? 1 : -1];
 typedef char VehicleObjectiveOffset[(offsetof(CVehicle, m_byteObjective) == 0x64) ? 1 : -1];
@@ -145,7 +147,7 @@ extern const float g_vehicleTrainSpeedMaximum;
 // CVehiclePool::Process, CVehicle::ProcessMarkers and the object camera
 // check; stored data, read on every use.
 extern const float g_vehicleMarkerDistance;
-void __stdcall GameRemoveDriverByState598(void* vehicle);
+void __stdcall GameRemoveNonPlayerDriver(void* vehicle);
 extern void* g_vehicleTrainCursor;
 extern DWORD g_vehicleLastCreatedHandle;
 extern const float g_vehicleCreationLift;

@@ -14,10 +14,10 @@ struct CModelFileStream
 {
     // Borrowed buffer; scratch/compression fields start cleared.
     CModelFileStream(BYTE* buffer, DWORD size);
+    DWORD SetBuffer(BYTE* buffer, DWORD size);
     float ReadFloat();
     int ReadInt();
 
-    void SetBuffer(BYTE* buffer, DWORD size);
     DWORD WriteByte(BYTE value);
     WORD ReadWord();
     BYTE* GetBuffer();
@@ -57,7 +57,7 @@ struct CModelFileStream
 struct CModelFileChunk
 {
     CModelFileChunk();
-    void SetBuffer(BYTE* buffer, DWORD size);
+    DWORD SetBuffer(BYTE* buffer, DWORD size);
     void UpdateLength();
     DWORD type, length;
     WORD build, version;
@@ -96,7 +96,9 @@ struct CTxdFile
 struct CModelGeometry;
 struct CModelMaterialRecord
 {
-    DWORD values[7];
+    // RenderWare material header, as stored in the file.
+    DWORD flags, color, unused, textureCount;
+    float ambient, specular, diffuse;
     struct Texture
     {
         DWORD flags;
@@ -114,10 +116,10 @@ typedef CRecordArray<CModelMaterialRecord*> CModelMaterialArray;
 typedef CRecordArray<CModelMesh*> CModelMeshArray;
 struct CModelSkin
 {
-    BYTE boneCount, usedBoneCount, maxWeights, unknown3;
+    BYTE boneCount, usedBoneCount, maxWeights, padding;
     void *usedBones, *indices, *weights, *matrices;
-    DWORD unknown14, unknown18, unknown1c;
-    void *unknown20, *unknown24, *unknown28;
+    DWORD boneLimit, skinMeshCount, runCount;
+    void *boneRemap, *meshRuns, *runs;
 };
 struct CModelGeometry
 {
@@ -130,8 +132,8 @@ struct CModelGeometry
     DWORD error, detail;
     WORD flags, textureSets;
     int triangleCount, vertexCount, morphCount;
-    BYTE hasColors, unknown1b;
-    void *colors, *unknown20, *uv, *triangles;
+    BYTE hasColors, hasNightColors;
+    void *colors, *nightColors, *uv, *triangles;
     struct Morph
     {
         float sphere[4];
@@ -141,8 +143,8 @@ struct CModelGeometry
     CModelFileChunk *material, *extension;
     int materialCount;
     CModelMaterialArray materials;
-    BYTE unknown60;
-    DWORD unknown61, unknown65, unknown69;
+    BYTE hasMeshes;
+    DWORD meshFlags, binMeshCount, meshIndexCount;
     CModelMeshArray meshes;
     union
     {
@@ -230,12 +232,37 @@ struct ModelCollisionSphere
 {
     BYTE data[20];
 };
-// Observed collision-file view only. Full construction/allocation/ownership is
-// not established; writer/group methods do not make this a complete owning type.
+typedef CRecordArray<ModelCollisionBox*> CModelCollisionBoxArray;
+typedef CRecordArray<ModelCollisionSphere*> CModelCollisionSphereArray;
+// A GTA collision file: the header as it is written to disk, then the lists it is built from.
 class CModelCollisionFile
 {
 public:
-    BYTE nativeState[0xa0];
+    char magic[4];
+    DWORD size;
+    char name[22];
+    WORD modelId;
+    ModelCollisionBounds bounds;
+    float centre[3];
+    float radius;
+    // Counts and offsets of the lists that follow the header; offsets count from the "size" field.
+    WORD sphereCount, boxCount, faceCount;
+    BYTE lineCount, unknown4f;
+    DWORD flags;
+    DWORD sphereOffset, boxOffset, lineOffset, vertexOffset, faceOffset, planeOffset;
+    DWORD shadowFaceCount, shadowVertexOffset, shadowFaceOffset;
+    enum
+    {
+        HEADER_SIZE = 0x78
+    };
+    CModelCollisionBoxArray boxes;
+    CModelCollisionSphereArray spheres;
+    ModelCollisionTriangle* triangles;
+    DWORD triangleCount;
+    ModelCollisionVertex* vertices;
+    DWORD vertexCount;
+    ModelCollisionFaceGroup* faceGroups;
+    DWORD faceGroupCount;
     // Returns1 even if the final file save fails; secondary API results ignored.
     DWORD SaveFile(const char* filename, const char* modelName);
     // Reorders the existing triangle buffer and replaces the group pointer.
@@ -276,10 +303,6 @@ struct CModelCollisionNode
     // No added depth limit or progress guard; native recurses for child count>80.
     void Split(CModelCollisionFile* file);
 };
-// Native tail adapters establish boxes at78 and spheres at80. Original template
-// identifiers and owning lifecycle remain unestablished; both arrays hold pointers.
-typedef CRecordArray<ModelCollisionBox*> CModelCollisionBoxArray;
-typedef CRecordArray<ModelCollisionSphere*> CModelCollisionSphereArray;
 // Incoming ECX is unused; original owner/name not established.
 // Small members, expanded in place by every unit that uses them.
 // 0x000b36f0
@@ -419,16 +442,16 @@ inline CModelGeometry::CModelGeometry()
     morphCount = 0;
     hasColors = 0;
     colors = 0;
-    unknown1b = 0;
-    unknown20 = 0;
+    hasNightColors = 0;
+    nightColors = 0;
     uv = 0;
     triangles = 0;
     memset(&morph, 0, sizeof(morph));
     materialCount = 0;
-    unknown60 = 0;
-    unknown61 = 0;
-    unknown65 = 0;
-    unknown69 = 0;
+    hasMeshes = 0;
+    meshFlags = 0;
+    binMeshCount = 0;
+    meshIndexCount = 0;
     modified = 0;
     modifiedOther = 0;
     memset(opaque75, 0, 44);
@@ -464,10 +487,10 @@ inline CModelGeometry::~CModelGeometry()
         free(colors);
         colors = 0;
     }
-    if (unknown20)
+    if (nightColors)
     {
-        free(unknown20);
-        unknown20 = 0;
+        free(nightColors);
+        nightColors = 0;
     }
     if (skin.usedBones)
     {
@@ -489,20 +512,20 @@ inline CModelGeometry::~CModelGeometry()
         free(skin.matrices);
         skin.matrices = 0;
     }
-    if (skin.unknown20)
+    if (skin.boneRemap)
     {
-        free(skin.unknown20);
-        skin.unknown20 = 0;
+        free(skin.boneRemap);
+        skin.boneRemap = 0;
     }
-    if (skin.unknown24)
+    if (skin.meshRuns)
     {
-        free(skin.unknown24);
-        skin.unknown24 = 0;
+        free(skin.meshRuns);
+        skin.meshRuns = 0;
     }
-    if (skin.unknown28)
+    if (skin.runs)
     {
-        free(skin.unknown28);
-        skin.unknown28 = 0;
+        free(skin.runs);
+        skin.runs = 0;
     }
     DWORD materialCount = materials.GetRecordCount();
     for (DWORD i = 0; i != materialCount; ++i)

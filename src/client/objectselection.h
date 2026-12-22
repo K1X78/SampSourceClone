@@ -8,6 +8,8 @@ public:
     DWORD enabled;
     WORD objectId;
     WORD DefineObject();
+    // 0x0000e420
+    DWORD IsEnabled() { return enabled; }
     void DrawLabels();
     void SendNotification();
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);

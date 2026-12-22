@@ -1,8 +1,10 @@
 #include "gui.h"
 #include "chatwindow.h"
 #include "cmdwindow.h"
+#include "config.h"
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "game/game.h"
+#include "game/gta_globals.h"
 #include "game/hooks.h"
 #include "game/playerped.h"
 #include "game/scripting.h"
@@ -15,6 +17,8 @@
 #include <DXUTgui.h>
 #include <GetTime.h>
 #include <string.h>
+// 0x001554a0
+char g_fontDefaultFace[] = "Arial";
 // 0x002acab8
 __declspec(selectany) CDXUTDialog* g_guiScoreboardDialog;
 // 0x002acac0
@@ -45,9 +49,9 @@ __declspec(selectany) CLabel* g_deviceLabel;
 // 0x002aca34
 __declspec(selectany) CObjectMaterialText* g_deviceMaterialText;
 // 0x002aca18
-__declspec(selectany) BYTE* g_deviceDeathWindow;
+__declspec(selectany) CDeathWindow* g_deviceDeathWindow;
 // 0x002ac9f0
-__declspec(selectany) BYTE* g_deviceObjectEdit;
+__declspec(selectany) CObjectEdit* g_deviceObjectEdit;
 // 0x002ac9dc
 __declspec(selectany) CScoreboard* g_deviceScoreboard;
 // 0x002acab0
@@ -56,6 +60,54 @@ __declspec(selectany) CDXUTDialogResourceManager* g_deviceDialogResources;
 __declspec(selectany) IDirect3DSurface9* g_deviceCursorSurface;
 // 0x0016be80
 __declspec(selectany) DWORD g_deviceResetMarker;
+
+// 0x000c6950
+int FontGetHeight()
+{
+    int height;
+    if (g_chatScreenWidth < 1024)
+        height = 14;
+    else if (g_chatScreenWidth < 1400)
+        height = 16;
+    else if (g_chatScreenWidth < 1600)
+        height = 18;
+    else
+        height = 20;
+    return height + g_pConfig->GetIntValue("fontsize") * 2;
+}
+
+// 0x000c69a0
+int FontGetDeathWindowHeight()
+{
+    int base = 14;
+    if (g_chatScreenWidth < 1024)
+        base = 12;
+    int adjusted = (int)((DWORD)base + (DWORD)g_pConfig->GetIntValue("fontsize") * 2);
+    return adjusted < base ? base : adjusted;
+}
+
+// 0x000c69e0
+int FontGetDialogHeight()
+{
+    return g_pConfig->GetIntValue("fontsize") * 2 + 20;
+}
+
+// 0x000c6a00
+int FontGetWeight()
+{
+    int weight = g_pConfig->GetIntValue("fontweight");
+    if (weight == 0)
+        return 700;
+    return weight == 1 ? 400 : 700;
+}
+
+// 0x000c6a30
+const char* FontGetFace()
+{
+    if (g_pConfig && g_pConfig->GetStringValue("fontface"))
+        return g_pConfig->GetStringValue("fontface");
+    return g_fontDefaultFace;
+}
 
 // 0x000c6a60
 void ClientInitializeDialogResources()
@@ -255,7 +307,7 @@ void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     // Native resolves the local player even for events that do not dispatch a command.
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
     switch (id)
     {
     case 4:

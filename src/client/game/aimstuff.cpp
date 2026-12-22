@@ -33,7 +33,7 @@ __declspec(selectany) float g_aimPlayerAspect[210];
 // 0x00181e68
 __declspec(selectany) BYTE g_aimPlayerCameraMode[210];
 // 0x00184a1c
-__declspec(selectany) float g_aimLocalSkills[11];
+__declspec(selectany) float g_aimLocalSkills[WEAPON_SKILL_COUNT];
 // 0x00184d90
 __declspec(selectany) float g_aimPlayerSkills[210][11];
 
@@ -47,14 +47,8 @@ void __stdcall AimStuff::UpdateCamera()
 // 0x0009c260
 void __stdcall AimStuff::ApplyLocalCamera()
 {
-    __asm {
-        fld g_aimLocalZoom
-        mov eax, g_aimInternalZoom
-        fstp dword ptr [eax]
-        mov ecx, g_aimInternalAspect
-        fld g_aimLocalAspect
-        fstp dword ptr [ecx]
-    }
+    *g_aimInternalZoom = g_aimLocalZoom;
+    *g_aimInternalAspect = g_aimLocalAspect;
 }
 
 // 0x0009c280
@@ -71,15 +65,9 @@ float __stdcall AimStuff::GetAspectRatio()
 }
 
 // 0x0009c2b0
-__declspec(naked) float __stdcall AimStuff::GetCameraExtZoom()
+float __stdcall AimStuff::GetCameraExtZoom()
 {
-    __asm {
-        mov eax, g_aimInternalZoom
-        fld dword ptr [eax]
-        fsub g_aimCameraZoomRange
-        fmul g_aimCameraZoomReciprocal
-        ret
-    }
+    return (*g_aimInternalZoom - g_aimCameraZoomRange) * g_aimCameraZoomReciprocal;
 }
 
 // 0x0009c2d0
@@ -116,7 +104,7 @@ void __stdcall AimStuff::Initialize()
     memset(g_aimPlayerCameraMode, 4, sizeof(g_aimPlayerCameraMode));
     for (int i = 0; i < 210; i++)
     {
-        for (int skill = 0; skill < 11; skill++)
+        for (int skill = 0; skill < WEAPON_SKILL_COUNT; skill++)
             g_aimPlayerSkills[i][skill] = 999.0f;
     }
     for (int p = 0; p < 210; p++)
@@ -164,18 +152,18 @@ CameraAim* __stdcall AimStuff::GetPlayerAim(int player)
 // 0x0009c490
 void __stdcall AimStuff::SetPlayerSkill(int player, int skill, WORD value)
 {
-    if (skill < 11 && player < 210)
+    if (skill < WEAPON_SKILL_COUNT && player < 210)
         g_aimPlayerSkills[player][skill] = (float)value;
 }
 
 // 0x0009c4c0
 void __stdcall AimStuff::SetLocalSkill(int skill, WORD value)
 {
-    if (skill < 11)
+    if (skill < WEAPON_SKILL_COUNT)
     {
         float converted = (float)value;
         g_aimLocalSkills[skill] = converted;
-        *(float*)((BYTE*)g_aimInternalStats + 0x114 + skill * 4) = converted;
+        WEAPON_SKILL_STAT(skill) = converted;
     }
 }
 
@@ -200,64 +188,64 @@ void GameAimLookAtPartial(CameraAim* aim, float x, float y, float z)
 // 0x0009c5b0
 void __stdcall AimStuff::UpdateLocalSkills()
 {
-    g_aimLocalSkills[0] = *(float*)((BYTE*)g_aimInternalStats + 0x114);
-    g_aimLocalSkills[1] = *(float*)((BYTE*)g_aimInternalStats + 0x118);
-    g_aimLocalSkills[2] = *(float*)((BYTE*)g_aimInternalStats + 0x11c);
-    g_aimLocalSkills[3] = *(float*)((BYTE*)g_aimInternalStats + 0x120);
-    g_aimLocalSkills[4] = *(float*)((BYTE*)g_aimInternalStats + 0x124);
-    g_aimLocalSkills[5] = *(float*)((BYTE*)g_aimInternalStats + 0x128);
-    g_aimLocalSkills[6] = *(float*)((BYTE*)g_aimInternalStats + 0x12c);
-    g_aimLocalSkills[7] = *(float*)((BYTE*)g_aimInternalStats + 0x130);
-    g_aimLocalSkills[8] = *(float*)((BYTE*)g_aimInternalStats + 0x134);
-    g_aimLocalSkills[9] = *(float*)((BYTE*)g_aimInternalStats + 0x138);
-    g_aimLocalSkills[10] = *(float*)((BYTE*)g_aimInternalStats + 0x13c);
+    g_aimLocalSkills[WEAPON_SKILL_PISTOL] = WEAPON_SKILL_STAT(WEAPON_SKILL_PISTOL);
+    g_aimLocalSkills[WEAPON_SKILL_SILENCED_PISTOL] = WEAPON_SKILL_STAT(WEAPON_SKILL_SILENCED_PISTOL);
+    g_aimLocalSkills[WEAPON_SKILL_DESERT_EAGLE] = WEAPON_SKILL_STAT(WEAPON_SKILL_DESERT_EAGLE);
+    g_aimLocalSkills[WEAPON_SKILL_SHOTGUN] = WEAPON_SKILL_STAT(WEAPON_SKILL_SHOTGUN);
+    g_aimLocalSkills[WEAPON_SKILL_SAWNOFF_SHOTGUN] = WEAPON_SKILL_STAT(WEAPON_SKILL_SAWNOFF_SHOTGUN);
+    g_aimLocalSkills[WEAPON_SKILL_COMBAT_SHOTGUN] = WEAPON_SKILL_STAT(WEAPON_SKILL_COMBAT_SHOTGUN);
+    g_aimLocalSkills[WEAPON_SKILL_MICRO_UZI] = WEAPON_SKILL_STAT(WEAPON_SKILL_MICRO_UZI);
+    g_aimLocalSkills[WEAPON_SKILL_MP5] = WEAPON_SKILL_STAT(WEAPON_SKILL_MP5);
+    g_aimLocalSkills[WEAPON_SKILL_AK47] = WEAPON_SKILL_STAT(WEAPON_SKILL_AK47);
+    g_aimLocalSkills[WEAPON_SKILL_M4] = WEAPON_SKILL_STAT(WEAPON_SKILL_M4);
+    g_aimLocalSkills[WEAPON_SKILL_SNIPER_RIFLE] = WEAPON_SKILL_STAT(WEAPON_SKILL_SNIPER_RIFLE);
 }
 
 // 0x0009c640
 void __stdcall AimStuff::ApplyLocalSkills()
 {
-    *(float*)((BYTE*)g_aimInternalStats + 0x114) = g_aimLocalSkills[0];
-    *(float*)((BYTE*)g_aimInternalStats + 0x118) = g_aimLocalSkills[1];
-    *(float*)((BYTE*)g_aimInternalStats + 0x11c) = g_aimLocalSkills[2];
-    *(float*)((BYTE*)g_aimInternalStats + 0x120) = g_aimLocalSkills[3];
-    *(float*)((BYTE*)g_aimInternalStats + 0x124) = g_aimLocalSkills[4];
-    *(float*)((BYTE*)g_aimInternalStats + 0x128) = g_aimLocalSkills[5];
-    *(float*)((BYTE*)g_aimInternalStats + 0x12c) = g_aimLocalSkills[6];
-    *(float*)((BYTE*)g_aimInternalStats + 0x130) = g_aimLocalSkills[7];
-    *(float*)((BYTE*)g_aimInternalStats + 0x134) = g_aimLocalSkills[8];
-    *(float*)((BYTE*)g_aimInternalStats + 0x138) = g_aimLocalSkills[9];
-    *(float*)((BYTE*)g_aimInternalStats + 0x13c) = g_aimLocalSkills[10];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_PISTOL) = g_aimLocalSkills[WEAPON_SKILL_PISTOL];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SILENCED_PISTOL) = g_aimLocalSkills[WEAPON_SKILL_SILENCED_PISTOL];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_DESERT_EAGLE) = g_aimLocalSkills[WEAPON_SKILL_DESERT_EAGLE];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SHOTGUN) = g_aimLocalSkills[WEAPON_SKILL_SHOTGUN];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SAWNOFF_SHOTGUN) = g_aimLocalSkills[WEAPON_SKILL_SAWNOFF_SHOTGUN];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_COMBAT_SHOTGUN) = g_aimLocalSkills[WEAPON_SKILL_COMBAT_SHOTGUN];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_MICRO_UZI) = g_aimLocalSkills[WEAPON_SKILL_MICRO_UZI];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_MP5) = g_aimLocalSkills[WEAPON_SKILL_MP5];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_AK47) = g_aimLocalSkills[WEAPON_SKILL_AK47];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_M4) = g_aimLocalSkills[WEAPON_SKILL_M4];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SNIPER_RIFLE) = g_aimLocalSkills[WEAPON_SKILL_SNIPER_RIFLE];
 }
 
 // 0x0009c710
 void __stdcall AimStuff::ResetLocalSkills()
 {
-    *(float*)((BYTE*)g_aimInternalStats + 0x114) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x118) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x11c) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x120) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x124) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x128) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x12c) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x130) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x134) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x138) = 999.0f;
-    *(float*)((BYTE*)g_aimInternalStats + 0x13c) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_PISTOL) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SILENCED_PISTOL) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_DESERT_EAGLE) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SHOTGUN) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SAWNOFF_SHOTGUN) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_COMBAT_SHOTGUN) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_MICRO_UZI) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_MP5) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_AK47) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_M4) = 999.0f;
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SNIPER_RIFLE) = 999.0f;
     UpdateLocalSkills();
 }
 
 // 0x0009c7a0
 void __stdcall AimStuff::ApplyPlayerSkills(int player)
 {
-    *(float*)((BYTE*)g_aimInternalStats + 0x114) = g_aimPlayerSkills[player][0];
-    *(float*)((BYTE*)g_aimInternalStats + 0x118) = g_aimPlayerSkills[player][1];
-    *(float*)((BYTE*)g_aimInternalStats + 0x11c) = g_aimPlayerSkills[player][2];
-    *(float*)((BYTE*)g_aimInternalStats + 0x120) = g_aimPlayerSkills[player][3];
-    *(float*)((BYTE*)g_aimInternalStats + 0x124) = g_aimPlayerSkills[player][4];
-    *(float*)((BYTE*)g_aimInternalStats + 0x128) = g_aimPlayerSkills[player][5];
-    *(float*)((BYTE*)g_aimInternalStats + 0x12c) = g_aimPlayerSkills[player][6];
-    *(float*)((BYTE*)g_aimInternalStats + 0x130) = g_aimPlayerSkills[player][7];
-    *(float*)((BYTE*)g_aimInternalStats + 0x134) = g_aimPlayerSkills[player][8];
-    *(float*)((BYTE*)g_aimInternalStats + 0x138) = g_aimPlayerSkills[player][9];
-    *(float*)((BYTE*)g_aimInternalStats + 0x13c) = g_aimPlayerSkills[player][10];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_PISTOL) = g_aimPlayerSkills[player][WEAPON_SKILL_PISTOL];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SILENCED_PISTOL) = g_aimPlayerSkills[player][WEAPON_SKILL_SILENCED_PISTOL];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_DESERT_EAGLE) = g_aimPlayerSkills[player][WEAPON_SKILL_DESERT_EAGLE];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SHOTGUN) = g_aimPlayerSkills[player][WEAPON_SKILL_SHOTGUN];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SAWNOFF_SHOTGUN) = g_aimPlayerSkills[player][WEAPON_SKILL_SAWNOFF_SHOTGUN];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_COMBAT_SHOTGUN) = g_aimPlayerSkills[player][WEAPON_SKILL_COMBAT_SHOTGUN];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_MICRO_UZI) = g_aimPlayerSkills[player][WEAPON_SKILL_MICRO_UZI];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_MP5) = g_aimPlayerSkills[player][WEAPON_SKILL_MP5];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_AK47) = g_aimPlayerSkills[player][WEAPON_SKILL_AK47];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_M4) = g_aimPlayerSkills[player][WEAPON_SKILL_M4];
+    WEAPON_SKILL_STAT(WEAPON_SKILL_SNIPER_RIFLE) = g_aimPlayerSkills[player][WEAPON_SKILL_SNIPER_RIFLE];
 }

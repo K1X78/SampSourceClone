@@ -50,8 +50,8 @@ BOOL CActorPool::Delete(WORD id)
 }
 
 // 0x00001760
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void __stdcall OfficialUnused_00001760(DWORD, DWORD)
+// Not called.
+void CActorPool::UnusedStub(DWORD, DWORD)
 {
 }
 
@@ -140,7 +140,7 @@ BOOL CActorPool::Create(const ActorCreateInfo* info)
     if (actors[info->id])
     {
         // Actor backend is distinct from the base CEntity pointer.
-        peds[info->id] = actors[info->id]->actorBackend;
+        peds[info->id] = actors[info->id]->GetGamePed();
         active[info->id] = 1;
         actors[info->id]->SetHealth(info->health);
         if (info->invulnerable)

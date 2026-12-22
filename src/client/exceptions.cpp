@@ -12,6 +12,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "NetworkTypes.h"
+#include "net/netgame.h"
+#include "net/playerpool.h"
+#include "net/remoteplayer.h"
 void ClientDumpNetworkState(char* text);
 void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords);
 void ClientDumpLoadedModules(char* text);
@@ -31,18 +34,17 @@ __declspec(selectany) WORD g_clientCrashLastRenderedObject;
 // 0x0005fc20
 void ClientDumpNetworkState(char* text)
 {
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* players = *(BYTE**)(pools + 8);
+    CPlayerPool* players = g_pNetGame->pools->players;
     char line[16384];
     text[0] = 0;
     sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);
     for (WORD index = 0; index != 1004; ++index)
     {
-        if (index < 1004 && *(BOOL*)(players + 0xfd6 + index * 4))
+        if (index < 1004 && players->connected[index])
         {
-            BYTE* remote = *(BYTE**)(players + 0x26 + index * 4);
-            BYTE* player = remote ? *(BYTE**)(remote + 8) : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x1a], (unsigned)*(WORD*)(player + 2));
+            CPlayerInfo* info = players->players[index];
+            CRemotePlayer* player = info ? info->remote : 0;
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->m_state.playerState, (unsigned)player->m_state.vehicleId);
             strcat(text, line);
             if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");

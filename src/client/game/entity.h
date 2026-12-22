@@ -3,49 +3,14 @@
 #include <stddef.h>
 #include <string.h>
 #include <windows.h>
-// Five raw DWORDs consumed by the native collision adapter; semantic fields unresolved.
+#include "game/gta_types.h"
+// A sphere tested against an entity's collision model.
 struct GameEntityCollisionShape
 {
-    DWORD words[5];
+    CVector centre;
+    float radius;
+    DWORD surface;
 };
-struct CVector
-{
-    float x, y, z;
-};
-class CMatrix
-{
-public:
-    CVector right;
-    DWORD flags;
-    CVector up;
-    DWORD pad1;
-    CVector at;
-    DWORD pad2;
-    CVector position;
-    DWORD pad3;
-};
-// Observed GTA backend prefix only; unknown ranges are not reconstructed fields.
-#pragma pack(push, 1)
-struct EntityBackendPrefix
-{
-    // Raw address and RW word view follow the supplied 0.2x backend representation.
-    DWORD vtable;
-    BYTE unknown04[16];
-    CMatrix* matrix;
-    DWORD* rwObject;
-    DWORD flags;
-    BYTE unknown20[2];
-    short model;
-    BYTE unknown24[28];
-    DWORD rawFlags40;
-    CVector speed;
-    CVector turnSpeed;
-};
-#pragma pack(pop)
-typedef char EntityBackendMatrixOffset[(offsetof(EntityBackendPrefix, matrix) == 0x14) ? 1 : -1];
-typedef char EntityBackendSpeedOffset[(offsetof(EntityBackendPrefix, speed) == 0x44) ? 1 : -1];
-typedef char EntityBackendTurnSpeedOffset[(offsetof(EntityBackendPrefix, turnSpeed) == 0x50) ? 1 : -1];
-typedef char EntityBackendPrefixExtent[(sizeof(EntityBackendPrefix) == 0x5c) ? 1 : -1];
 void GameChangeBackendEntityModel(void* entity, DWORD model);
 // Raw helper; no full object type or vtable meaning established.
 DWORD __stdcall GameReadBackendDword(const void* backend);
@@ -69,17 +34,8 @@ public:
     void GetRwMatrixAngles(float* x, float* y, float* z);
     int GetModelAtomicCount();
 
-    union
-    {
-        CVector m_aSpeedHistory[5];
-        // Raw view retained for historical native fixtures.
-        BYTE unknown04[60];
-    };
-    union
-    {
-        void* m_pGameEntity;
-        EntityBackendPrefix* m_pEntity;
-    };
+    CVector m_aSpeedHistory[5];
+    GtaPhysical* m_pGameEntity;
     DWORD m_nHandle;
     // 0x0009bce0
     CEntity()
@@ -112,11 +68,11 @@ public:
     void SetBackendHighFlag();
     void ProcessControl();
     // Additional native wrappers; original names/semantic argument types are unresolved.
-    void Native009ed60(DWORD argument);
-    void Native009f5d0(DWORD argument);
-    void Native009f810(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
-    void Native009f840(DWORD argument);
-    void Native009f960();
+    void GetBoundRect(DWORD argument);
+    void SetClumpAlpha(DWORD argument);
+    void ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
+    void AddAudioEvent(DWORD argument);
+    void RenderNow();
     void ApplyLinearSpeed();
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode);
     // Returns TRUE only when this call requested/loaded the model, not merely
@@ -162,7 +118,7 @@ extern void* g_entityCollisionEntity;
 extern GameEntityCollisionBackend g_entityCollisionBackend;
 extern void** g_entityCollisionContextSlot;
 extern void* g_entityCollisionSavedContext;
-extern BYTE g_entityCollisionResult;
+extern bool g_entityCollisionResult;
 float __cdecl GameGetModelCollisionRadius(int model);
 bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity);
 bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity);
@@ -176,7 +132,7 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 // Semantics unresolved; this is the observed pointer/zero backend adapter.
 BYTE GameQueryBackend410ce0(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
-BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
+DWORD GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
                                DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
 #endif
 

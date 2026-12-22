@@ -23,15 +23,10 @@ extern __declspec(selectany) const char g_playerPoolLocalException[] = "s002";
 __declspec(selectany) DWORD g_cachedActivePlayerCount;
 // 0x00156ac4
 __declspec(selectany) DWORD g_activePlayerCountCountdown;
-struct OfficialUnusedString : public std::string
-{
-    std::string& AssignText(const char* text);
-};
-
 // 0x00003ff0
 DWORD GetCachedActivePlayerCount()
 {
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
     WORD id = 0;
     if (g_activePlayerCountCountdown)
     {
@@ -51,7 +46,7 @@ DWORD GetCachedActivePlayerCount()
                 CPlayerInfo* info = pool->players[id];
                 CRemotePlayer* remote = info ? info->remote : 0;
                 // The native body deliberately has no null-remote guard here.
-                if (*(void**)((BYTE*)remote + 4) && *((BYTE*)remote + 0x1a))
+                if (remote->m_state.ped && remote->m_state.playerState)
                     g_cachedActivePlayerCount = ++count;
             }
         }
@@ -59,18 +54,11 @@ DWORD GetCachedActivePlayerCount()
     return count;
 }
 
-// 0x0000b5b0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-std::string& OfficialUnusedString::AssignText(const char* text)
-{
-    return assign(text, strlen(text));
-}
-
 // 0x00013630
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
     if (player <= 1004)
-        *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)player * 4) = info;
+        players[player] = info;
 }
 
 // 0x00013650
@@ -129,7 +117,7 @@ WORD CPlayerPool::Find(void* ped)
 }
 
 // 0x00013840
-void CPlayerPool::Native013840()
+void CPlayerPool::ProcessPosesAndAccessories()
 {
     CLocalPlayer* local = this->GetLocalPlayer();
     if (local && local->GetPed())
@@ -373,8 +361,7 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     CPlayerInfo* info = new CPlayerInfo(name, npc);
     if (id > 1004)
         return FALSE;
-    BYTE* state = (BYTE*)this;
-    CPlayerInfo** slot = (CPlayerInfo**)(state + 0x26 + id * 4);
+    CPlayerInfo** slot = &players[id];
     *slot = info;
     if (info)
     {
@@ -382,9 +369,9 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     if (npc)
     {
         CRemotePlayer* remote = *slot ? (*slot)->remote : 0;
-        remote->SetRawFlag1C(1);
+        remote->SetNpc(1);
     }
-    *(DWORD*)(state + 0xfd6 + id * 4) = 1;
+    connected[id] = 1;
     UpdateLargestId();
     return TRUE;
     }

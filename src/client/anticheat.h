@@ -19,12 +19,4 @@ extern DWORD g_clientIntegrityFrameMarker;
 extern DWORD g_clientIntegrityFramePrevious;
 extern DWORD g_clientIntegrityFrameFirst;
 extern DWORD g_clientIntegrityFrameCounter;
-extern double g_clientTimerPreviousSeconds;
-extern __int64 g_clientTimerPreviousCounter;
-extern DWORD g_clientTimerFlags;
-extern __int64 g_clientTimerFrequency;
-extern DWORD g_clientTimerUsePerformanceCounter;
-extern DWORD g_clientTimerFrequencyAttempted;
-extern const double g_clientTimerUnsignedBias;
-extern const double g_clientTimerMillisecondScale;
 #endif

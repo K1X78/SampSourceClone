@@ -16,6 +16,7 @@ class CChatBubble
 public:
     ChatBubbleEntry entries[1004];
     CChatBubble();
+    void UnusedStub();
     // Clearing precedes length validation; color input is RGBA.
     void Add(WORD player, const char* text, DWORD color, float drawDistance, int lifespan);
     void Draw();

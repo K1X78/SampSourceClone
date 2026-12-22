@@ -123,10 +123,10 @@ void CChat::Scroll(int delta)
 }
 
 // 0x00066e80
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void __fastcall OfficialUnused_00066e80(CChat* chat)
+// Not called.
+void CChat::ReleaseSurfaces()
 {
-    chat->OnLostDevice();
+    OnLostDevice();
 }
 
 // 0x00066e90

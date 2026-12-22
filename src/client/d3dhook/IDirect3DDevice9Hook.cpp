@@ -1,6 +1,8 @@
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "game/hooks.h"
 #include "main.h"
+#include "net/playerinfo.h"
+#include "net/labelpool.h"
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
@@ -10,6 +12,9 @@
 #include "chatwindow.h"
 #include "cmdwindow.h"
 #include "NetworkTypes.h"
+#include "licenseplate.h"
+#include "game/object.h"
+#include "net/netgame.h"
 // multimon.h (through DXUT) maps it to its stub; samp.dll calls the import.
 #ifdef GetSystemMetrics
 #undef GetSystemMetrics
@@ -23,11 +28,11 @@ __declspec(selectany) D3DMATRIX g_deviceWorldMatrix;
 // 0x001e0490
 __declspec(selectany) BOOL g_deviceMaterialOverrideEnabled;
 // 0x001e0494
-__declspec(selectany) BYTE* g_deviceMaterialOverrides;
+__declspec(selectany) CObject* g_deviceMaterialOverrides;
 // 0x0017ebf0
 __declspec(selectany) DWORD g_deviceMaterialIndex;
 // 0x002aca30
-__declspec(selectany) BYTE* g_devicePlateManager;
+__declspec(selectany) CLicensePlate* g_devicePlateManager;
 // 0x002aca1c
 __declspec(selectany) CAudioStream* g_renderAudioStream;
 // 0x002aca08
@@ -131,32 +136,31 @@ int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename)
 // 0x00073cb0
 void ClientDrawPlayerTags()
 {
-    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+    if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+    CPlayerPool* players = g_pNetGame->pools->players;
     g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
     g_devicePlayerTags->BeginHealthBar();
-    int highest = *(int*)((BYTE*)players + 0x22);
+    int highest = players->largestId;
     for (DWORD counter = 0; (int)counter <= highest; counter++)
     {
         WORD id = (WORD)counter;
-        if (id >= 1004 || *(DWORD*)((BYTE*)players + 0xfd6 + id * 4) != 1)
+        if (id >= 1004 || players->connected[id] != 1)
             continue;
-        BYTE* entry = *(BYTE**)((BYTE*)players + 0x26 + id * 4);
-        if (!entry)
+        CPlayerInfo* info = players->players[id];
+        if (!info)
             continue;
-        BYTE* remote = *(BYTE**)(entry + 8);
+        CRemotePlayer* remote = info->remote;
         if (!remote)
             continue;
-        CPed* ped = *(CPed**)(remote + 4);
-        if (!ped || !remote[0x1a] || !*(DWORD*)(remote + 0x10))
+        CPed* ped = remote->m_state.ped;
+        if (!ped || !remote->m_state.playerState || !remote->m_state.showNameTag)
             continue;
-        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+        if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
-        if (remote[0x1a] == 0x13 && *(CVehicle**)(remote + 8) && (*(CVehicle**)(remote + 8))->IsRC())
+        if (remote->m_state.playerState == 19 && remote->m_state.vehicle && remote->m_state.vehicle->IsRC())
         {
-            CVehicle* vehicle = *(CVehicle**)(remote + 8);
+            CVehicle* vehicle = remote->m_state.vehicle;
             vehicle->GetMatrix(&g_nametagVehicleMatrix);
             memcpy(&g_nametagBone, &g_nametagVehicleMatrix.position, 12);
         }
@@ -170,15 +174,15 @@ void ClientDrawPlayerTags()
         memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
         CameraAim* aim = AimStuff::GetInternalAim();
         DWORD visible = 0;
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+        if (g_pNetGame->settings->nameTagLineOfSight)
             visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+        if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
-        if (*(DWORD*)(remote + 0x1c))
+        if (remote->m_state.isNpc)
             continue;
-        float armour = ((CRemotePlayer*)remote)->GetReportedArmour();
-        float health = ((CRemotePlayer*)remote)->GetReportedHealth();
+        float armour = remote->GetReportedArmour();
+        float health = remote->GetReportedHealth();
         g_devicePlayerTags->DrawHealthBar(&g_nametagDrawPosition, health, armour, ped->GetDistanceToCamera());
     }
     g_devicePlayerTags->EndHealthBar();
@@ -621,27 +625,26 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
         for (g_deviceMaterialIndex = 0; g_deviceMaterialIndex != 16; ++g_deviceMaterialIndex)
         {
             DWORD index = g_deviceMaterialIndex;
-            if (*(IDirect3DBaseTexture9**)(g_deviceMaterialOverrides + 0x110b + index * 4) == pTexture && *(DWORD*)(g_deviceMaterialOverrides + 0x114b + index * 4))
-                return g_gameD3DDevice->SetTexture(Stage, *(IDirect3DBaseTexture9**)(g_deviceMaterialOverrides + 0x114b + index * 4));
+            if (g_deviceMaterialOverrides->materials.rasterTextures[index] == pTexture && g_deviceMaterialOverrides->materials.renderedText[index])
+                return g_gameD3DDevice->SetTexture(Stage, g_deviceMaterialOverrides->materials.renderedText[index]);
         }
     }
     void* plate = GameGetVehiclePlateTexture();
     if (plate && plate == pTexture && g_pNetGame)
     {
-        CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* pool = g_pNetGame->pools->vehicles;
         if (pool)
         {
-            BYTE* vehicle = (BYTE*)pool->Get(pool->Find((void*)g_hookSavedEsi));
-            // Additional observed texture field; the full vehicle layout is open.
-            if (vehicle && *(DWORD*)(vehicle + 0x8f))
+            CVehicle* vehicle = pool->Get(pool->Find((void*)g_hookSavedEsi));
+            if (vehicle && vehicle->m_pLicensePlateTexture)
             {
                 ClientSetRenderState(9, 2);
-                return g_gameD3DDevice->SetTexture(Stage, *(IDirect3DBaseTexture9**)(vehicle + 0x8f));
+                return g_gameD3DDevice->SetTexture(Stage, vehicle->m_pLicensePlateTexture);
             }
-            if (*(DWORD*)(g_devicePlateManager + 0x20))
+            if (g_devicePlateManager->defaultTexture)
             {
                 ClientSetRenderState(9, 2);
-                return g_gameD3DDevice->SetTexture(Stage, *(IDirect3DBaseTexture9**)(g_devicePlateManager + 0x20));
+                return g_gameD3DDevice->SetTexture(Stage, g_devicePlateManager->defaultTexture);
             }
         }
     }
@@ -971,782 +974,205 @@ HRESULT __stdcall IDirect3DDevice9Hook::CreateQuery(D3DQUERYTYPE Type, IDirect3D
     return g_gameD3DDevice->CreateQuery(Type, ppQuery);
 }
 
+
 // 0x00074dc0
-extern "C" char asm_d_2e8c2a07b8[];
-#pragma comment(linker, "/alternatename:_asm_d_2e8c2a07b8=?g_nametagNameFormat@@3QBDB") // @0x1011c7b8
-extern "C" char asm_d_4b508807da[];
-#pragma comment(linker, "/alternatename:_asm_d_4b508807da=?g_nametagBone@@3UCVector@@A") // @0x1017ebcc
-extern "C" char asm_d_4fdc36f7ea[];
-#pragma comment(linker, "/alternatename:_asm_d_4fdc36f7ea=?g_devicePlayerTags@@3PAVCPlayerTags@@A") // @0x102ac9d8
-extern "C" char asm_d_6bb765ddf4[];
-#pragma comment(linker, "/alternatename:_asm_d_6bb765ddf4=?g_pNetGame@@3PAXA") // @0x102aca24
-extern "C" char asm_d_7d58083fcc[];
-#pragma comment(linker, "/alternatename:_asm_d_7d58083fcc=?g_nametagName@@3PADA") // @0x1017eb08
-extern "C" char asm_d_85d506cd4a[];
-#pragma comment(linker, "/alternatename:_asm_d_85d506cd4a=?g_nametagVehicleMatrix@@3VCMatrix@@A") // @0x1017e988
-extern "C" char asm_d_8ba3ff54ea[];
-#pragma comment(linker, "/alternatename:_asm_d_8ba3ff54ea=?g_nametagDrawPosition@@3UCVector@@A") // @0x1017ebf4
-extern "C" char asm_d_d4d5133605[];
-#pragma comment(linker, "/alternatename:_asm_d_d4d5133605=?g_nametagLocalMatrix@@3VCMatrix@@A") // @0x1017eb88
-extern "C" char asm_d_fd4553962f[];
-#pragma comment(linker, "/alternatename:_asm_d_fd4553962f=?g_pGame@@3PAVCGame@@A") // @0x102aca3c
-extern "C" char asm_d_ffaa743e3f[];
-#pragma comment(linker, "/alternatename:_asm_d_ffaa743e3f=?g_nametagLineOfSightCommand@@3UOpcodeInfo@Scripting@@B") // @0x1011c7a4
-extern "C" void asm_f_091c7dc5e9();
-#pragma comment(linker, "/alternatename:_asm_f_091c7dc5e9=?GetStatus@CRemotePlayer@@QAEHXZ")
-extern "C" void asm_f_16e6bea4b5();
-#pragma comment(linker, "/alternatename:_asm_f_16e6bea4b5=?GetPlayerPed@CGame@@QAEPAVCPed@@XZ")
-extern "C" void asm_f_1b16966d6f();
-#pragma comment(linker, "/alternatename:_asm_f_1b16966d6f=?GetBonePosition@CPed@@QAEKHPAUCVector@@@Z")
-extern "C" void asm_f_2bf2193ddf();
-#pragma comment(linker, "/alternatename:_asm_f_2bf2193ddf=?ProcessCommand@Scripting@@YAKPBUOpcodeInfo@1@ZZ")
-extern "C" void asm_f_2cb4f56b05();
-#pragma comment(linker, "/alternatename:_asm_f_2cb4f56b05=?DoesExist@CEntity@@QAEHXZ")
-extern "C" void asm_f_5db59c0fa2();
-#pragma comment(linker, "/alternatename:_asm_f_5db59c0fa2=?IsRC@CVehicle@@QAEHXZ")
-extern "C" void asm_f_6975d070f0();
-#pragma comment(linker, "/alternatename:_asm_f_6975d070f0=?GetMatrix@CEntity@@QAEXPAVCMatrix@@@Z")
-extern "C" void asm_f_88d60e8259();
-#pragma comment(linker, "/alternatename:_asm_f_88d60e8259=_sprintf")
-extern "C" void asm_f_a3dbba76e0();
-#pragma comment(linker, "/alternatename:_asm_f_a3dbba76e0=?BeginLabel@CPlayerTags@@QAEXXZ")
-extern "C" void asm_f_ba449d2c63();
-#pragma comment(linker, "/alternatename:_asm_f_ba449d2c63=?GetDistanceToCamera@CEntity@@QAEMXZ")
-extern "C" void asm_f_e067c015a0();
-#pragma comment(linker, "/alternatename:_asm_f_e067c015a0=?GetInternalAim@AimStuff@@YGPAUCameraAim@@XZ")
-extern "C" void asm_f_e37ac465e4();
-#pragma comment(linker, "/alternatename:_asm_f_e37ac465e4=?EndLabel@CPlayerTags@@QAEXXZ")
-extern "C" void asm_f_e4a6e16ee1();
-#pragma comment(linker, "/alternatename:_asm_f_e4a6e16ee1=?GetColorAsARGB@CRemotePlayer@@QAEKXZ")
-extern "C" void asm_f_eb5ab76064();
-#pragma comment(linker, "/alternatename:_asm_f_eb5ab76064=?GetName@CPlayerPool@@QAEPBDG@Z")
-extern "C" void asm_f_f02eeed355();
-#pragma comment(linker, "/alternatename:_asm_f_f02eeed355=?DrawLabel@CPlayerTags@@QAEXPBUCVector@@PBDKMEH@Z")
-__declspec(naked) void ClientDrawLabels()
+void ClientDrawLabels()
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x8b __asm _emit 0xec  ; mov ebp, esp
-    __asm _emit 0x83 __asm _emit 0xe4 __asm _emit 0xf8  ; and esp, 0xfffffff8
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x08  ; sub esp, 8
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x58 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10075032
-    __asm _emit 0x8b __asm _emit 0x80 __asm _emit 0xd5 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [eax + 0x3d5]
-    __asm _emit 0x8a __asm _emit 0x48 __asm _emit 0x38  ; mov cl, byte ptr [eax + 0x38]
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x47 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10075032
-    __asm mov ecx, dword ptr [asm_d_4fdc36f7ea]  ; 8b0dd8c92a10
-    __asm call asm_f_a3dbba76e0
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x91 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + 0x3de]
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x8b __asm _emit 0x5a __asm _emit 0x08  ; mov ebx, dword ptr [edx + 8]
-    __asm push offset asm_d_d4d5133605  ; 6888eb1710
-    __asm call asm_f_16e6bea4b5
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm call asm_f_6975d070f0
-    __asm _emit 0x8b __asm _emit 0x43 __asm _emit 0x22  ; mov eax, dword ptr [ebx + 0x22]
-    __asm _emit 0x33 __asm _emit 0xff  ; xor edi, edi
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], eax
-    __asm _emit 0x0f __asm _emit 0x8c __asm _emit 0xfa __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jl 0x10075027
-    __asm _emit 0x8d __asm _emit 0x49 __asm _emit 0x00  ; lea ecx, [ecx]
-    __asm _emit 0x66 __asm _emit 0x81 __asm _emit 0xff __asm _emit 0xec __asm _emit 0x03  ; cmp di, 0x3ec
-    __asm _emit 0x0f __asm _emit 0x83 __asm _emit 0xdf __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jae 0x1007501a
-    __asm _emit 0x0f __asm _emit 0xb7 __asm _emit 0xc7  ; movzx eax, di
-    __asm _emit 0x8b __asm _emit 0x8c __asm _emit 0x83 __asm _emit 0xd6 __asm _emit 0x0f __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [ebx + eax*4 + 0xfd6]
-    __asm _emit 0x83 __asm _emit 0xf9 __asm _emit 0x01  ; cmp ecx, 1
-    __asm _emit 0x8d __asm _emit 0x04 __asm _emit 0x83  ; lea eax, [ebx + eax*4]
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xc9 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x1007501a
-    __asm _emit 0x8b __asm _emit 0x40 __asm _emit 0x26  ; mov eax, dword ptr [eax + 0x26]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xbe __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007501a
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x08  ; mov esi, dword ptr [eax + 8]
-    __asm _emit 0x85 __asm _emit 0xf6  ; test esi, esi
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xb3 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007501a
-    __asm _emit 0x8b __asm _emit 0x6e __asm _emit 0x04  ; mov ebp, dword ptr [esi + 4]
-    __asm _emit 0x85 __asm _emit 0xed  ; test ebp, ebp
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xa8 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007501a
-    __asm _emit 0x8a __asm _emit 0x46 __asm _emit 0x1a  ; mov al, byte ptr [esi + 0x1a]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x9d __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007501a
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x10  ; mov eax, dword ptr [esi + 0x10]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x92 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007501a
-    __asm _emit 0x8b __asm _emit 0xcd  ; mov ecx, ebp
-    __asm call asm_f_ba449d2c63
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x91 __asm _emit 0xd5 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + 0x3d5]
-    __asm _emit 0xd8 __asm _emit 0x5a __asm _emit 0x27  ; fcomp dword ptr [edx + 0x27]
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x0f __asm _emit 0x8a __asm _emit 0x71 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jp 0x1007501a
-    __asm _emit 0x80 __asm _emit 0x7e __asm _emit 0x1a __asm _emit 0x13  ; cmp byte ptr [esi + 0x1a], 0x13
-    __asm _emit 0x75 __asm _emit 0x41  ; jne 0x10074ef0
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x08  ; mov ecx, dword ptr [esi + 8]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x3a  ; je 0x10074ef0
-    __asm call asm_f_5db59c0fa2
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x31  ; je 0x10074ef0
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x08  ; mov ecx, dword ptr [esi + 8]
-    __asm push offset asm_d_85d506cd4a  ; 6888e91710
-    __asm call asm_f_6975d070f0
-    __asm mov eax, dword ptr [asm_d_85d506cd4a+48]  ; a1b8e91710
-    __asm mov ecx, dword ptr [asm_d_85d506cd4a+52]  ; 8b0dbce91710
-    __asm mov edx, dword ptr [asm_d_85d506cd4a+56]  ; 8b15c0e91710
-    __asm mov dword ptr [asm_d_4b508807da], eax  ; a3cceb1710
-    __asm mov dword ptr [asm_d_4b508807da+4], ecx  ; 890dd0eb1710
-    __asm mov dword ptr [asm_d_4b508807da+8], edx  ; 8915d4eb1710
-    __asm _emit 0xeb __asm _emit 0x2e  ; jmp 0x10074f1e
-    __asm _emit 0x8b __asm _emit 0xcd  ; mov ecx, ebp
-    __asm call asm_f_2cb4f56b05
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x1b __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007501a
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm mov dword ptr [asm_d_4b508807da], eax  ; a3cceb1710
-    __asm push offset asm_d_4b508807da  ; 68cceb1710
-    __asm mov dword ptr [asm_d_4b508807da+4], eax  ; a3d0eb1710
-    __asm _emit 0x6a __asm _emit 0x08  ; push 8
-    __asm _emit 0x8b __asm _emit 0xcd  ; mov ecx, ebp
-    __asm mov dword ptr [asm_d_4b508807da+8], eax  ; a3d4eb1710
-    __asm call asm_f_1b16966d6f
-    __asm mov ecx, dword ptr [asm_d_4b508807da]  ; 8b0dcceb1710
-    __asm mov edx, dword ptr [asm_d_4b508807da+4]  ; 8b15d0eb1710
-    __asm mov eax, dword ptr [asm_d_4b508807da+8]  ; a1d4eb1710
-    __asm mov dword ptr [asm_d_8ba3ff54ea], ecx  ; 890df4eb1710
-    __asm mov dword ptr [asm_d_8ba3ff54ea+4], edx  ; 8915f8eb1710
-    __asm mov dword ptr [asm_d_8ba3ff54ea+8], eax  ; a3fceb1710
-    __asm call asm_f_e067c015a0
-    __asm mov edx, dword ptr [asm_d_6bb765ddf4]  ; 8b1524ca2a10
-    __asm _emit 0x8b __asm _emit 0x92 __asm _emit 0xd5 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [edx + 0x3d5]
-    __asm _emit 0x33 __asm _emit 0xc9  ; xor ecx, ecx
-    __asm _emit 0x38 __asm _emit 0x4a __asm _emit 0x2f  ; cmp byte ptr [edx + 0x2f], cl
-    __asm _emit 0x74 __asm _emit 0x4b  ; je 0x10074fa3
-    __asm _emit 0xd9 __asm _emit 0x40 __asm _emit 0x14  ; fld dword ptr [eax + 0x14]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x30  ; sub esp, 0x30
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x28  ; fstp qword ptr [esp + 0x28]
-    __asm _emit 0xd9 __asm _emit 0x40 __asm _emit 0x10  ; fld dword ptr [eax + 0x10]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x20  ; fstp qword ptr [esp + 0x20]
-    __asm _emit 0xd9 __asm _emit 0x40 __asm _emit 0x0c  ; fld dword ptr [eax + 0xc]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp qword ptr [esp + 0x18]
-    __asm fld dword ptr [asm_d_8ba3ff54ea+8]  ; d905fceb1710
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp qword ptr [esp + 0x10]
-    __asm fld dword ptr [asm_d_8ba3ff54ea+4]  ; d905f8eb1710
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp qword ptr [esp + 8]
-    __asm fld dword ptr [asm_d_8ba3ff54ea]  ; d905f4eb1710
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm push offset asm_d_ffaa743e3f  ; 68a4c71110
-    __asm call asm_f_2bf2193ddf
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x48  ; add esp, 0x48
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x8b __asm _emit 0x90 __asm _emit 0xd5 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [eax + 0x3d5]
-    __asm _emit 0x8a __asm _emit 0x42 __asm _emit 0x2f  ; mov al, byte ptr [edx + 0x2f]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x10074fb9
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x61  ; je 0x1007501a
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8b __asm _emit 0xcb  ; mov ecx, ebx
-    __asm call asm_f_eb5ab76064
-    __asm _emit 0x50  ; push eax
-    __asm push offset asm_d_2e8c2a07b8  ; 68b8c71110
-    __asm push offset asm_d_7d58083fcc  ; 6808eb1710
-    __asm call asm_f_88d60e8259
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x1c  ; mov eax, dword ptr [esi + 0x1c]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x10  ; add esp, 0x10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x3e  ; jne 0x1007501a
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_091c7dc5e9
-    __asm _emit 0x50  ; push eax
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x33 __asm _emit 0xc9  ; xor ecx, ecx
-    __asm _emit 0x8a __asm _emit 0x88 __asm _emit 0x34 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov cl, byte ptr [eax + 0x234]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xcd  ; mov ecx, ebp
-    __asm call asm_f_ba449d2c63
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0xd9 __asm _emit 0x1c __asm _emit 0x24  ; fstp dword ptr [esp]
-    __asm call asm_f_e4a6e16ee1
-    __asm mov ecx, dword ptr [asm_d_4fdc36f7ea]  ; 8b0dd8c92a10
-    __asm _emit 0x50  ; push eax
-    __asm push offset asm_d_7d58083fcc  ; 6808eb1710
-    __asm push offset asm_d_8ba3ff54ea  ; 68f4eb1710
-    __asm call asm_f_f02eeed355
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x47  ; inc edi
-    __asm _emit 0x3b __asm _emit 0xf8  ; cmp edi, eax
-    __asm _emit 0x0f __asm _emit 0x8e __asm _emit 0x09 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff  ; jle 0x10074e30
-    __asm mov ecx, dword ptr [asm_d_4fdc36f7ea]  ; 8b0dd8c92a10
-    __asm call asm_f_e37ac465e4
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x8b __asm _emit 0xe5  ; mov esp, ebp
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xc3  ; ret 
+    if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
+        return;
+    g_devicePlayerTags->BeginLabel();
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
+    int highest = players->GetLargestId();
+    for (int counter = 0; counter <= highest; counter++)
+    {
+        WORD id = (WORD)counter;
+        if (id >= 1004 || players->connected[id] != 1)
+            continue;
+        CPlayerInfo* info = players->players[id];
+        if (!info)
+            continue;
+        CRemotePlayer* remote = info->GetRemotePlayer();
+        if (!remote)
+            continue;
+        CPed* ped = remote->GetPed();
+        if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
+            continue;
+        if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
+            continue;
+        if (remote->GetState() == 19 && remote->m_state.vehicle && remote->m_state.vehicle->IsRC())
+        {
+            remote->m_state.vehicle->GetMatrix(&g_nametagVehicleMatrix);
+            g_nametagBone.x = g_nametagVehicleMatrix.position.x;
+            g_nametagBone.y = g_nametagVehicleMatrix.position.y;
+            g_nametagBone.z = g_nametagVehicleMatrix.position.z;
+        }
+        else
+        {
+            if (!ped->DoesExist())
+                continue;
+            memset(&g_nametagBone, 0, sizeof(g_nametagBone));
+            ped->GetBonePosition(8, &g_nametagBone);
+        }
+        g_nametagDrawPosition = g_nametagBone;
+        CameraAim* aim = AimStuff::GetInternalAim();
+        DWORD visible = 0;
+        if (g_pNetGame->settings->nameTagLineOfSight)
+            visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
+                                                aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+        if (g_pNetGame->settings->nameTagLineOfSight && !visible)
+            continue;
+        sprintf(g_nametagName, g_nametagNameFormat, players->GetName(id), counter);
+        if (remote->IsNpc())
+            continue;
+        g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
+                                      g_pNetGame->showNameTagStatus, remote->GetStatus());
+    }
+    g_devicePlayerTags->EndLabel();
 }
+
 
 // 0x000751b0
-extern "C" char asm_d_0f7cb13c51[];
-#pragma comment(linker, "/alternatename:_asm_d_0f7cb13c51=?g_renderScreenshotRequested@@3KA") // @0x1016be7c
-extern "C" char asm_d_14d9e2cedd[];
-#pragma comment(linker, "/alternatename:_asm_d_14d9e2cedd=?g_renderDialog@@3PAVCDialog@@A") // @0x102ac9e0
-extern "C" char asm_d_263dd77f31[];
-#pragma comment(linker, "/alternatename:_asm_d_263dd77f31=?g_renderPanel@@3PAVCRenderPanel@@A") // @0x102ac9e4
-extern "C" char asm_d_34bf50d146[];
-#pragma comment(linker, "/alternatename:_asm_d_34bf50d146=__real@40000000") // @0x101181a8
-extern "C" char asm_d_38e56ac0f6[];
-#pragma comment(linker, "/alternatename:_asm_d_38e56ac0f6=__real@41a00000") // @0x10117874
-// 0x0011c800
-extern __declspec(selectany) const char asm_d_ea0d1e822e[135] = "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\x0a""Distance: %.2fm\x0a""PassengerSeats: %u\x0a""cPos: %.3f,%.3f,%.3f\x0a""sPos: %.3f,%.3f,%.3f";
-extern "C" char asm_d_44a16ab2cd[];
-#pragma comment(linker, "/alternatename:_asm_d_44a16ab2cd=?g_renderTextDrawSelection@@3PAVCTextDrawSelection@@A") // @0x102ac9f8
-extern "C" char asm_d_4c93f40605[];
-#pragma comment(linker, "/alternatename:_asm_d_4c93f40605=?g_renderChatBubble@@3PAVCChatBubble@@A") // @0x102aca08
-extern "C" char asm_d_5d84cb994c[];
-#pragma comment(linker, "/alternatename:_asm_d_5d84cb994c=?g_deviceObjectEdit@@3PAEA") // @0x102ac9f0
-extern "C" char asm_d_6bb765ddf4[];
-#pragma comment(linker, "/alternatename:_asm_d_6bb765ddf4=?g_pNetGame@@3PAXA") // @0x102aca24
-extern "C" char asm_d_6e5ebb5962[];
-#pragma comment(linker, "/alternatename:_asm_d_6e5ebb5962=?g_renderGroundHeight@@3P6AMMM@ZA") // @0x10140bdc
-extern "C" char asm_d_714c7c2b74[];
-#pragma comment(linker, "/alternatename:_asm_d_714c7c2b74=?g_pInput@@3PAVCInput@@A") // @0x102aca14
-extern "C" char asm_d_7d5fdc4ed5[];
-#pragma comment(linker, "/alternatename:_asm_d_7d5fdc4ed5=?g_renderFirstDialog@@3PAVCDXUTDialog@@A") // @0x102acab4
-extern "C" char asm_d_8fd4fbcca7[];
-#pragma comment(linker, "/alternatename:_asm_d_8fd4fbcca7=??_C@_01NOFIACDB@w?$AA@") // @0x1011bbd4
-extern "C" char asm_d_9028611927[];
-#pragma comment(linker, "/alternatename:_asm_d_9028611927=?g_renderHelp@@3PAVCHelpDialog@@A") // @0x102aca04
-extern "C" char asm_d_9d35e96150[];
-#pragma comment(linker, "/alternatename:_asm_d_9d35e96150=?g_renderServerNetStats@@3PAVCSrvNetStats@@A") // @0x102aca00
-extern "C" char asm_d_a8784a2033[];
-#pragma comment(linker, "/alternatename:_asm_d_a8784a2033=?g_clientSettings@@3UClientSettings@@A") // @0x102abe78
-extern "C" char asm_d_aaf1c3989f[];
-#pragma comment(linker, "/alternatename:_asm_d_aaf1c3989f=?g_gameD3DDevice@@3PAUIDirect3DDevice9@@A") // @0x102ac9d0
-extern "C" char asm_d_ac144019df[];
-#pragma comment(linker, "/alternatename:_asm_d_ac144019df=?g_renderObjectSelection@@3PAVCObjectSelection@@A") // @0x102ac9f4
-extern "C" char asm_d_b20ee7a983[];
-#pragma comment(linker, "/alternatename:_asm_d_b20ee7a983=?g_renderNetStats@@3PAVCNetStats@@A") // @0x102ac9fc
-extern "C" void asm_g_11626b();  // unwind funclets and handler stub, at the end of the file
-extern "C" char asm_d_cec89b89de[];
-#pragma comment(linker, "/alternatename:_asm_d_cec89b89de=?g_renderShowVehicleInfo@@3EA") // @0x102aca48
-extern "C" char asm_d_d134332113[];
-#pragma comment(linker, "/alternatename:_asm_d_d134332113=?g_pChat@@3PAVCChat@@A") // @0x102aca10
-extern "C" char asm_d_d8b1624cf6[];
-#pragma comment(linker, "/alternatename:_asm_d_d8b1624cf6=?g_deviceScoreboard@@3PAVCScoreboard@@A") // @0x102ac9dc
-extern "C" char asm_d_d903194c5c[];
-#pragma comment(linker, "/alternatename:_asm_d_d903194c5c=?g_deviceDeathWindow@@3PAEA") // @0x102aca18
-extern "C" char asm_d_e6d140affd[];
-#pragma comment(linker, "/alternatename:_asm_d_e6d140affd=?g_renderAudioStream@@3PAVCAudioStream@@A") // @0x102aca1c
-extern "C" char asm_d_e9e0b6b11b[];
-#pragma comment(linker, "/alternatename:_asm_d_e9e0b6b11b=?g_deviceLabel@@3PAVCLabel@@A") // @0x102ac9ec
-extern "C" char asm_d_f29bfd3b43[];
-#pragma comment(linker, "/alternatename:_asm_d_f29bfd3b43=?g_renderSecondDialog@@3PAVCDXUTDialog@@A") // @0x102acabc
-extern "C" char asm_d_f8365cd8f7[];
-#pragma comment(linker, "/alternatename:_asm_d_f8365cd8f7=?g_renderDownloadWindow@@3PAVCDownloadWindow@@A") // @0x102ac9e8
-extern "C" char asm_d_fd4553962f[];
-#pragma comment(linker, "/alternatename:_asm_d_fd4553962f=?g_pGame@@3PAVCGame@@A") // @0x102aca3c
-extern "C" void asm_f_1242abf3ea();
-#pragma comment(linker, "/alternatename:_asm_f_1242abf3ea=?OnRender@CDXUTDialog@@QAEJM@Z")
-extern "C" void asm_f_16e6bea4b5();
-#pragma comment(linker, "/alternatename:_asm_f_16e6bea4b5=?GetPlayerPed@CGame@@QAEPAVCPed@@XZ")
-extern "C" void asm_f_1b6ef00313();
-#pragma comment(linker, "/alternatename:_asm_f_1b6ef00313=?ClientDrawLabels@@YAXXZ")
-extern "C" void asm_f_1f16ea1d7e();
-#pragma comment(linker, "/alternatename:_asm_f_1f16ea1d7e=?GameDeviceIntegrityCycle@@YAXXZ")
-extern "C" void asm_f_26a8b4370d();
-#pragma comment(linker, "/alternatename:_asm_f_26a8b4370d=?Draw@CDownloadWindow@@QAEXXZ")
-extern "C" void asm_f_2d3d9b2f56();
-#pragma comment(linker, "/alternatename:_asm_f_2d3d9b2f56=?GameDebugDraw@@YAXXZ")
-extern "C" void asm_f_357d0a49f6();
-#pragma comment(linker, "/alternatename:_asm_f_357d0a49f6=?Begin@CLabel@@QAEXXZ")
-extern "C" void asm_f_3b8c2de9b9();
-#pragma comment(linker, "/alternatename:_asm_f_3b8c2de9b9=?ClientDrawPlayerTags@@YAXXZ")
-extern "C" void asm_f_47ecd60387();
-#pragma comment(linker, "/alternatename:_asm_f_47ecd60387=?Draw@CLabel@@QAEXPBUCVector@@PBDKHE@Z")
-extern "C" void asm_f_48267dc318();
-#pragma comment(linker, "/alternatename:_asm_f_48267dc318=?Draw@CDeathWindow@@QAEXXZ")
-extern "C" void asm_f_4cbc4d0037();
-#pragma comment(linker, "/alternatename:_asm_f_4cbc4d0037=?Show@CHelpDialog@@QAEXXZ")
-extern "C" void asm_f_4e2a923d68();
-#pragma comment(linker, "/alternatename:_asm_f_4e2a923d68=?IsMenuVisible@CGame@@QAEHXZ")
-extern "C" void asm_f_54fb1107a6();
-#pragma comment(linker, "/alternatename:_asm_f_54fb1107a6=?GetHealth@CVehicle@@QAEMXZ")
-extern "C" void asm_f_55d9bbd390();
-#pragma comment(linker, "/alternatename:_asm_f_55d9bbd390=?Draw@CRenderPanel@@QAEXXZ")
-extern "C" void asm_f_5bcc977b8a();
-#pragma comment(linker, "/alternatename:_asm_f_5bcc977b8a=?DrawInfo@CAudioStream@@QAEXXZ")
-extern "C" void asm_f_61670ac002();
-#pragma comment(linker, "/alternatename:_asm_f_61670ac002=?Draw@CObjectSelection@@QAEXXZ")
-extern "C" void asm_f_6712370bef();
-#pragma comment(linker, "/alternatename:_asm_f_6712370bef=?WriteBits@BitStream@RakNet@@QAEXPBEH_N@Z")
-extern "C" void asm_f_6975d070f0();
-#pragma comment(linker, "/alternatename:_asm_f_6975d070f0=?GetMatrix@CEntity@@QAEXPAVCMatrix@@@Z")
-extern "C" void asm_f_6d8b50eae7();
-#pragma comment(linker, "/alternatename:_asm_f_6d8b50eae7=?Draw@CScoreboard@@QAEXXZ")
-extern "C" void asm_f_730f536c65();
-#pragma comment(linker, "/alternatename:_asm_f_730f536c65=?Draw@CSrvNetStats@@QAEXXZ")
-extern "C" void asm_f_735133384f();
-#pragma comment(linker, "/alternatename:_asm_f_735133384f=?GetDistanceToLocalPlayer@CEntity@@QAEMXZ")
-extern "C" void asm_f_763192ef71();
-#pragma comment(linker, "/alternatename:_asm_f_763192ef71=?Draw@CNetStats@@QAEXXZ")
-extern "C" void asm_f_7d31dc8d90();
-#pragma comment(linker, "/alternatename:_asm_f_7d31dc8d90=?End@CLabel@@QAEXXZ")
-extern "C" void asm_f_83835d7c35();
-#pragma comment(linker, "/alternatename:_asm_f_83835d7c35=?ClientProcessMenuTransition@@YAXXZ")
-extern "C" void asm_f_88d60e8259();
-#pragma comment(linker, "/alternatename:_asm_f_88d60e8259=_sprintf")
-extern "C" void asm_f_8986ea64a1();
-#pragma comment(linker, "/alternatename:_asm_f_8986ea64a1=??0BitStream@RakNet@@QAE@XZ")
-extern "C" void asm_f_8e4656a60c();
-#pragma comment(linker, "/alternatename:_asm_f_8e4656a60c=?ClientCaptureScreenshot@@YAXXZ")
-extern "C" void asm_f_8fbdf96a04();
-#pragma comment(linker, "/alternatename:_asm_f_8fbdf96a04=?Render@CObjectEdit@@QAEXXZ")
-extern "C" void asm_f_91c1b8d901();
-#pragma comment(linker, "/alternatename:_asm_f_91c1b8d901=?Process@CTextDrawSelection@@QAEXXZ")
-extern "C" void asm_f_9886734b44();
-#pragma comment(linker, "/alternatename:_asm_f_9886734b44=?Draw@CChat@@QAEXXZ")
-extern "C" void asm_f_9959ce9cb1();
-#pragma comment(linker, "/alternatename:_asm_f_9959ce9cb1=?Draw@CLabelPool@@QAEXXZ")
-extern "C" void asm_f_a03a7c9b9b();
-#pragma comment(linker, "/alternatename:_asm_f_a03a7c9b9b=?GetModelIndex@CEntity@@QAEHXZ")
-extern "C" void asm_f_a2c7e52bac();
-#pragma comment(linker, "/alternatename:_asm_f_a2c7e52bac=?Draw@CDialog@@QAEXXZ")
-extern "C" void asm_f_b84e6faa19();
-#pragma comment(linker, "/alternatename:_asm_f_b84e6faa19=??1BitStream@RakNet@@QAE@XZ")
-extern "C" void asm_f_c22a5a2898();
-#pragma comment(linker, "/alternatename:_asm_f_c22a5a2898=?Draw@CChatBubble@@QAEXXZ")
-extern "C" void asm_f_df92b50974();
-#pragma comment(linker, "/alternatename:_asm_f_df92b50974=?GetMaxPassengers@CVehicle@@QAEEXZ")
-extern "C" void asm_f_ec2d84a778();
-#pragma comment(linker, "/alternatename:_asm_f_ec2d84a778=?GetSubtype@CVehicle@@QAEHXZ")
-extern "C" void asm_f_f5ea2e5e22();
-#pragma comment(linker, "/alternatename:_asm_f_f5ea2e5e22=?GetDrunkLevel@CPed@@QAEKXZ")
-extern "C" void asm_f_fa4f352d3d();
-#pragma comment(linker, "/alternatename:_asm_f_fa4f352d3d=?EnableCursor@CInput@@QAEXXZ")
-extern "C" void asm_f_fb2ad75655();
-#pragma comment(linker, "/alternatename:_asm_f_fb2ad75655=?EnableHUD@CGame@@QAEXH@Z")
-__declspec(naked) HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* dest, HWND window, CONST RGNDATA* dirty)
+HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* dest, HWND window, CONST RGNDATA* dirty)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x8b __asm _emit 0xec  ; mov ebp, esp
-    __asm _emit 0x83 __asm _emit 0xe4 __asm _emit 0xf8  ; and esp, 0xfffffff8
-    __asm _emit 0x6a __asm _emit 0xff  ; push -1
-    __asm push offset asm_g_11626b + 11  ; 686b621110
-    __asm _emit 0x64 __asm _emit 0xa1 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr fs:[0]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x25 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], esp
-    __asm _emit 0x81 __asm _emit 0xec __asm _emit 0x80 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; sub esp, 0x280
-    __asm mov eax, dword ptr [asm_d_0f7cb13c51]  ; a17cbe1610
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100751e2
-    __asm call asm_f_8e4656a60c
-    __asm call asm_f_83835d7c35
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm call asm_f_4e2a923d68
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xd1 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100755cb
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x70 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10075477
-    __asm _emit 0x8b __asm _emit 0x80 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [eax + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x70 __asm _emit 0x0c  ; mov esi, dword ptr [eax + 0xc]
-    __asm call asm_f_3b8c2de9b9
-    __asm call asm_f_1b6ef00313
-    __asm mov ecx, dword ptr [asm_d_e6d140affd]  ; 8b0d1cca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075229
-    __asm call asm_f_5bcc977b8a
-    __asm mov al, byte ptr [asm_d_cec89b89de]  ; a048ca2a10
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x78 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100753ae
-    __asm mov ecx, dword ptr [asm_d_e9e0b6b11b]  ; 8b0decc92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075245
-    __asm call asm_f_357d0a49f6
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x8d __asm _emit 0xbe __asm _emit 0xd8 __asm _emit 0x1a __asm _emit 0x01 __asm _emit 0x00  ; lea edi, [esi + 0x11ad8]
-    __asm _emit 0x81 __asm _emit 0xc6 __asm _emit 0x74 __asm _emit 0x30 __asm _emit 0x00 __asm _emit 0x00  ; add esi, 0x3074
-    __asm _emit 0x33 __asm _emit 0xdb  ; xor ebx, ebx
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xd0 __asm _emit 0x07  ; cmp ax, 0x7d0
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], eax
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], esi
-    __asm _emit 0x0f __asm _emit 0x83 __asm _emit 0x16 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jae 0x1007537d
-    __asm _emit 0x8b __asm _emit 0x06  ; mov eax, dword ptr [esi]
-    __asm _emit 0x83 __asm _emit 0xf8 __asm _emit 0x01  ; cmp eax, 1
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0x0b __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x1007537d
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x03 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007537d
-    __asm _emit 0x8b __asm _emit 0xb6 __asm _emit 0xc0 __asm _emit 0xe0 __asm _emit 0xff __asm _emit 0xff  ; mov esi, dword ptr [esi - 0x1f40]
-    __asm _emit 0x85 __asm _emit 0xf6  ; test esi, esi
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xf5 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1007537d
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_735133384f
-    __asm fcomp dword ptr [asm_d_38e56ac0f6]  ; d81d74781110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x41  ; test ah, 0x41
-    __asm _emit 0x0f __asm _emit 0x8a __asm _emit 0xdd __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jp 0x1007537d
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x28  ; lea ecx, [esp + 0x28]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_6975d070f0
-    __asm _emit 0xd9 __asm _emit 0x47 __asm _emit 0x04  ; fld dword ptr [edi + 4]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x60  ; mov ecx, dword ptr [esp + 0x60]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x58  ; mov edx, dword ptr [esp + 0x58]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x5c  ; mov eax, dword ptr [esp + 0x5c]
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x30  ; sub esp, 0x30
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x28  ; fstp qword ptr [esp + 0x28]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x54  ; mov dword ptr [esp + 0x54], ecx
-    __asm _emit 0xd9 __asm _emit 0x07  ; fld dword ptr [edi]
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x20  ; fstp qword ptr [esp + 0x20]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x4c  ; mov dword ptr [esp + 0x4c], edx
-    __asm _emit 0xd9 __asm _emit 0x47 __asm _emit 0xfc  ; fld dword ptr [edi - 4]
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x50  ; mov dword ptr [esp + 0x50], eax
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp qword ptr [esp + 0x18]
-    __asm _emit 0xd9 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x90 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; fld dword ptr [esp + 0x90]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp qword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x8c __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; fld dword ptr [esp + 0x8c]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp qword ptr [esp + 8]
-    __asm _emit 0xd9 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x88 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; fld dword ptr [esp + 0x88]
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm call asm_f_df92b50974
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0xd0  ; movzx edx, al
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_735133384f
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x08  ; sub esp, 8
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm call asm_f_a03a7c9b9b
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x0f __asm _emit 0xb6 __asm _emit 0x94 __asm _emit 0x08 __asm _emit 0xde __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff  ; movzx edx, byte ptr [eax + ecx - 0x122]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_54fb1107a6
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x08  ; sub esp, 8
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm call asm_f_ec2d84a778
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm call asm_f_a03a7c9b9b
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x8d __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0xd4 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; lea eax, [esp + 0x1d4]
-    __asm push offset asm_d_ea0d1e822e  ; 6800c81110
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_88d60e8259
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x5c  ; add esp, 0x5c
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x68 __asm _emit 0xd4 __asm _emit 0x8b __asm _emit 0x35 __asm _emit 0xff  ; push 0xff358bd4
-    __asm _emit 0x8d __asm _emit 0x8c __asm _emit 0x24 __asm _emit 0x8c __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; lea ecx, [esp + 0x18c]
-    __asm _emit 0x51  ; push ecx
-    __asm mov ecx, dword ptr [asm_d_e9e0b6b11b]  ; 8b0decc92a10
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x2c  ; lea edx, [esp + 0x2c]
-    __asm _emit 0x52  ; push edx
-    __asm call asm_f_47ecd60387
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov esi, dword ptr [esp + 0x10]
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x83 __asm _emit 0xc6 __asm _emit 0x04  ; add esi, 4
-    __asm _emit 0x43  ; inc ebx
-    __asm _emit 0x83 __asm _emit 0xc7 __asm _emit 0x0c  ; add edi, 0xc
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xd0 __asm _emit 0x07  ; cmp ax, 0x7d0
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], eax
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], esi
-    __asm _emit 0x0f __asm _emit 0x82 __asm _emit 0xc8 __asm _emit 0xfe __asm _emit 0xff __asm _emit 0xff  ; jb 0x10075267
-    __asm mov ecx, dword ptr [asm_d_e9e0b6b11b]  ; 8b0decc92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100753ae
-    __asm call asm_f_7d31dc8d90
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xbc __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10075477
-    __asm mov eax, dword ptr [asm_d_d8b1624cf6]  ; a1dcc92a10
-    __asm _emit 0x83 __asm _emit 0x38 __asm _emit 0x00  ; cmp dword ptr [eax], 0
-    __asm _emit 0x74 __asm _emit 0x1d  ; je 0x100753e2
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_fb2ad75655
-    __asm mov ecx, dword ptr [asm_d_d8b1624cf6]  ; 8b0ddcc92a10
-    __asm call asm_f_6d8b50eae7
-    __asm _emit 0xe9 __asm _emit 0x04 __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; jmp 0x100756e6
-    __asm mov esi, dword ptr [GetAsyncKeyState]  ; 8b3580731110
-    __asm _emit 0x6a __asm _emit 0x74  ; push 0x74
-    __asm _emit 0xff __asm _emit 0xd6  ; call esi
-    __asm _emit 0x66 __asm _emit 0x85 __asm _emit 0xc0  ; test ax, ax
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x74 __asm _emit 0x2e  ; je 0x10075424
-    __asm _emit 0x83 __asm _emit 0xb8 __asm _emit 0xcd __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x05  ; cmp dword ptr [eax + 0x3cd], 5
-    __asm _emit 0x75 __asm _emit 0x25  ; jne 0x10075424
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_fb2ad75655
-    __asm mov ecx, dword ptr [asm_d_b20ee7a983]  ; 8b0dfcc92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xcc __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm call asm_f_763192ef71
-    __asm _emit 0xe9 __asm _emit 0xc2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; jmp 0x100756e6
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x4f  ; je 0x10075477
-    __asm _emit 0x6a __asm _emit 0x79  ; push 0x79
-    __asm _emit 0xff __asm _emit 0xd6  ; call esi
-    __asm _emit 0x66 __asm _emit 0x85 __asm _emit 0xc0  ; test ax, ax
-    __asm _emit 0x74 __asm _emit 0x25  ; je 0x10075456
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_fb2ad75655
-    __asm mov ecx, dword ptr [asm_d_9d35e96150]  ; 8b0d00ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x9a __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm call asm_f_730f536c65
-    __asm _emit 0xe9 __asm _emit 0x90 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; jmp 0x100756e6
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x18  ; je 0x10075477
-    __asm _emit 0x6a __asm _emit 0x70  ; push 0x70
-    __asm _emit 0xff __asm _emit 0xd6  ; call esi
-    __asm _emit 0x66 __asm _emit 0x85 __asm _emit 0xc0  ; test ax, ax
-    __asm _emit 0x74 __asm _emit 0x0f  ; je 0x10075477
-    __asm mov ecx, dword ptr [asm_d_9028611927]  ; 8b0d04ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075477
-    __asm call asm_f_4cbc4d0037
-    __asm mov ecx, dword ptr [asm_d_d134332113]  ; 8b0d10ca2a10
-    __asm _emit 0x8b __asm _emit 0x41 __asm _emit 0x08  ; mov eax, dword ptr [ecx + 8]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x1007548e
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0xeb __asm _emit 0x02  ; jmp 0x10075490
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_fb2ad75655
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x2f  ; je 0x100754ce
-    __asm call asm_f_16e6bea4b5
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x26  ; je 0x100754ce
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm call asm_f_16e6bea4b5
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm call asm_f_f5ea2e5e22
-    __asm _emit 0x3d __asm _emit 0x88 __asm _emit 0x13 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x1388
-    __asm _emit 0x7e __asm _emit 0x0d  ; jle 0x100754ce
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm call asm_f_fb2ad75655
-    __asm mov ecx, dword ptr [asm_d_4c93f40605]  ; 8b0d08ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100754dd
-    __asm call asm_f_c22a5a2898
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x12  ; je 0x100754f8
-    __asm _emit 0x8b __asm _emit 0x90 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [eax + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x4a __asm _emit 0x1c  ; mov ecx, dword ptr [edx + 0x1c]
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100754f8
-    __asm call asm_f_9959ce9cb1
-    __asm mov ecx, dword ptr [asm_d_d134332113]  ; 8b0d10ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075507
-    __asm call asm_f_9886734b44
-    __asm mov ecx, dword ptr [asm_d_714c7c2b74]  ; 8b0d14ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075516
-    __asm call asm_f_fa4f352d3d
-    __asm mov ecx, dword ptr [asm_d_d903194c5c]  ; 8b0d18ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075525
-    __asm call asm_f_48267dc318
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x3f  ; je 0x1007556d
-    __asm mov ecx, dword ptr [asm_d_14d9e2cedd]  ; 8b0de0c92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x1007553d
-    __asm call asm_f_a2c7e52bac
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x27  ; je 0x1007556d
-    __asm mov ecx, dword ptr [asm_d_263dd77f31]  ; 8b0de4c92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x10075555
-    __asm call asm_f_55d9bbd390
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x0f  ; je 0x1007556d
-    __asm mov ecx, dword ptr [asm_d_f8365cd8f7]  ; 8b0de8c92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x1007556d
-    __asm call asm_f_26a8b4370d
-    __asm mov ecx, dword ptr [asm_d_7d5fdc4ed5]  ; 8b0db4ca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x0a  ; je 0x10075581
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x20 __asm _emit 0x41  ; push 0x41200000
-    __asm call asm_f_1242abf3ea
-    __asm mov ecx, dword ptr [asm_d_f29bfd3b43]  ; 8b0dbcca2a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x0a  ; je 0x10075595
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x20 __asm _emit 0x41  ; push 0x41200000
-    __asm call asm_f_1242abf3ea
-    __asm mov ecx, dword ptr [asm_d_5d84cb994c]  ; 8b0df0c92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100755a4
-    __asm call asm_f_8fbdf96a04
-    __asm mov ecx, dword ptr [asm_d_ac144019df]  ; 8b0df4c92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100755b3
-    __asm call asm_f_61670ac002
-    __asm mov ecx, dword ptr [asm_d_44a16ab2cd]  ; 8b0df8c92a10
-    __asm _emit 0x85 __asm _emit 0xc9  ; test ecx, ecx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x25 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm call asm_f_91c1b8d901
-    __asm _emit 0xe9 __asm _emit 0x1b __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jmp 0x100756e6
-    __asm mov ecx, dword ptr [asm_d_fd4553962f]  ; 8b0d3cca2a10
-    __asm call asm_f_4e2a923d68
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x08 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xfb __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm _emit 0xa1 __asm _emit 0x74 __asm _emit 0x67 __asm _emit 0xba __asm _emit 0x00  ; mov eax, dword ptr [0xba6774]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xee __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm _emit 0x6a __asm _emit 0x02  ; push 2
-    __asm call dword ptr [GetAsyncKeyState]  ; ff1580731110
-    __asm _emit 0xa8 __asm _emit 0x01  ; test al, 1
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xde __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x100756e6
-    __asm _emit 0xa0 __asm _emit 0x98 __asm _emit 0x82 __asm _emit 0xba __asm _emit 0x00  ; mov al, byte ptr [0xba8298]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xd1 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x100756e6
-    __asm _emit 0xb8 __asm _emit 0x3d __asm _emit 0x87 __asm _emit 0xba __asm _emit 0x00  ; mov eax, 0xba873d
-    __asm _emit 0xb9 __asm _emit 0xaf __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, 0xaf
-    __asm _emit 0x90  ; nop 
-    __asm _emit 0x66 __asm _emit 0x81 __asm _emit 0x38 __asm _emit 0x03 __asm _emit 0x12  ; cmp word ptr [eax], 0x1203
-    __asm _emit 0x75 __asm _emit 0x0e  ; jne 0x10075635
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0xe3  ; mov edx, dword ptr [eax - 0x1d]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], edx
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0xe7  ; mov edx, dword ptr [eax - 0x19]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], edx
-    __asm _emit 0x83 __asm _emit 0xc0 __asm _emit 0x28  ; add eax, 0x28
-    __asm _emit 0x49  ; dec ecx
-    __asm _emit 0x75 __asm _emit 0xe5  ; jne 0x10075620
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x68  ; lea ecx, [esp + 0x68]
-    __asm call asm_f_8986ea64a1
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x20  ; push 0x20
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x20  ; lea ecx, [esp + 0x20]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x74  ; lea ecx, [esp + 0x74]
-    __asm _emit 0xc7 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0xa0 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x2a0], 0
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], eax
-    __asm call asm_f_6712370bef
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov edx, dword ptr [esp + 0x10]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x20  ; push 0x20
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x74  ; lea ecx, [esp + 0x74]
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x24  ; mov dword ptr [esp + 0x24], edx
-    __asm call asm_f_6712370bef
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x14  ; mov edx, dword ptr [esp + 0x14]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x52  ; push edx
-    __asm call dword ptr [asm_d_6e5ebb5962]  ; ff15dc0b1410
-    __asm fadd dword ptr [asm_d_34bf50d146]  ; d805a8811110
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x20  ; push 0x20
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x20  ; fstp dword ptr [esp + 0x20]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x74  ; lea ecx, [esp + 0x74]
-    __asm call asm_f_6712370bef
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x49 __asm _emit 0x2c  ; mov ecx, dword ptr [ecx + 0x2c]
-    __asm _emit 0x8b __asm _emit 0x11  ; mov edx, dword ptr [ecx]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x08  ; push 8
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x78  ; lea eax, [esp + 0x78]
-    __asm _emit 0x50  ; push eax
-    __asm push offset asm_d_8fd4fbcca7  ; 68d4bb1110
-    __asm _emit 0xff __asm _emit 0x52 __asm _emit 0x64  ; call dword ptr [edx + 0x64]
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x68  ; lea ecx, [esp + 0x68]
-    __asm _emit 0xc7 __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x94 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov dword ptr [esp + 0x294], 0xffffffff
-    __asm call asm_f_b84e6faa19
-    __asm mov eax, dword ptr [asm_d_a8784a2033]  ; a178be2a10
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x05  ; je 0x100756f4
-    __asm call asm_f_2d3d9b2f56
-    __asm call asm_f_1f16ea1d7e
-    __asm _emit 0x8b __asm _emit 0x55 __asm _emit 0x18  ; mov edx, dword ptr [ebp + 0x18]
-    __asm mov eax, dword ptr [asm_d_aaf1c3989f]  ; a1d0c92a10
-    __asm _emit 0x8b __asm _emit 0x08  ; mov ecx, dword ptr [eax]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0x55 __asm _emit 0x14  ; mov edx, dword ptr [ebp + 0x14]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0x55 __asm _emit 0x10  ; mov edx, dword ptr [ebp + 0x10]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0x55 __asm _emit 0x0c  ; mov edx, dword ptr [ebp + 0xc]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xff __asm _emit 0x51 __asm _emit 0x44  ; call dword ptr [ecx + 0x44]
-    __asm _emit 0x8b __asm _emit 0xf0  ; mov esi, eax
-    __asm call asm_f_1f16ea1d7e
-    __asm _emit 0x8b __asm _emit 0x8c __asm _emit 0x24 __asm _emit 0x8c __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esp + 0x28c]
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x8b __asm _emit 0xc6  ; mov eax, esi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x64 __asm _emit 0x89 __asm _emit 0x0d __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr fs:[0], ecx
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x8b __asm _emit 0xe5  ; mov esp, ebp
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xc2 __asm _emit 0x14 __asm _emit 0x00  ; ret 0x14
+    if (g_renderScreenshotRequested)
+        ClientCaptureScreenshot();
+    ClientProcessMenuTransition();
+    if (!g_pGame->IsMenuVisible())
+    {
+        if (g_pNetGame)
+        {
+            CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+            ClientDrawPlayerTags();
+            ClientDrawLabels();
+            if (g_renderAudioStream)
+                g_renderAudioStream->DrawInfo();
+            if (g_renderShowVehicleInfo)
+            {
+                if (g_deviceLabel)
+                    g_deviceLabel->Begin();
+                for (WORD id = 0; id < 2000; id++)
+                {
+                    if (vehicles->DoesExist(id) == TRUE)
+                    {
+                        CVehicle* vehicle = vehicles->Get(id);
+                        if (vehicle && vehicle->GetDistanceToLocalPlayer() <= 20.0f)
+                        {
+                            CMatrix matrix;
+                            vehicle->GetMatrix(&matrix);
+                            CVector position = matrix.position;
+                            char text[264];
+                            sprintf(text, "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f",
+                                    id, vehicle->GetModelIndex(), vehicle->GetSubtype(), vehicle->GetHealth(), g_pGame->m_aKeepLoadedVehicleModels[vehicle->GetModelIndex() - 400],
+                                    vehicle->GetDistanceToLocalPlayer(), vehicle->GetMaxPassengers(), matrix.position.x, matrix.position.y, matrix.position.z, vehicles->m_vecSpawnPosition[id].x, vehicles->m_vecSpawnPosition[id].y, vehicles->m_vecSpawnPosition[id].z);
+                            g_deviceLabel->Draw(&position, text, 0xff358bd4, TRUE, FALSE);
+                        }
+                    }
+                }
+                if (g_deviceLabel)
+                    g_deviceLabel->End();
+            }
+            if (g_pNetGame)
+            {
+                if (g_deviceScoreboard->enabled)
+                {
+                    g_pGame->EnableHUD(FALSE);
+                    g_deviceScoreboard->Draw();
+                    goto present;
+                }
+                SHORT key = GetAsyncKeyState(VK_F5);
+                if (key && g_pNetGame->GetState() == CNetGame::StateConnected)
+                {
+                    g_pGame->EnableHUD(FALSE);
+                    if (g_renderNetStats)
+                        g_renderNetStats->Draw();
+                    goto present;
+                }
+                if (g_pNetGame)
+                {
+                    key = GetAsyncKeyState(VK_F10);
+                    if (key)
+                    {
+                        g_pGame->EnableHUD(FALSE);
+                        if (g_renderServerNetStats)
+                            g_renderServerNetStats->Draw();
+                        goto present;
+                    }
+                    if (g_pNetGame && GetAsyncKeyState(VK_F1) && g_renderHelp)
+                        g_renderHelp->Show();
+                }
+            }
+        }
+        if (g_pChat->GetMode())
+            g_pGame->EnableHUD(TRUE);
+        else
+            g_pGame->EnableHUD(FALSE);
+        if (g_pGame && g_pGame->GetPlayerPed() && (int)g_pGame->GetPlayerPed()->GetDrunkLevel() > 5000)
+            g_pGame->EnableHUD(FALSE);
+        if (g_renderChatBubble)
+            g_renderChatBubble->Draw();
+        if (g_pNetGame)
+        {
+            CLabelPool* labels = g_pNetGame->GetLabelPool();
+            if (labels)
+                labels->Draw();
+        }
+        if (g_pChat)
+            g_pChat->Draw();
+        if (g_pInput)
+            g_pInput->EnableCursor();
+        if (g_deviceDeathWindow)
+            g_deviceDeathWindow->Draw();
+        if (g_pNetGame)
+        {
+            if (g_renderDialog)
+                g_renderDialog->Draw();
+            if (g_pNetGame)
+            {
+                if (g_renderPanel)
+                    g_renderPanel->Draw();
+                if (g_pNetGame && g_renderDownloadWindow)
+                    g_renderDownloadWindow->Draw();
+            }
+        }
+        if (g_renderFirstDialog)
+            g_renderFirstDialog->OnRender(10.0f);
+        if (g_renderSecondDialog)
+            g_renderSecondDialog->OnRender(10.0f);
+        if (g_deviceObjectEdit)
+            g_deviceObjectEdit->Render();
+        if (g_renderObjectSelection)
+            g_renderObjectSelection->Draw();
+        if (g_renderTextDrawSelection)
+            g_renderTextDrawSelection->Process();
+    }
+    else if (g_pGame->IsMenuVisible() && g_pNetGame && *(DWORD*)0xba6774 && (GetAsyncKeyState(VK_RBUTTON) & 1) && !*(BYTE*)0xba8298)
+    {
+        // Native leaves both coordinates uninitialized if no marker matches.
+        // No deterministic behavior is claimed for that invalid-marker path.
+        float x, y;
+        for (int offset = 0; offset < 175 * 40; offset += 40)
+        {
+            WORD flags = *(WORD*)(0xba873d + offset);
+            CVector* position = (CVector*)(0xba8720 + offset);
+            if (flags == 0x1203)
+            {
+                x = position->x;
+                y = position->y;
+            }
+        }
+        RakNet::BitStream stream;
+        stream.Write(x);
+        stream.Write(y);
+        float z = g_renderGroundHeight(x, y) + 2.0f;
+        stream.Write(z);
+        g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_renderMapClickRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    }
+present:
+    if (g_clientSettings.debug)
+        GameDebugDraw();
+    GameDeviceIntegrityCycle();
+    HRESULT result = g_gameD3DDevice->Present(source, dest, window, dirty);
+    GameDeviceIntegrityCycle();
+    return result;
 }
-
-// Exception handling for the transcribed functions (after every function, where the compiler puts its own; see tools: asmeh.py).
-extern "C" void __CxxFrameHandler();
-extern "C" void asm_f_b4f91126d8();
-#pragma comment(linker, "/alternatename:_asm_f_b4f91126d8=??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ")
-// 0751b0: exception handling (unwind funclets, handler stub, tables).
-extern "C" const void* const asm_t_11626b[9];
-#pragma code_seg(".text$x")
-extern "C" __declspec(naked) void asm_g_11626b()
-{
-    __asm _emit 0x8d __asm _emit 0x8d __asm _emit 0xd0 __asm _emit 0xfd __asm _emit 0xff __asm _emit 0xff  ; lea ecx, [ebp - 0x230]
-    __asm jmp asm_f_b84e6faa19
-    __asm mov eax, offset asm_t_11626b + 8
-    __asm jmp __CxxFrameHandler
-}
-#pragma code_seg()
-#pragma const_seg(".xdata$x")
-extern "C" const void* const asm_t_11626b[9] = {(const void*)0xffffffff, (const void*)asm_g_11626b, (const void*)0x19930520, (const void*)0x1, asm_t_11626b, (const void*)0x0, (const void*)0x0, (const void*)0x0, (const void*)0x0};
-#pragma const_seg()

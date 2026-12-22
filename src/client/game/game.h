@@ -70,6 +70,7 @@ public:
     DWORD GetWeather();
     BYTE GetFrontendByteBA6769();
     BOOL IsFrontendFlagBA6794Set();
+    void UnusedStub(DWORD);
     void SetFrontendFlagBA6794();
     void SetTimer(DWORD value);
     DWORD GetBackendWordB71804();
@@ -85,6 +86,8 @@ public:
     int GetTimer();
     BOOL UsingGamepad();
 
+    // 0x00061ff0
+    void CountTrackedNameDigestMatch() { ++m_nTrackedNameDigestMatches; }
     CObject* NewObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE firstHour, BYTE lastHour);
     CAudio* m_pAudio;
     CCamera* m_pCamera;
@@ -247,7 +250,7 @@ DWORD __stdcall GameGetModelData1c(int model);
 BOOL __stdcall GameHasModelInfo(int model);
 BOOL __stdcall GameIsPedModel(int model);
 // Observed wrapped vtable-address-plus-14 test, not a slot-content query.
-BOOL __stdcall GameModelQueryB4170(int model);
+BOOL __stdcall GameIsModelAvailable(int model);
 struct CVector;
 float __cdecl GameSetModelCollisionRadius(int model, float radius);
 BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre);

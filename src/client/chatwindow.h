@@ -96,6 +96,7 @@ public:
     }
     void RecalcFontSize();
     void OnLostDevice();
+    void ReleaseSurfaces();
     void UpdateScrollbar();
     void SetPageSize(int);
     void PageUp();

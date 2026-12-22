@@ -897,10 +897,13 @@ public:
     CGrowableArray<DXUTListBoxItemDL*> items;
     // Native column accessors are unchecked, including negative indices.
     void SetColumnCount(int value) { columnCount = value; }
-    int GetColumnCount();
+    // 0x0006ee80
+    int GetColumnCount() { return columnCount; }
     void SetColumnWidth(int column, int value) { columnWidths[column] = value; }
-    int GetColumnWidth(int column);
-    int GetBorder();
+    // 0x0006ee90
+    int GetColumnWidth(int column) { return columnWidths[column]; }
+    // 0x0006ee70
+    int GetBorder() { return border; }
     CDXUTListBoxDL(CDXUTDialog* parent);
     virtual ~CDXUTListBoxDL();
     virtual void Render(IDirect3DDevice9* device, float elapsed);
@@ -1102,7 +1105,8 @@ public:
     // No standalone native entry in samp.dll.
     void SetFontNode( DXUTFontNode *pFontNode ) { m_pFontNode = pFontNode; }
     // 0x0006eea0
-    void SetMaskText( bool bMask );
+    // 0x0006eea0
+    void SetMaskText( bool bMask ) { m_nativeMaskText = bMask; }
     void Clear();
 
 
@@ -1204,7 +1208,8 @@ public:
     const char* GetText();
     // Updates both native mask flags, without invalidating cached analysis.
     // 0x0006eeb0
-    void SetPasswordMode(bool enabled);
+    // 0x0006eeb0
+    void SetPasswordMode(bool enabled) { m_nativeFlag126 = enabled; m_Buffer.SetMaskText(enabled); }
     // samp.dll RVA: unknown (inline SDK accessor; native standalone entry not established)
     // No standalone native entry in samp.dll.
     int GetTextLength() { return m_Buffer.GetTextSize(); }  // Returns text length in chars excluding NULL.

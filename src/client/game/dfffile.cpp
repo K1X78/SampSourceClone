@@ -412,30 +412,21 @@ DWORD CDffFile::ReadGeometries()
     return 1;
 }
 
-// Out-of-line copies the original keeps (nothing calls them); transcribed (see tools: asmgen.py).
 // 0x000bb040
-__declspec(naked) void CModelFileStream::SetBuffer(BYTE*, DWORD)
+// Not called.
+inline DWORD CModelFileStream::SetBuffer(BYTE* buffer, DWORD size)
 {
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov eax, dword ptr [esp + 4]
-    __asm _emit 0x33 __asm _emit 0xd2  ; xor edx, edx
-    __asm _emit 0x89 __asm _emit 0x01  ; mov dword ptr [ecx], eax
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; mov eax, dword ptr [esp + 8]
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x08  ; mov dword ptr [ecx + 8], eax
-    __asm _emit 0x89 __asm _emit 0x51 __asm _emit 0x04  ; mov dword ptr [ecx + 4], edx
-    __asm _emit 0x88 __asm _emit 0x51 __asm _emit 0x0c  ; mov byte ptr [ecx + 0xc], dl
-    __asm _emit 0x88 __asm _emit 0x51 __asm _emit 0x0d  ; mov byte ptr [ecx + 0xd], dl
-    __asm _emit 0xc2 __asm _emit 0x08 __asm _emit 0x00  ; ret 8
+    data = buffer;
+    length = size;
+    position = 0;
+    ended = 0;
+    owned = 0;
+    return size;
 }
+
 // 0x000bb0e0
-__declspec(naked) void CModelFileChunk::SetBuffer(BYTE*, DWORD)
+// Not called.
+DWORD CModelFileChunk::SetBuffer(BYTE* buffer, DWORD size)
 {
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; mov eax, dword ptr [esp + 4]
-    __asm _emit 0x33 __asm _emit 0xd2  ; xor edx, edx
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x0c  ; mov dword ptr [ecx + 0xc], eax
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; mov eax, dword ptr [esp + 8]
-    __asm _emit 0x89 __asm _emit 0x41 __asm _emit 0x14  ; mov dword ptr [ecx + 0x14], eax
-    __asm _emit 0x89 __asm _emit 0x51 __asm _emit 0x10  ; mov dword ptr [ecx + 0x10], edx
-    __asm _emit 0x88 __asm _emit 0x51 __asm _emit 0x18  ; mov byte ptr [ecx + 0x18], dl
-    __asm _emit 0x88 __asm _emit 0x51 __asm _emit 0x19  ; mov byte ptr [ecx + 0x19], dl
-    __asm _emit 0xc2 __asm _emit 0x08 __asm _emit 0x00  ; ret 8
+    return stream.SetBuffer(buffer, size);
 }

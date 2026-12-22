@@ -106,7 +106,7 @@ extern __declspec(selectany) const char g_localCameraTargetPlayerText[] = "CAMER
 extern __declspec(selectany) const char g_localCameraTargetActorText[] = "CAMERA_TARGET_TYPE_ACTOR: ID(%u)";
 // 0x0013c0b0
 extern DWORD g_localAimSendRate = 30;
-DWORD g_rpcInitValue13C0B4 = 0x2;
+DWORD g_localSendMultiplier = 0x2;
 // 0x00117980
 extern __declspec(selectany) const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
 #pragma pack(push, 1)
@@ -120,34 +120,15 @@ struct LocalSpectatorSyncData
 // 0x00002d20
 void __stdcall AimStuff::GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect)
 {
-    // Keeps the out-of-line helper the original has (the transcribed code calls it).
-    if (0)
-    {
-        ((CRemotePlayer*)0)->GetState();
-    }
     *zoom = GetCameraExtZoom();
     *aspect = GetAspectRatio();
 }
 
-// 0x00002e90
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-DWORD __fastcall OfficialUnused_00002e90(const BYTE* object)
-{
-    return *(const DWORD*)(object + 0x28);
-}
-
-// 0x00002ea0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-DWORD __fastcall OfficialUnused_00002ea0(const BYTE* object)
-{
-    return *(const DWORD*)(object + 0x80);
-}
-
 // 0x00002eb0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-int OfficialUnused_00002eb0()
+// Not called.
+BOOL CLocalPlayer::UnusedQuery()
 {
-    return 1;
+    return TRUE;
 }
 
 // 0x00002ec0
@@ -189,11 +170,11 @@ void CLocalPlayer::ProcessHead()
     CPed* ped = m_state.ped;
     if (!ped)
         return;
-    if (g_pGame && !*(DWORD*)((BYTE*)g_pGame + 0x59))
+    if (g_pGame && !g_pGame->m_bHeadMove)
         return;
     if (ped->GetStuff())
         return;
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x80))
+    if (g_deviceObjectEdit && g_deviceObjectEdit->IsEnabled())
         return;
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);
@@ -307,7 +288,7 @@ BYTE CLocalPlayer::GetSpecialAction()
         return 2;
     if (GetPed()->DoesDancing())
     {
-        switch (*(DWORD*)((BYTE*)GetPed() + 0x2d6))
+        switch (GetPed()->m_danceStyle)
         {
             case 0:
                 return 5;
@@ -387,257 +368,118 @@ void CLocalPlayer::SetSurfingEntity(CEntity* entity, DWORD locked)
 }
 
 // 0x00003650
-extern "C" char asm_d_5d0e477a27[];
-#pragma comment(linker, "/alternatename:_asm_d_5d0e477a27=__real@41f00000") // @0x10117878
-extern "C" char asm_d_6bb765ddf4[];
-#pragma comment(linker, "/alternatename:_asm_d_6bb765ddf4=?g_pNetGame@@3PAXA") // @0x102aca24
-extern "C" void asm_f_04c8727676();
-#pragma comment(linker, "/alternatename:_asm_f_04c8727676=?Get@CObjectPool@@QAEPAVCEntity@@G@Z")
-extern "C" void asm_f_0d45bf7cc7();
-#pragma comment(linker, "/alternatename:_asm_f_0d45bf7cc7=?HasTaskType208@CPed@@QAEHXZ")
-extern "C" void asm_f_12807129bb();
-#pragma comment(linker, "/alternatename:_asm_f_12807129bb=?HasTaskType704@CPed@@QAEHXZ")
-extern "C" void asm_f_1b6b0623ba();
-#pragma comment(linker, "/alternatename:_asm_f_1b6b0623ba=?GetId@CObjectPool@@QAEHPAX@Z")
-extern "C" void asm_f_735133384f();
-#pragma comment(linker, "/alternatename:_asm_f_735133384f=?GetDistanceToLocalPlayer@CEntity@@QAEMXZ")
-extern "C" void asm_f_7aa383836a();
-#pragma comment(linker, "/alternatename:_asm_f_7aa383836a=?Get@CVehiclePool@@QAEPAVCVehicle@@G@Z")
-extern "C" void asm_f_98256d9622();
-#pragma comment(linker, "/alternatename:_asm_f_98256d9622=?GetFloor@CPed@@QAEPAXXZ")
-extern "C" void asm_f_a03a7c9b9b();
-#pragma comment(linker, "/alternatename:_asm_f_a03a7c9b9b=?GetModelIndex@CEntity@@QAEHXZ")
-extern "C" void asm_f_b175ecaa1f();
-#pragma comment(linker, "/alternatename:_asm_f_b175ecaa1f=?ApplySurfingPhysics@CLocalPlayer@@QAEXXZ")
-extern "C" void asm_f_d4dee54975();
-#pragma comment(linker, "/alternatename:_asm_f_d4dee54975=?GetVehicleTransitionTaskState@CPed@@QAEHXZ")
-extern "C" void asm_f_e4b10fbb61();
-#pragma comment(linker, "/alternatename:_asm_f_e4b10fbb61=?Find@CVehiclePool@@QAEGPAX@Z")
-extern "C" void asm_f_efe8283b9b();
-#pragma comment(linker, "/alternatename:_asm_f_efe8283b9b=?IsMoving@CObject@@QAEHXZ")
-extern "C" void asm_f_f0691be427();
-#pragma comment(linker, "/alternatename:_asm_f_f0691be427=?HasDriver@CVehicle@@QAEHXZ")
-__declspec(naked) void CLocalPlayer::ProcessSurfing()
+void CLocalPlayer::ProcessSurfing()
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x0c  ; sub esp, 0xc
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x8b __asm _emit 0x0e  ; mov ecx, dword ptr [esi]
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_98256d9622
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x8b __asm _emit 0x80 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [eax + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x48 __asm _emit 0x0c  ; mov ecx, dword ptr [eax + 0xc]
-    __asm _emit 0x8b __asm _emit 0x50 __asm _emit 0x14  ; mov edx, dword ptr [eax + 0x14]
-    __asm _emit 0xbb __asm _emit 0xff __asm _emit 0xff __asm _emit 0x00 __asm _emit 0x00  ; mov ebx, 0xffff
-    __asm _emit 0x8b __asm _emit 0xeb  ; mov ebp, ebx
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x18], 0
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], edx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xbe __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10003750
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_e4b10fbb61
-    __asm _emit 0x8b __asm _emit 0xd8  ; mov ebx, eax
-    __asm _emit 0x66 __asm _emit 0x85 __asm _emit 0xdb  ; test bx, bx
-    __asm _emit 0x74 __asm _emit 0x78  ; je 0x10003717
-    __asm _emit 0x66 __asm _emit 0x3b __asm _emit 0xdd  ; cmp bx, bp
-    __asm _emit 0x74 __asm _emit 0x73  ; je 0x10003717
-    __asm _emit 0x66 __asm _emit 0x81 __asm _emit 0xfb __asm _emit 0xd0 __asm _emit 0x07  ; cmp bx, 0x7d0
-    __asm _emit 0x0f __asm _emit 0x83 __asm _emit 0xa1 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jae 0x10003750
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x0f __asm _emit 0xb7 __asm _emit 0xc3  ; movzx eax, bx
-    __asm _emit 0x8b __asm _emit 0x94 __asm _emit 0x81 __asm _emit 0x74 __asm _emit 0x30 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + eax*4 + 0x3074]
-    __asm _emit 0x85 __asm _emit 0xd2  ; test edx, edx
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0x8b __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x10003750
-    __asm _emit 0x8b __asm _emit 0xd1  ; mov edx, ecx
-    __asm _emit 0x8b __asm _emit 0xbc __asm _emit 0x82 __asm _emit 0x34 __asm _emit 0x11 __asm _emit 0x00 __asm _emit 0x00  ; mov edi, dword ptr [edx + eax*4 + 0x1134]
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm _emit 0x74 __asm _emit 0x7e  ; je 0x10003750
-    __asm _emit 0x8b __asm _emit 0xcf  ; mov ecx, edi
-    __asm call asm_f_f0691be427
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x1c  ; jne 0x100036f9
-    __asm _emit 0x8b __asm _emit 0xcf  ; mov ecx, edi
-    __asm call asm_f_a03a7c9b9b
-    __asm _emit 0x3d __asm _emit 0x39 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x239
-    __asm _emit 0x74 __asm _emit 0x0e  ; je 0x100036f9
-    __asm _emit 0x8b __asm _emit 0xcf  ; mov ecx, edi
-    __asm call asm_f_a03a7c9b9b
-    __asm _emit 0x3d __asm _emit 0x3a __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x23a
-    __asm _emit 0x75 __asm _emit 0x57  ; jne 0x10003750
-    __asm _emit 0x8b __asm _emit 0xcf  ; mov ecx, edi
-    __asm call asm_f_735133384f
-    __asm fcomp dword ptr [asm_d_5d0e477a27]  ; d81d78781110
-    __asm _emit 0xdf __asm _emit 0xe0  ; fnstsw ax
-    __asm _emit 0xf6 __asm _emit 0xc4 __asm _emit 0x05  ; test ah, 5
-    __asm _emit 0x7a __asm _emit 0x43  ; jp 0x10003750
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x18], 1
-    __asm _emit 0xeb __asm _emit 0x39  ; jmp 0x10003750
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_1b6b0623ba
-    __asm _emit 0x8b __asm _emit 0xe8  ; mov ebp, eax
-    __asm _emit 0x66 __asm _emit 0x85 __asm _emit 0xed  ; test bp, bp
-    __asm _emit 0x74 __asm _emit 0x28  ; je 0x10003750
-    __asm _emit 0x66 __asm _emit 0x81 __asm _emit 0xfd __asm _emit 0xff __asm _emit 0xff  ; cmp bp, 0xffff
-    __asm _emit 0x74 __asm _emit 0x21  ; je 0x10003750
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x55  ; push ebp
-    __asm call asm_f_04c8727676
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x13  ; je 0x10003750
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm call asm_f_efe8283b9b
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x08  ; je 0x10003750
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x18], 2
-    __asm _emit 0x8b __asm _emit 0x0e  ; mov ecx, dword ptr [esi]
-    __asm call asm_f_0d45bf7cc7
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xf0 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x1000394f
-    __asm _emit 0x8b __asm _emit 0x0e  ; mov ecx, dword ptr [esi]
-    __asm call asm_f_12807129bb
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xe1 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x1000394f
-    __asm _emit 0x8b __asm _emit 0x0e  ; mov ecx, dword ptr [esi]
-    __asm call asm_f_d4dee54975
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xd2 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x1000394f
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; mov eax, dword ptr [esp + 0x18]
-    __asm _emit 0x33 __asm _emit 0xff  ; xor edi, edi
-    __asm _emit 0x3b __asm _emit 0xc7  ; cmp eax, edi
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0xdc __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x10003867
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x2e6]
-    __asm _emit 0x3b __asm _emit 0xc7  ; cmp eax, edi
-    __asm _emit 0x75 __asm _emit 0x1a  ; jne 0x100037af
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xfa __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2fa], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], edi
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0xc3  ; ret 
-    __asm mov ebx, dword ptr [GetTickCount]  ; 8b1d4c721110
-    __asm _emit 0xbd __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ebp, 1
-    __asm _emit 0x3b __asm _emit 0xc5  ; cmp eax, ebp
-    __asm _emit 0x75 __asm _emit 0x42  ; jne 0x10003800
-    __asm _emit 0xff __asm _emit 0xd3  ; call ebx
-    __asm _emit 0x2b __asm _emit 0x86 __asm _emit 0xda __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; sub eax, dword ptr [esi + 0x2da]
-    __asm _emit 0x3d __asm _emit 0xd0 __asm _emit 0x07 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x7d0
-    __asm _emit 0x72 __asm _emit 0x33  ; jb 0x10003800
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e6], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xea __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2ea], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xee __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2ee], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xf2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2f2], edi
-    __asm _emit 0x66 __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xd8 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xff __asm _emit 0xff  ; mov word ptr [esi + 0x2d8], 0xffff
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], edi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xfa __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2fa], edi
-    __asm _emit 0x39 __asm _emit 0xae __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; cmp dword ptr [esi + 0x2e6], ebp
-    __asm _emit 0x0f __asm _emit 0x85 __asm _emit 0x31 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jne 0x1000393d
-    __asm _emit 0xff __asm _emit 0xd3  ; call ebx
-    __asm _emit 0x2b __asm _emit 0x86 __asm _emit 0xda __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; sub eax, dword ptr [esi + 0x2da]
-    __asm _emit 0x3d __asm _emit 0xd0 __asm _emit 0x07 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x7d0
-    __asm _emit 0x0f __asm _emit 0x83 __asm _emit 0x1e __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00  ; jae 0x1000393d
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x66 __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0xd8 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov ax, word ptr [esi + 0x2d8]
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xd0 __asm _emit 0x07  ; cmp ax, 0x7d0
-    __asm _emit 0x73 __asm _emit 0x0c  ; jae 0x1000383a
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_7aa383836a
-    __asm _emit 0xeb __asm _emit 0x0f  ; jmp 0x10003849
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; mov ecx, dword ptr [esp + 0x14]
-    __asm _emit 0x05 __asm _emit 0x30 __asm _emit 0xf8 __asm _emit 0xff __asm _emit 0xff  ; add eax, 0xfffff830
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_04c8727676
-    __asm _emit 0x3b __asm _emit 0xc7  ; cmp eax, edi
-    __asm _emit 0x74 __asm _emit 0x0c  ; je 0x10003859
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], eax
-    __asm _emit 0x89 __asm _emit 0xae __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], ebp
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x89 __asm _emit 0xae __asm _emit 0xfa __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2fa], ebp
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0xc3  ; ret 
-    __asm _emit 0x83 __asm _emit 0xf8 __asm _emit 0x01  ; cmp eax, 1
-    __asm _emit 0x75 __asm _emit 0x4b  ; jne 0x100038b7
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0x9e __asm _emit 0xd8 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov word ptr [esi + 0x2d8], bx
-    __asm call dword ptr [GetTickCount]  ; ff154c721110
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xda __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2da], eax
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x66 __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0xd8 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov ax, word ptr [esi + 0x2d8]
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_7aa383836a
-    __asm _emit 0x8b __asm _emit 0xd8  ; mov ebx, eax
-    __asm _emit 0x39 __asm _emit 0xbe __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; cmp dword ptr [esi + 0x2e6], edi
-    __asm _emit 0x75 __asm _emit 0x13  ; jne 0x100038af
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0x9e __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], ebx
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], edi
-    __asm call asm_f_b175ecaa1f
-    __asm _emit 0x89 __asm _emit 0x9e __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], ebx
-    __asm _emit 0xeb __asm _emit 0x63  ; jmp 0x1000391a
-    __asm _emit 0x83 __asm _emit 0xf8 __asm _emit 0x02  ; cmp eax, 2
-    __asm _emit 0x75 __asm _emit 0x6f  ; jne 0x1000392b
-    __asm _emit 0x81 __asm _emit 0xc5 __asm _emit 0xd0 __asm _emit 0x07 __asm _emit 0x00 __asm _emit 0x00  ; add ebp, 0x7d0
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0xae __asm _emit 0xd8 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov word ptr [esi + 0x2d8], bp
-    __asm call dword ptr [GetTickCount]  ; ff154c721110
-    __asm _emit 0x33 __asm _emit 0xc9  ; xor ecx, ecx
-    __asm _emit 0x66 __asm _emit 0x8b __asm _emit 0x8e __asm _emit 0xd8 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov cx, word ptr [esi + 0x2d8]
-    __asm _emit 0x66 __asm _emit 0x81 __asm _emit 0xe9 __asm _emit 0xd0 __asm _emit 0x07  ; sub cx, 0x7d0
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xda __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2da], eax
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x18  ; mov ecx, dword ptr [esp + 0x18]
-    __asm call asm_f_04c8727676
-    __asm _emit 0x8b __asm _emit 0xf8  ; mov edi, eax
-    __asm _emit 0x85 __asm _emit 0xff  ; test edi, edi
-    __asm _emit 0x74 __asm _emit 0x38  ; je 0x1000392b
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x2e6]
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x75 __asm _emit 0x17  ; jne 0x10003914
-    __asm _emit 0x8b __asm _emit 0xce  ; mov ecx, esi
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], edi
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], 0
-    __asm call asm_f_b175ecaa1f
-    __asm _emit 0x89 __asm _emit 0xbe __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], edi
-    __asm _emit 0xb8 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, 1
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xe6 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e6], eax
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], eax
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xfa __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2fa], 2
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0xc3  ; ret 
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0xc7 __asm _emit 0x86 __asm _emit 0xfa __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; mov dword ptr [esi + 0x2fa], 0xffffffff
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0xc3  ; ret 
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xfa __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2fa], eax
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xde __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2de], eax
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xe2 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x2e2], eax
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm _emit 0xc3  ; ret 
+    void* floor = m_state.ped->GetFloor();
+    WORD vehicleId = 0xffff, objectId = 0xffff;
+    int mode = 0;  // 1: on a vehicle, 2: on a moving object
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    CObjectPool* objects = g_pNetGame->GetObjectPool();
+    if (floor)
+    {
+        vehicleId = vehicles->Find(floor);
+        if (vehicleId && vehicleId != 0xffff)
+        {
+            if (vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId])
+            {
+                CVehicle* vehicle = vehicles->m_pObjects[vehicleId];
+                if (vehicle && (vehicle->HasDriver() || vehicle->GetModelIndex() == 569 || vehicle->GetModelIndex() == 570))
+                {
+                    if (vehicle->GetDistanceToLocalPlayer() < g_objectStreamingVehicleMargin)
+                        mode = 1;
+                }
+            }
+        }
+        else
+        {
+            objectId = objects->GetId(floor);
+            if (objectId && objectId != 0xffff)
+            {
+                CObject* object = (CObject*)objects->Get(objectId);
+                if (object && object->IsMoving())
+                    mode = 2;
+            }
+        }
+    }
+    if (m_state.ped->HasTaskType208() || m_state.ped->HasTaskType704() || m_state.ped->GetVehicleTransitionTaskState())
+    {
+        m_state.surfingState = 0;
+        m_state.surfingEntity = 0;
+        m_state.surfingLocked = 0;
+        return;
+    }
+    if (!mode)
+    {
+        if (!m_state.surfingMode)
+        {
+            m_state.surfingState = 0;
+            m_state.surfingEntity = 0;
+            m_state.surfingLocked = 0;
+            return;
+        }
+        if (m_state.surfingMode == 1 && GetTickCount() - m_state.surfingTick >= 2000)
+        {
+            m_state.surfingMode = 0;
+            m_state.surfingOffset.x = 0.0f;
+            m_state.surfingOffset.y = 0.0f;
+            m_state.surfingOffset.z = 0.0f;
+            m_state.surfingId = 0xffff;
+            m_state.surfingEntity = 0;
+            m_state.surfingLocked = 0;
+            m_state.surfingState = 0;
+        }
+        if (m_state.surfingMode == 1 && GetTickCount() - m_state.surfingTick < 2000)
+        {
+            WORD id = m_state.surfingId;
+            CEntity* entity = id < 2000 ? (CEntity*)vehicles->Get(id) : objects->Get((WORD)(id - 2000));
+            if (entity)
+            {
+                m_state.surfingEntity = entity;
+                m_state.surfingLocked = 1;
+            }
+            m_state.surfingState = 1;
+            return;
+        }
+    }
+    else if (mode == 1)
+    {
+        m_state.surfingId = vehicleId;
+        m_state.surfingTick = GetTickCount();
+        CEntity* entity = vehicles->Get(m_state.surfingId);
+        if (!m_state.surfingMode)
+        {
+            m_state.surfingEntity = entity;
+            m_state.surfingLocked = 0;
+            ApplySurfingPhysics();
+        }
+        m_state.surfingEntity = entity;
+        m_state.surfingMode = 1;
+        m_state.surfingLocked = 1;
+    }
+    else if (mode == 2)
+    {
+        m_state.surfingId = (WORD)(objectId + 2000);
+        m_state.surfingTick = GetTickCount();
+        CEntity* entity = objects->Get((WORD)(m_state.surfingId - 2000));
+        if (entity)
+        {
+            if (!m_state.surfingMode)
+            {
+                m_state.surfingEntity = entity;
+                m_state.surfingLocked = 0;
+                ApplySurfingPhysics();
+            }
+            m_state.surfingEntity = entity;
+            m_state.surfingMode = 1;
+            m_state.surfingLocked = 1;
+        }
+    }
+    if (mode)
+    {
+        m_state.surfingState = 2;
+        return;
+    }
+    m_state.surfingState = 0xffffffff;
 }
 
 // 0x00003970
@@ -661,7 +503,7 @@ DWORD CLocalPlayer::GetInCarSendRate()
 {
     if (m_state.ped)
     {
-        if (((CNetGame*)g_pNetGame)->LanMode())
+        if (g_pNetGame->LanMode())
             return 15;
         return g_pGame->CountUsedPlayerSlots() + g_localInCarSendRate;
     }
@@ -674,7 +516,7 @@ DWORD CLocalPlayer::GetOnFootSendRate()
 {
     if (m_state.ped)
     {
-        if (((CNetGame*)g_pNetGame)->LanMode())
+        if (g_pNetGame->LanMode())
             return 15;
         return g_pGame->CountUsedPlayerSlots() + g_localOnFootSendRate;
     }
@@ -698,7 +540,7 @@ DWORD CLocalPlayer::GetSendRate()
 void CLocalPlayer::SendSpawnRequest()
 {
     RakNet::BitStream stream;
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localSpawnRequestRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localSpawnRequestRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00003af0
@@ -713,9 +555,9 @@ BOOL CLocalPlayer::Spawn()
 {
     if (!m_state.hasSpawnInfo)
         return FALSE;
-    if (m_state.rawFlag30a == 1)
+    if (m_state.classSelectionActive == 1)
     {
-        m_state.rawFlag30a = 0;
+        m_state.classSelectionActive = 0;
         if (g_renderSecondDialog)
             *((BYTE*)g_renderSecondDialog + 0x13) = 0;
         g_pGame->SetCursorMode(0, FALSE);
@@ -775,7 +617,7 @@ BOOL CLocalPlayer::Spawn()
     m_state.active = 1;
     m_state.waitingForSpawnReply = 0;
     RakNet::BitStream stream;
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localSpawnRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localSpawnRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     m_state.zoneDisplayTick = GetTickCount() + 1000;
     return TRUE;
 }
@@ -783,20 +625,20 @@ BOOL CLocalPlayer::Spawn()
 // 0x00003de0
 void CLocalPlayer::SetColor(DWORD color)
 {
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
     PlayerColors::Set(*(WORD*)pool, color);
 }
 
 // 0x00003e00
 DWORD CLocalPlayer::GetColorAsRGBA()
 {
-    return PlayerColors::Get(*(WORD*)(*(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8)));
+    return PlayerColors::Get(g_pNetGame->pools->players->localId);
 }
 
 // 0x00003e20
 DWORD CLocalPlayer::GetColorAsARGB()
 {
-    return (PlayerColors::Get(*(WORD*)(*(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8))) >> 8) | 0xff000000;
+    return (PlayerColors::Get(g_pNetGame->pools->players->localId) >> 8) | 0xff000000;
 }
 
 // 0x00003e40
@@ -804,7 +646,7 @@ void CLocalPlayer::ProcessWorldBoundaries()
 {
     if (g_pGame->GetCurrentInterior())
         return;
-    CNetGameSettings* settings = ((CNetGame*)g_pNetGame)->settings;
+    CNetGameSettings* settings = g_pNetGame->settings;
     if (m_state.ped->EnforceWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2], settings->worldBounds[3]))
     {
         m_state.ped->SetArmedWeapon(0, 0);
@@ -815,14 +657,14 @@ void CLocalPlayer::ProcessWorldBoundaries()
 // 0x00003ea0
 void CLocalPlayer::ProcessVehicleWorldBoundaries()
 {
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     WORD id = vehicles->Find(m_state.ped->GetVehicle());
     if (g_pGame->GetCurrentInterior() || id == 0xffff || id >= 2000 || !vehicles->m_bNotEmpty[id])
         return;
     CVehicle* vehicle = vehicles->m_pObjects[id];
     if (!vehicle)
         return;
-    CNetGameSettings* settings = ((CNetGame*)g_pNetGame)->settings;
+    CNetGameSettings* settings = g_pNetGame->settings;
     if (vehicle->EnforceWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2], settings->worldBounds[3]))
         g_pGame->DisplayGameText(g_localWorldBoundaryText, 1000, 5);
 }
@@ -830,7 +672,7 @@ void CLocalPlayer::ProcessVehicleWorldBoundaries()
 // 0x00003f40
 void CLocalPlayer::RequestSpawn()
 {
-    if (m_state.rawFlag30a)
+    if (m_state.classSelectionActive)
     {
         SendSpawnRequest();
         m_state.waitingForSpawnReply = 1;
@@ -887,7 +729,7 @@ void CLocalPlayer::ToggleSpectating(BOOL enabled)
 // 0x000040f0
 void CLocalPlayer::SpectateVehicle(WORD id)
 {
-    CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CVehiclePool* pool = g_pNetGame->GetVehiclePool();
     if (pool && id < 2000 && pool->m_bNotEmpty[id])
     {
         m_state.spectateType = 2;
@@ -899,7 +741,7 @@ void CLocalPlayer::SpectateVehicle(WORD id)
 // 0x00004140
 void CLocalPlayer::SpectatePlayer(WORD id)
 {
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
     if (!pool || id >= 1004 || !pool->connected[id])
         return;
     CRemotePlayer* remote = PLAYER_POOL_GET_PLAYER_AT(pool, id);
@@ -933,7 +775,7 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
     WORD selected = 0xffff;
     if (!entity)
         return 0;
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CNetGamePools* pools = g_pNetGame->pools;
     CObjectPool* objects = pools->objects;
     CPlayerPool* players = pools->players;
     CVehiclePool* vehicles = pools->vehicles;
@@ -963,9 +805,9 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
     }
     if (selected == 0)
         return 0;
-    offset->x = hit.x - (*(CMatrix**)((BYTE*)entity + 0x14))->position.x;
-    offset->y = hit.y - (*(CMatrix**)((BYTE*)entity + 0x14))->position.y;
-    offset->z = hit.z - (*(CMatrix**)((BYTE*)entity + 0x14))->position.z;
+    offset->x = hit.x - ((GtaEntity*)entity)->matrix->position.x;
+    offset->y = hit.y - ((GtaEntity*)entity)->matrix->position.y;
+    offset->z = hit.z - ((GtaEntity*)entity)->matrix->position.z;
     *id = selected;
     return kind;
 }
@@ -978,7 +820,7 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     CVector origin, end;
     // Each ray runs 70 units along the aim; the scaled offsets go through x, y and z.
     float x, y, z;
-    BYTE collision[0x34];
+    GtaCollisionPoint collision;
     origin.x = aim->front.x + aim->source.x;
     origin.y = aim->front.y + aim->source.y;
     origin.z = aim->front.z + aim->source.z;
@@ -996,10 +838,10 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     end.y = y + aim->source.y;
     z = aim->front.z * 70.0f;
     end.z = z + aim->source.z;
-    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
+    GameProcessLineOfSightRaw(&origin, &end, &collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
     if (entity)
-        end = *(CVector*)collision;
-    CObjectPool* objects = ((CNetGame*)g_pNetGame)->GetObjectPool();
+        end = *&collision.position;
+    CObjectPool* objects = g_pNetGame->GetObjectPool();
     id = objects->FindInRay(40.0f, &origin, &end);
     if (id != 0xffff)
         targets[0] = id;
@@ -1009,10 +851,10 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     end.y = y + aim->source.y;
     z = aim->front.z * 70.0f;
     end.z = z + aim->source.z;
-    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
+    GameProcessLineOfSightRaw(&origin, &end, &collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
     if (entity)
-        end = *(CVector*)collision;
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+        end = *&collision.position;
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     id = vehicles->FindInRay(40.0f, &origin, &end, 1.0f);
     if (id != 0xffff)
         targets[1] = id;
@@ -1022,14 +864,14 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     end.y = y + aim->source.y;
     z = aim->front.z * 70.0f;
     end.z = z + aim->source.z;
-    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
+    GameProcessLineOfSightRaw(&origin, &end, &collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
     if (entity)
-        end = *(CVector*)collision;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        end = *&collision.position;
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
     id = players->FindInRay(20.0f, &origin, &end, 0.75f);
     if (id != 0xffff)
         targets[2] = id;
-    CActorPool* actors = ((CNetGame*)g_pNetGame)->GetActorPool();
+    CActorPool* actors = g_pNetGame->GetActorPool();
     id = actors->FindInRay(20.0f, &origin, &end, 0.75f);
     if (id != 0xffff)
         targets[3] = id;
@@ -1039,7 +881,7 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
 // 0x000045c0
 void CLocalPlayer::UpdateCameraTarget()
 {
-    if (!((CNetGame*)g_pNetGame)->updateCameraTarget)
+    if (!g_pNetGame->updateCameraTarget)
     {
         m_state.cameraTargets[0] = 0xffff;
         m_state.cameraTargets[1] = 0xffff;
@@ -1056,7 +898,7 @@ void CLocalPlayer::UpdateCameraTarget()
     {
         RakNet::BitStream stream;
         stream.Write((const char*)targets, 8);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localCameraTargetRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localCameraTargetRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
         memcpy(m_state.cameraTargets, targets, 8);
     }
     m_state.cameraTargetTick = tick();
@@ -1073,14 +915,14 @@ void CLocalPlayer::DrawCameraTargetLabels()
     if (m_state.cameraTargets[0] != 0xffff)
     {
         sprintf(text, g_localCameraTargetObjectText, m_state.cameraTargets[0]);
-        CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+        CObjectPool* pool = g_pNetGame->GetObjectPool();
         CEntity* entity = pool->Get(m_state.cameraTargets[0]);
         if (entity)
         {
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -1088,14 +930,14 @@ void CLocalPlayer::DrawCameraTargetLabels()
     if (m_state.cameraTargets[1] != 0xffff)
     {
         sprintf(text, g_localCameraTargetVehicleText, m_state.cameraTargets[1]);
-        CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+        CVehiclePool* pool = g_pNetGame->GetVehiclePool();
         CEntity* entity = VEHICLE_POOL_GET_AT(pool, m_state.cameraTargets[1]);
         if (entity)
         {
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -1103,7 +945,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
     if (m_state.cameraTargets[2] != 0xffff)
     {
         sprintf(text, g_localCameraTargetPlayerText, m_state.cameraTargets[2]);
-        CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        CPlayerPool* pool = g_pNetGame->GetPlayerPool();
         CRemotePlayer* remote = PLAYER_POOL_GET_PLAYER_AT(pool, m_state.cameraTargets[2]);
         CEntity* entity;
         if (remote)
@@ -1115,7 +957,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -1123,13 +965,13 @@ void CLocalPlayer::DrawCameraTargetLabels()
     if (m_state.cameraTargets[3] != 0xffff)
     {
         sprintf(text, g_localCameraTargetActorText, m_state.cameraTargets[3]);
-        CEntity* entity = ((CNetGame*)g_pNetGame)->GetActorPool()->Get(m_state.cameraTargets[3]);
+        CEntity* entity = g_pNetGame->GetActorPool()->Get(m_state.cameraTargets[3]);
         if (entity)
         {
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -1146,7 +988,7 @@ WORD CLocalPlayer::GetAimedPlayer()
     void* target = ped->GetAimedPed();
     if (!target)
         return 0xffff;
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
     if (!pool)
         return 0xffff;
     return pool->Find(target);
@@ -1161,7 +1003,7 @@ WORD CLocalPlayer::GetAimedActor()
     void* target = ped->GetAimedPed();
     if (!target)
         return 0xffff;
-    CActorPool* pool = ((CNetGame*)g_pNetGame)->GetActorPool();
+    CActorPool* pool = g_pNetGame->GetActorPool();
     if (!pool)
         return 0xffff;
     return (WORD)pool->Find(target);
@@ -1177,7 +1019,7 @@ CLocalPlayer::CLocalPlayer()
     m_state.rcMode = 0;
     m_state.surfingMode = 0;
     m_state.surfingTick = tick();
-    m_state.rawSurfState2fa = 0;
+    m_state.surfingState = 0;
     m_state.ped = g_pGame->GetPlayerPed();
     m_state.active = 0;
     m_state.wasted = 0;
@@ -1191,7 +1033,7 @@ CLocalPlayer::CLocalPlayer()
     m_state.spectating = 0;
     m_state.spectateType = 0;
     m_state.spectateId = 0xffffffff;
-    m_state.rawFlag30a = 0;
+    m_state.classSelectionActive = 0;
     ResetData();
     for (BYTE slot = 0; slot < 13; slot++)
     {
@@ -1204,7 +1046,7 @@ CLocalPlayer::CLocalPlayer()
 // 0x00004bd0
 void CLocalPlayer::SendUnoccupiedData(WORD id, BYTE seat)
 {
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CNetGamePools* pools = g_pNetGame->pools;
     CPlayerPool* players = pools->players;
     CVehiclePool* vehicles = pools->vehicles;
     if (id >= 2000 || !vehicles->m_bNotEmpty[id])
@@ -1227,7 +1069,7 @@ void CLocalPlayer::SendUnoccupiedData(WORD id, BYTE seat)
     data.health = vehicle->GetHealth();
     stream.Write((BYTE)209);
     stream.Write((char*)&data, 67);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     vehicles->SetUnoccupiedSyncOwner(id, players->GetLocalId());
     vehicle->m_dwLocalUnoccupiedSync = 1;
 }
@@ -1284,7 +1126,7 @@ void CLocalPlayer::SendOnfootData()
     {
         stream.Write((BYTE)207);
         stream.Write((char*)&data, 68);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
         memcpy(&m_state.onfoot, &data, 68);
     }
 }
@@ -1311,7 +1153,7 @@ void CLocalPlayer::SendAimData()
         m_state.lastChangedDataTick = GetTickCount();
         stream.Write((BYTE)203);
         stream.Write((char*)&data, 31);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
         memcpy(&m_state.aim, &data, 31);
     }
 }
@@ -1319,7 +1161,7 @@ void CLocalPlayer::SendAimData()
 // 0x00005240
 void CLocalPlayer::SendTrailerData(WORD id)
 {
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     if (id >= 2000 || !vehicles->m_bNotEmpty[id])
         return;
     CVehicle* vehicle = vehicles->m_pObjects[id];
@@ -1342,7 +1184,7 @@ void CLocalPlayer::SendTrailerData(WORD id)
         RakNet::BitStream stream;
         stream.Write((BYTE)210);
         stream.Write((char*)&data, 54);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
         memcpy(&m_state.trailer, &data, 54);
     }
 }
@@ -1351,7 +1193,7 @@ void CLocalPlayer::SendTrailerData(WORD id)
 void CLocalPlayer::SendPassengerData()
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     WORD leftRight, upDown;
     WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
     BYTE aim = m_state.ped->GetAim();
@@ -1381,7 +1223,7 @@ void CLocalPlayer::SendPassengerData()
         m_state.lastChangedDataTick = GetTickCount();
         stream.Write((BYTE)211);
         stream.Write((char*)&data, 24);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
         memcpy(&m_state.passenger, &data, 24);
     }
     DWORD delay = 1000;
@@ -1402,7 +1244,7 @@ void CLocalPlayer::WastedNotification()
     BYTE reason = GetPed()->GetDeathInfo(&killer);
     stream.Write(reason);
     stream.Write(killer);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localWastedRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localWastedRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00005720
@@ -1410,7 +1252,7 @@ void CLocalPlayer::RequestClass(int selection)
 {
     RakNet::BitStream stream;
     stream.Write(selection);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localRequestClassRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localRequestClassRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x000057c0
@@ -1419,7 +1261,7 @@ void CLocalPlayer::SendInteriorChange(BYTE interior)
     ((BYTE*)this)[0x1d3] = interior;
     RakNet::BitStream stream;
     stream.Write(interior);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localInteriorChangeRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localInteriorChangeRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00005860
@@ -1429,7 +1271,7 @@ void CLocalPlayer::Chat(char* text)
     RakNet::BitStream stream;
     stream.Write(length);
     stream.Write(text, length);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localChatRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localChatRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00005920
@@ -1441,9 +1283,9 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
         flag = 1;
     stream.Write(vehicle);
     stream.Write(flag);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localEnterVehicleRpc), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localEnterVehicleRpc), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
     // Native looks up the vehicle only after sending, even for invalid IDs.
-    CVehicle* object = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(vehicle);
+    CVehicle* object = g_pNetGame->GetVehiclePool()->Get(vehicle);
     if (object && object->IsTrainPart())
     {
         DWORD handle = object->m_nHandle;
@@ -1456,7 +1298,7 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
 void CLocalPlayer::ExitVehicle(WORD vehicle)
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     if (vehicle < 2000 && vehicles->m_bNotEmpty[vehicle])
     {
         CVehicle* object = vehicles->m_pObjects[vehicle];
@@ -1469,7 +1311,7 @@ void CLocalPlayer::ExitVehicle(WORD vehicle)
             if (!object->IsRC())
             {
                 stream.Write(vehicle);
-                ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localExitVehicleRpc), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+                g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localExitVehicleRpc), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             }
         }
     }
@@ -1484,13 +1326,13 @@ void CLocalPlayer::SendStats()
     stream.Write((BYTE)205);
     stream.Write(money);
     stream.Write(drunk);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 0);
+    g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 0);
 }
 
 // 0x00005c20
 void CLocalPlayer::ProcessVehicleDamage(WORD id)
 {
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     if (id >= 2000 || !vehicles->m_bNotEmpty[id])
         return;
     CVehicle* vehicle = vehicles->m_pObjects[id];
@@ -1519,18 +1361,18 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
     stream.Write((BYTE)m_state.lightsDamage);
     stream.Write((BYTE)m_state.tiresDamage);
     typedef char VehicleDamageReliability[(HIGH_PRIORITY == 1 && RELIABLE == 8) ? 1 : -1];
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localVehicleDamageRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localVehicleDamageRpc), &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00005e30
 void CLocalPlayer::NextClass()
 {
-    if (!m_state.rawFlag30a)
+    if (!m_state.classSelectionActive)
         return;
     m_state.spawnPermission = 0;
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);
-    CNetGameSettings* settings = ((CNetGame*)g_pNetGame)->settings;
+    CNetGameSettings* settings = g_pNetGame->settings;
     if (m_state.selectedClass == settings->spawnsAvailable - 1)
         m_state.selectedClass = 0;
     else
@@ -1542,13 +1384,13 @@ void CLocalPlayer::NextClass()
 // 0x00005ec0
 void CLocalPlayer::PrevClass()
 {
-    if (!m_state.rawFlag30a)
+    if (!m_state.classSelectionActive)
         return;
     m_state.spawnPermission = 0;
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);
     if (m_state.selectedClass == 0)
-        m_state.selectedClass = ((CNetGame*)g_pNetGame)->settings->spawnsAvailable - 1;
+        m_state.selectedClass = g_pNetGame->settings->spawnsAvailable - 1;
     else
         m_state.selectedClass--;
     g_pGame->GetAudio()->Play(1053, matrix.position.x, matrix.position.y, matrix.position.z);
@@ -1563,15 +1405,15 @@ void CLocalPlayer::ProcessClassSelection()
         g_pGame->EnableHUD(FALSE);
         g_pGame->SetCursorMode(2, FALSE);
     }
-    if (g_renderDialog && g_renderDialog->active)
+    if (g_renderDialog && g_renderDialog->IsActive())
         return;
-    if (!m_state.rawFlag30a)
+    if (!m_state.classSelectionActive)
     {
         g_renderSecondDialog->SetVisible(true);
         RECT rectangle;
         GetClientRect(g_inputGameWindow, &rectangle);
         g_renderSecondDialog->SetLocation(rectangle.right / 2 - g_renderSecondDialog->GetWidth() / 2, rectangle.bottom - g_renderSecondDialog->GetHeight() - 50);
-        m_state.rawFlag30a = 1;
+        m_state.classSelectionActive = 1;
         RequestClass(m_state.selectedClass);
         return;
     }
@@ -1640,7 +1482,7 @@ void CLocalPlayer::UpdateWeapons()
     if (changed)
     {
         m_state.weaponsUpdateTick = GetTickCount();
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 0);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 0);
     }
 }
 
@@ -1653,7 +1495,7 @@ void CLocalPlayer::ProcessSpectating()
     CMatrix matrix;
     CCamera* camera = g_pGame->GetCamera();
     camera->GetMatrix(&matrix);
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CNetGamePools* pools = g_pNetGame->pools;
     CPlayerPool* players = pools->players;
     CVehiclePool* vehicles = pools->vehicles;
     if (!players || !vehicles)
@@ -1668,7 +1510,7 @@ void CLocalPlayer::ProcessSpectating()
         m_state.lastSpectatorSendTick = GetTickCount();
         stream.Write((BYTE)212);
         stream.Write((char*)&data, sizeof(data));
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
         if (GetTickCount() - m_state.lastAimSendTick > GetOnFootSendRate() * 2)
         {
             m_state.lastAimSendTick = GetTickCount();
@@ -1742,7 +1584,7 @@ void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD
     stream.Write(damage);
     stream.Write(weapon);
     stream.Write(bodyPart);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localPlayerDamageRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localPlayerDamageRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x000067c0
@@ -1755,7 +1597,7 @@ void CLocalPlayer::SendGiveDamage(WORD player, float damage, DWORD weapon, DWORD
     stream.Write(damage);
     stream.Write(weapon);
     stream.Write(bodyPart);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localPlayerDamageRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localPlayerDamageRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x000068d0
@@ -1767,7 +1609,7 @@ void CLocalPlayer::SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD
     stream.Write(damage);
     stream.Write(weapon);
     stream.Write(bodyPart);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(const_cast<int*>(&g_localActorDamageRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_localActorDamageRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x000069d0
@@ -1783,10 +1625,10 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
         return;
     if (data->entity)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CPlayerPool* players = *(CPlayerPool**)(pools + 8);
-        CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-        CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CPlayerPool* players = pools->players;
+        CVehiclePool* vehicles = pools->vehicles;
+        CObjectPool* objects = pools->objects;
         // Native requires player and vehicle pools, but does not check objects.
         if (players && vehicles)
         {
@@ -1814,9 +1656,9 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
                     }
                     else
                     {
-                        BYTE* backend = (BYTE*)data->entity;
+                        GtaEntity* target = (GtaEntity*)data->entity;
                         CVector world = {0, 0, 0};
-                        CMatrix* matrix = *(CMatrix**)(backend + 0x14);
+                        CMatrix* matrix = target->matrix;
                         if (matrix)
                         {
                             GameTransformPoint(&world, matrix, &data->offset);
@@ -1826,9 +1668,9 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
                         }
                         else
                         {
-                            data->offset.x = *(float*)(backend + 4) + data->offset.x;
-                            data->offset.y = *(float*)(backend + 8) + data->offset.y;
-                            data->offset.z = *(float*)(backend + 0xc) + data->offset.z;
+                            data->offset.x = target->position.x + data->offset.x;
+                            data->offset.y = target->position.y + data->offset.y;
+                            data->offset.z = target->position.z + data->offset.z;
                         }
                     }
                 }
@@ -1851,20 +1693,20 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
     stream.Write((BYTE)206);
     stream.Write((const char*)&payload, 40);
     typedef char BulletReliability[(HIGH_PRIORITY == 1 && UNRELIABLE_SEQUENCED == 7) ? 1 : -1];
-    ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
+    g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
 }
 
 // 0x00006c10
 bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
 {
     GetTickCount();
-    BYTE* backend = (BYTE*)vehicle->m_pGameVehicle;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    if (!backend || !m_state.ped || vehicle->IsTrainPart())
+    GtaVehicle* gtaVehicle = vehicle->m_pGameVehicle;
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    if (!gtaVehicle || !m_state.ped || vehicle->IsTrainPart())
         return false;
-    BYTE* driver = *(BYTE**)(backend + 0x460);
+    GtaPed* driver = gtaVehicle->driver;
     // Someone else is driving, or the vehicle is out of range: stop syncing it.
-    if ((driver && (*(DWORD*)(driver + 0x46c) & 0x100)) || vehicle->GetDistanceToLocalPlayer() > g_localUnoccupiedRange)
+    if ((driver && (driver->pedFlags & GTA_PED_IN_VEHICLE)) || vehicle->GetDistanceToLocalPlayer() > g_localUnoccupiedRange)
     {
         vehicle->m_dwLocalUnoccupiedSync = 0;
         vehicle->m_dwRemoteUnoccupiedSync = 0;
@@ -1879,10 +1721,10 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
     }
     for (int seat = 0; seat <= 7; ++seat)
     {
-        BYTE* passenger = *(BYTE**)(backend + 0x464 + seat * 4);
-        if (passenger && !*(DWORD*)(passenger + 0x598))
+        GtaPed* passenger = gtaVehicle->passengers[seat];
+        if (passenger && !passenger->pedType)
         {
-            if (passenger == *(BYTE**)((BYTE*)m_state.ped + 0x2a4))
+            if (passenger == m_state.ped->m_pGamePed)
             {
                 SendUnoccupiedData(id, (BYTE)(seat + 1));
                 return true;
@@ -1931,9 +1773,9 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
 // 0x00006de0
 void CLocalPlayer::ProcessPassengerEntry()
 {
-    BYTE* keys = (BYTE*)KeyStuff::GetInternalKeys();
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-    if (*(WORD*)(keys + 0x10) && !*(WORD*)(keys + 0x40))
+    KeyPad* pad = KeyStuff::GetInternalKeys();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    if (pad->keys1[PAD_DPAD_UP] && !pad->keys2[PAD_DPAD_UP])
     {
         WORD id = vehicles->FindNearestToLocalPlayer();
         if (id < 2000 && vehicles->m_bNotEmpty[id])
@@ -1954,7 +1796,7 @@ void CLocalPlayer::ProcessPassengerEntry()
 void CLocalPlayer::SendIncarData()
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     WORD leftRight, upDown;
     WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
     BYTE aim = GetPed()->GetAim();
@@ -2011,7 +1853,7 @@ void CLocalPlayer::SendIncarData()
     {
         stream.Write((BYTE)200);
         stream.Write((char*)&data, 63);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
         memcpy(&m_state.incar, &data, 63);
     }
     if (data.trailer && data.trailer < 2000)
@@ -2061,10 +1903,10 @@ BOOL CLocalPlayer::Process()
             if (m_state.ped->IsInVehicle() && !m_state.ped->IsPassenger())
             {
                 SendIncarData();
-                CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+                CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
                 m_state.lastVehicle = vehicles->Find(m_state.ped->GetVehicle());
             }
-            m_state.ped->CallBackend730AndVehicle490();
+            m_state.ped->ExtinguishFires();
             WastedNotification();
             m_state.active = 0;
             m_state.wasted = 1;
@@ -2119,7 +1961,7 @@ BOOL CLocalPlayer::Process()
             g_localTrainCameraTick = 0xffffffff;
         }
         if ((int)now >= *(int*)&m_state.zoneDisplayTick)
-            g_pGame->EnableZoneDisplaying(((CNetGame*)g_pNetGame)->settings->zoneNames);
+            g_pGame->EnableZoneDisplaying(g_pNetGame->settings->zoneNames);
         g_pGame->ProcessCheckpoints();
         if (now - m_state.lastStatsSendTick > 1000)
         {
@@ -2146,7 +1988,7 @@ BOOL CLocalPlayer::Process()
                 m_state.lastAimSendTick = now;
                 SendAimData();
             }
-            CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+            CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
             if (vehicles)
                 m_state.currentVehicle = vehicles->Find(m_state.ped->GetVehicle());
             WORD id = m_state.currentVehicle;
@@ -2224,11 +2066,11 @@ BOOL CLocalPlayer::Process()
                 m_state.rcMode = 0;
                 m_state.ped->Add();
             }
-            BYTE* pad = (BYTE*)KeyStuff::GetInternalKeys();
+            KeyPad* pad = KeyStuff::GetInternalKeys();
             m_state.ped->GetCurrentWeapon();
             if (!m_state.passengerDriveby)
             {
-                if (*(WORD*)(pad + 0x24) && m_state.ped->EnablePassengerDrivebyMode())
+                if (pad->keys1[PAD_SHOCK_LEFT] && m_state.ped->EnablePassengerDrivebyMode())
                     m_state.passengerDriveby = 1;
             }
             else if (m_state.ped->GetCurrentWeapon() == 0 || !m_state.ped->CurrentWeaponHasAmmo())
@@ -2254,9 +2096,9 @@ BOOL CLocalPlayer::Process()
     }
     if (m_state.spectating && !m_state.active)
     {
-        if (m_state.rawFlag30a == 1)
+        if (m_state.classSelectionActive == 1)
         {
-            m_state.rawFlag30a = 0;
+            m_state.classSelectionActive = 0;
             if (g_renderSecondDialog)
                 *((BYTE*)g_renderSecondDialog + 0x13) = 0;
             g_pGame->SetCursorMode(0, FALSE);
@@ -2275,7 +2117,7 @@ BOOL CLocalPlayer::Process()
             m_state.ped->DeleteAllAccessories();
         if (m_state.ped->HasDanceState())
             m_state.ped->SetDancePoseState(0);
-        if (m_state.spawnPermission && !m_state.wantsAnotherClass && ((CNetGame*)g_pNetGame)->GetState() == CNetGame::StateConnected)
+        if (m_state.spawnPermission && !m_state.wantsAnotherClass && g_pNetGame->GetState() == CNetGame::StateConnected)
         {
             if (m_state.ped->GetHealth() > 0.0f)
                 Spawn();
@@ -2286,7 +2128,7 @@ BOOL CLocalPlayer::Process()
         m_state.wantsAnotherClass = 0;
         return TRUE;
     }
-    if (m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54 && ((CNetGame*)g_pNetGame)->GetState() == CNetGame::StateConnected && !m_state.active && !m_state.spectating)
+    if (m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54 && g_pNetGame->GetState() == CNetGame::StateConnected && !m_state.active && !m_state.spectating)
         ProcessClassSelection();
     return TRUE;
 }

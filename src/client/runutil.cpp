@@ -37,127 +37,39 @@ __declspec(selectany) unsigned long g_clientD3D9BaseEncoded;
 __declspec(selectany) unsigned long g_clientD3D9ImageSize;
 
 // 0x000171a0
-
-__declspec(naked) int FormatChatBubbleText(char* text, int width, int tolerance)
+int FormatChatBubbleText(char* text, int width, int tolerance)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x81 __asm _emit 0xec __asm _emit 0x0c __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; sub esp, 0x20c
-    __asm _emit 0x53  ; push ebx
-    __asm _emit 0x8b __asm _emit 0x9c __asm _emit 0x24 __asm _emit 0x14 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov ebx, dword ptr [esp + 0x214]
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0xc3  ; mov eax, ebx
-    __asm _emit 0x57  ; push edi
-    __asm _emit 0x8d __asm _emit 0x50 __asm _emit 0x01  ; lea edx, [eax + 1]
-    __asm _emit 0x8a __asm _emit 0x08  ; mov cl, byte ptr [eax]
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x75 __asm _emit 0xf9  ; jne 0x100171b6
-    __asm _emit 0x8b __asm _emit 0xac __asm _emit 0x24 __asm _emit 0x24 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov ebp, dword ptr [esp + 0x224]
-    __asm _emit 0x2b __asm _emit 0xc2  ; sub eax, edx
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], eax
-    __asm _emit 0x33 __asm _emit 0xd2  ; xor edx, edx
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0xb9 __asm _emit 0x80 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, 0x80
-    __asm _emit 0x8d __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x18  ; lea edi, [esp + 0x18]
-    __asm _emit 0xf3 __asm _emit 0xab  ; rep stosd dword ptr es:[edi], eax
-    __asm _emit 0xaa  ; stosb byte ptr es:[edi], al
-    __asm _emit 0x8b __asm _emit 0xc3  ; mov eax, ebx
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 0x14], 1
-    __asm _emit 0x8d __asm _emit 0x70 __asm _emit 0x01  ; lea esi, [eax + 1]
-    __asm _emit 0x8a __asm _emit 0x08  ; mov cl, byte ptr [eax]
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x75 __asm _emit 0xf9  ; jne 0x100171e7
-    __asm _emit 0x2b __asm _emit 0xc6  ; sub eax, esi
-    __asm _emit 0x3d __asm _emit 0x00 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; cmp eax, 0x200
-    __asm _emit 0x76 __asm _emit 0x0e  ; jbe 0x10017205
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x83 __asm _emit 0xc8 __asm _emit 0xff  ; or eax, 0xffffffff
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x81 __asm _emit 0xc4 __asm _emit 0x0c __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; add esp, 0x20c
-    __asm _emit 0xc3  ; ret 
-    __asm _emit 0x8b __asm _emit 0x8c __asm _emit 0x24 __asm _emit 0x24 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [esp + 0x224]
-    __asm _emit 0x39 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; cmp dword ptr [esp + 0x10], ecx
-    __asm _emit 0x0f __asm _emit 0x8e __asm _emit 0xb8 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; jle 0x100172ce
-    __asm _emit 0x8d __asm _emit 0x34 __asm _emit 0x0b  ; lea esi, [ebx + ecx]
-    __asm _emit 0x80 __asm _emit 0x3c __asm _emit 0x16 __asm _emit 0x20  ; cmp byte ptr [esi + edx], 0x20
-    __asm _emit 0x8b __asm _emit 0xc1  ; mov eax, ecx
-    __asm _emit 0x74 __asm _emit 0x0e  ; je 0x1001722f
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x0a  ; je 0x1001722f
-    __asm _emit 0x48  ; dec eax
-    __asm _emit 0x8d __asm _emit 0x34 __asm _emit 0x02  ; lea esi, [edx + eax]
-    __asm _emit 0x80 __asm _emit 0x3c __asm _emit 0x1e __asm _emit 0x20  ; cmp byte ptr [esi + ebx], 0x20
-    __asm _emit 0x75 __asm _emit 0xf2  ; jne 0x10017221
-    __asm _emit 0x8b __asm _emit 0xbc __asm _emit 0x24 __asm _emit 0x28 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov edi, dword ptr [esp + 0x228]
-    __asm _emit 0x8b __asm _emit 0xf5  ; mov esi, ebp
-    __asm _emit 0x2b __asm _emit 0xf2  ; sub esi, edx
-    __asm _emit 0x2b __asm _emit 0xf0  ; sub esi, eax
-    __asm _emit 0x3b __asm _emit 0xf7  ; cmp esi, edi
-    __asm _emit 0x7e __asm _emit 0x66  ; jle 0x100172a6
-    __asm _emit 0x8d __asm _emit 0x14 __asm _emit 0x2b  ; lea edx, [ebx + ebp]
-    __asm _emit 0x8d __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x18  ; lea esi, [esp + 0x18]
-    __asm _emit 0x8b __asm _emit 0xc2  ; mov eax, edx
-    __asm _emit 0x2b __asm _emit 0xf2  ; sub esi, edx
-    __asm _emit 0xeb __asm _emit 0x03  ; jmp 0x10017250
-    __asm _emit 0x8d __asm _emit 0x49 __asm _emit 0x00  ; lea ecx, [ecx]
-    __asm _emit 0x8a __asm _emit 0x08  ; mov cl, byte ptr [eax]
-    __asm _emit 0x88 __asm _emit 0x0c __asm _emit 0x06  ; mov byte ptr [esi + eax], cl
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x75 __asm _emit 0xf6  ; jne 0x10017250
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x18  ; lea eax, [esp + 0x18]
-    __asm _emit 0x88 __asm _emit 0x4c __asm _emit 0x2b __asm _emit 0x01  ; mov byte ptr [ebx + ebp + 1], cl
-    __asm _emit 0xc6 __asm _emit 0x02 __asm _emit 0x0a  ; mov byte ptr [edx], 0xa
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0x8a __asm _emit 0x10  ; mov dl, byte ptr [eax]
-    __asm _emit 0x40  ; inc eax
-    __asm _emit 0x84 __asm _emit 0xd2  ; test dl, dl
-    __asm _emit 0x75 __asm _emit 0xf9  ; jne 0x10017267
-    __asm _emit 0x8b __asm _emit 0xfb  ; mov edi, ebx
-    __asm _emit 0x2b __asm _emit 0xc1  ; sub eax, ecx
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x4f  ; dec edi
-    __asm _emit 0x8a __asm _emit 0x4f __asm _emit 0x01  ; mov cl, byte ptr [edi + 1]
-    __asm _emit 0x47  ; inc edi
-    __asm _emit 0x84 __asm _emit 0xc9  ; test cl, cl
-    __asm _emit 0x75 __asm _emit 0xf8  ; jne 0x10017275
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0xc1 __asm _emit 0xe9 __asm _emit 0x02  ; shr ecx, 2
-    __asm _emit 0xf3 __asm _emit 0xa5  ; rep movsd dword ptr es:[edi], dword ptr [esi]
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0x8b __asm _emit 0x84 __asm _emit 0x24 __asm _emit 0x24 __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esp + 0x224]
-    __asm _emit 0x83 __asm _emit 0xe1 __asm _emit 0x03  ; and ecx, 3
-    __asm _emit 0xf3 __asm _emit 0xa4  ; rep movsb byte ptr es:[edi], byte ptr [esi]
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov ecx, dword ptr [esp + 0x10]
-    __asm _emit 0x2b __asm _emit 0xc8  ; sub ecx, eax
-    __asm _emit 0x8d __asm _emit 0x55 __asm _emit 0x01  ; lea edx, [ebp + 1]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], ecx
-    __asm _emit 0x8d __asm _emit 0x2c __asm _emit 0x02  ; lea ebp, [edx + eax]
-    __asm _emit 0x8b __asm _emit 0xc8  ; mov ecx, eax
-    __asm _emit 0xeb __asm _emit 0x13  ; jmp 0x100172b9
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov esi, dword ptr [esp + 0x10]
-    __asm _emit 0x03 __asm _emit 0xd0  ; add edx, eax
-    __asm _emit 0x2b __asm _emit 0xf0  ; sub esi, eax
-    __asm _emit 0xc6 __asm _emit 0x04 __asm _emit 0x1a __asm _emit 0x0a  ; mov byte ptr [edx + ebx], 0xa
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], esi
-    __asm _emit 0x8d __asm _emit 0x2c __asm _emit 0x0a  ; lea ebp, [edx + ecx]
-    __asm _emit 0x8b __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x14  ; mov esi, dword ptr [esp + 0x14]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; mov eax, dword ptr [esp + 0x10]
-    __asm _emit 0x46  ; inc esi
-    __asm _emit 0x3b __asm _emit 0xc1  ; cmp eax, ecx
-    __asm _emit 0x89 __asm _emit 0x74 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], esi
-    __asm _emit 0x0f __asm _emit 0x8f __asm _emit 0x48 __asm _emit 0xff __asm _emit 0xff __asm _emit 0xff  ; jg 0x10017216
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov eax, dword ptr [esp + 0x14]
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0x5b  ; pop ebx
-    __asm _emit 0x81 __asm _emit 0xc4 __asm _emit 0x0c __asm _emit 0x02 __asm _emit 0x00 __asm _emit 0x00  ; add esp, 0x20c
-    __asm _emit 0xc3  ; ret 
+    int remaining = (int)strlen(text);
+    int boundary = 0, base = 0, cursor = width, rows = 1;
+    char temporary[513];
+    memset(temporary, 0, sizeof(temporary));
+    if (strlen(text) > 512)
+        return -1;
+    while (remaining > width)
+    {
+        boundary = width;
+        while (text[base + boundary] != ' ' && boundary)
+            --boundary;
+        if (cursor - base - boundary > tolerance)
+        {
+            strcpy(temporary, text + cursor);
+            text[cursor + 1] = 0;
+            text[cursor] = '\n';
+            strcat(text, temporary);
+            remaining -= width;
+            base = cursor + 1;
+            cursor = base + width;
+        }
+        else
+        {
+            base += boundary;
+            text[base] = '\n';
+            remaining -= boundary;
+            cursor = base + width;
+        }
+        ++rows;
+    }
+    return rows;
 }
 
 // Recovered from native instructions. No callbacks into the reference samp.dll.

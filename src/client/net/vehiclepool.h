@@ -28,7 +28,7 @@ class CVehiclePool
 public:
     // Unchecked WORD index into the native unoccupied-sync owner table.
     // 0x00002df0
-    void SetUnoccupiedSyncOwner(WORD vehicle, WORD player) { *(WORD*)((BYTE*)this + 0x8e34 + vehicle * 2) = player; }
+    void SetUnoccupiedSyncOwner(WORD vehicle, WORD player) { unoccupiedSyncOwner[vehicle] = player; }
     // First native stack word unused; endpoints are the second and third words.
     WORD FindInLine(DWORD unused, const CVector* origin, const CVector* end);
 
@@ -63,10 +63,13 @@ public:
     CVehicle* m_pObjects[2000];
     BOOL m_bNotEmpty[2000];
     void* m_pGameObjects[2000];
-    BYTE unknown6ef4[0x2ee0];
+    BYTE unknown6ef4[0x1f40];
+    WORD unoccupiedSyncOwner[2000];
     DWORD lastTick[2000];
     DWORD stateBD14[2000];
-    BYTE unknownDC54[0x9c40];
+    BOOL m_bDestroyed[2000];
+    DWORD m_dwDestroyedTick[2000];
+    CVector m_vecSpawnPosition[2000];
     DWORD licensePlatesReady;
     // samp.dll inlines it, and keeps the body its first unit emits
     // 0x00001150

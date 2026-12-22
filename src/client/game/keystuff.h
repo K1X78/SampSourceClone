@@ -1,9 +1,17 @@
 #ifndef SAMP_RECOVERED_KEYSTUFF_H
 #define SAMP_RECOVERED_KEYSTUFF_H
 #include <windows.h>
+// Buttons of GTA's pad, in the game's order.
+enum PadButton
+{
+    PAD_DPAD_UP = 8,
+    PAD_SQUARE = 14,
+    PAD_CROSS = 16,
+    PAD_SHOCK_LEFT = 18
+};
 struct KeyPad
 {
-    WORD keys1[24], keys2[24];
+    WORD keys1[24], keys2[24];  // now and in the previous frame
     BYTE opaque[212];
 };
 typedef char KeyPadExtent[(sizeof(KeyPad) == 308) ? 1 : -1];

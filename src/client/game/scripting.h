@@ -1,10 +1,11 @@
 #ifndef SAMP_RECOVERED_SCRIPTING_H
 #define SAMP_RECOVERED_SCRIPTING_H
 #include <windows.h>
-// Layout fields are not established yet; native Initialize allocates and clears 224 bytes.
 struct CRunningScript
 {
-    BYTE opaque[224];
+    BYTE unknown00[0x3c];
+    DWORD locals[34];
+    BYTE unknownc4[0x1c];
 };
 extern CRunningScript* g_scriptThread;
 namespace Scripting
@@ -38,8 +39,8 @@ int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, cons
 
 #ifndef SAMP_PED_COMMANDS_H
 #define SAMP_PED_COMMANDS_H
-extern const Scripting::OpcodeInfo g_pedCommand087e;
-extern const Scripting::OpcodeInfo g_pedCommand0446;
+extern const Scripting::OpcodeInfo g_pedWeaponDroppableCommand;
+extern const Scripting::OpcodeInfo g_pedCanBeDecapitatedCommand;
 extern const Scripting::OpcodeInfo g_entityTeleportCommand;
 extern const Scripting::OpcodeInfo g_pedDetachParachute;
 extern const Scripting::OpcodeInfo g_pedDestroyParachute;

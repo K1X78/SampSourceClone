@@ -21,6 +21,8 @@ public:
     IDirect3DDevice9* m_pDevice;
     char* m_szTempBuffer;
     int m_nFontHeight, m_nLittleFontHeight;
+    // 0x0006e300
+    int GetLittleFontHeight() { return m_nLittleFontHeight; }
     CFonts(IDirect3DDevice9*);
     ~CFonts();
     void OnLostDevice();

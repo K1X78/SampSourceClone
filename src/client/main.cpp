@@ -68,7 +68,7 @@ __declspec(selectany) CInput* g_pInput = 0;
 // 0x002aca10
 __declspec(selectany) CChat* g_pChat = 0;
 // 0x002aca24
-__declspec(selectany) void* g_pNetGame = 0;
+__declspec(selectany) CNetGame* g_pNetGame = 0;
 // 0x002abe70
 __declspec(selectany) IDirect3DDevice9* g_clientSavedGameDevice;
 // 0x002aca40
@@ -101,8 +101,8 @@ IDirect3DDevice9* GameGetCurrentD3DDevice()
 CTextDrawSelection::CTextDrawSelection()
 {
     enabled = 0;
-    unknown08 = 0xffff;
-    unknown04 = 0xffffffff;
+    hoveredId = 0xffff;
+    hoverColor = 0xffffffff;
 }
 
 // 0x000c5140
@@ -268,22 +268,16 @@ void ClientSetRenderState(DWORD state, DWORD value)
 }
 
 // 0x000c5510
-__declspec(naked) DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
+DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        push ebx
-        push dword ptr [ebp+0xc]
-        push dword ptr [ebp+8]
+        push second
+        push first
         mov ebx,0xc97b24
-        mov eax,dword ptr [ebx]
+        mov eax,[ebx]
         call dword ptr [eax+0x24]
         add esp,8
-        pop ebx
-        pop ebp
-        ret
     }
     // clang-format on
 }
@@ -302,15 +296,15 @@ void ClientGameLoop()
     if (g_clientSkipGameFrame)
         g_clientSkipGameFrame = 0;
     _asm pushad
-    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->GetTextDrawPool())
-        ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Draw();
+    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && g_pNetGame->GetTextDrawPool())
+        g_pNetGame->GetTextDrawPool()->Draw();
     if (g_clientQuitRequested)
     {
         if (GetTickCount() - g_clientQuitStarted > 1000)
         {
             if (g_pNetGame)
             {
-                delete (CNetGame*)g_pNetGame;
+                delete g_pNetGame;
                 g_pNetGame = 0;
             }
             ExitProcess(0);
@@ -328,8 +322,8 @@ void ClientGameLoop()
 // 0x000c5550
 void ClientRequestQuit()
 {
-    if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
+    if (g_pNetGame && g_pNetGame->GetState() == 5)
+        g_pNetGame->GetRakClient()->Disconnect(500, 0);
     g_clientQuitRequested = 1;
     g_clientQuitStarted = GetTickCount();
 }
@@ -367,38 +361,38 @@ void ClientDeviceObjectsLost()
     if (g_deviceLabel)
         g_deviceLabel->OnLostDevice();
     if (g_devicePlateManager)
-        ((CLicensePlate*)g_devicePlateManager)->OnLostDevice();
+        g_devicePlateManager->OnLostDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnLostDevice();
-    if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))
-        (*(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))->ShutdownMaterials();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13b))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13f))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x14f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x14f))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x153))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x153))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x143))
-        (*(ID3DXSprite**)(g_deviceDeathWindow + 0x143))->OnLostDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10b))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10b))->OnLostDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10f))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10f))->OnLostDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x107))
-        (*(ID3DXLine**)(g_deviceObjectEdit + 0x107))->OnLostDevice();
+    if (g_pNetGame && g_pNetGame->GetObjectPool())
+        g_pNetGame->GetObjectPool()->ShutdownMaterials();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->font)
+        g_deviceDeathWindow->font->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponFont)
+        g_deviceDeathWindow->weaponFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponBackgroundFont)
+        g_deviceDeathWindow->weaponBackgroundFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryFont)
+        g_deviceDeathWindow->auxiliaryFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryBackgroundFont)
+        g_deviceDeathWindow->auxiliaryBackgroundFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->sprite)
+        g_deviceDeathWindow->sprite->OnLostDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
+        g_deviceObjectEdit->smallFont->OnLostDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
+        g_deviceObjectEdit->largeFont->OnLostDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->line)
+        g_deviceObjectEdit->line->OnLostDevice();
     if (g_pChat)
         g_pChat->OnLostDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63a6))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63a6))->OnLostDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63aa))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63aa))->OnLostDevice();
+    if (g_pChat && g_pChat->m_pTextSprite)
+        g_pChat->m_pTextSprite->OnLostDevice();
+    if (g_pChat && g_pChat->m_pSprite)
+        g_pChat->m_pSprite->OnLostDevice();
     if (g_pInput && g_pInput->GetEnabledState())
         g_pInput->Close();
-    if (g_deviceScoreboard && *(DWORD*)g_deviceScoreboard)
+    if (g_deviceScoreboard && g_deviceScoreboard->enabled)
         g_deviceScoreboard->Close(true);
     if (g_deviceDialogResources)
         g_deviceDialogResources->OnLostDevice();
@@ -411,13 +405,13 @@ void ClientDeviceObjectsLost()
     g_hookKeepBuffer = 0;
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetVehiclePool())
+        if (g_pNetGame->GetVehiclePool())
         {
-            *(DWORD*)((BYTE*)((CNetGame*)g_pNetGame)->GetVehiclePool() + 0x17894) = 0;
-            ((CNetGame*)g_pNetGame)->GetVehiclePool()->ShutdownLicensePlates();
+            g_pNetGame->GetVehiclePool()->licensePlatesReady = FALSE;
+            g_pNetGame->GetVehiclePool()->ShutdownLicensePlates();
         }
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))
-            (*(CTextDrawPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))->OnLostDevice();
+        if (g_pNetGame && g_pNetGame->GetTextDrawPool())
+            g_pNetGame->GetTextDrawPool()->OnLostDevice();
     }
 }
 
@@ -436,33 +430,33 @@ void ClientDeviceObjectsReset()
     if (g_deviceLabel)
         g_deviceLabel->OnResetDevice();
     if (g_devicePlateManager)
-        ((CLicensePlate*)g_devicePlateManager)->OnResetDevice();
+        g_devicePlateManager->OnResetDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13b))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13f))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x14f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x14f))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x153))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x153))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x143))
-        (*(ID3DXSprite**)(g_deviceDeathWindow + 0x143))->OnResetDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10b))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10b))->OnResetDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10f))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10f))->OnResetDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x107))
-        (*(ID3DXLine**)(g_deviceObjectEdit + 0x107))->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->font)
+        g_deviceDeathWindow->font->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponFont)
+        g_deviceDeathWindow->weaponFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponBackgroundFont)
+        g_deviceDeathWindow->weaponBackgroundFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryFont)
+        g_deviceDeathWindow->auxiliaryFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryBackgroundFont)
+        g_deviceDeathWindow->auxiliaryBackgroundFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->sprite)
+        g_deviceDeathWindow->sprite->OnResetDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
+        g_deviceObjectEdit->smallFont->OnResetDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
+        g_deviceObjectEdit->largeFont->OnResetDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->line)
+        g_deviceObjectEdit->line->OnResetDevice();
     if (g_pChat)
         g_pChat->OnResetDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63a6))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63a6))->OnResetDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63aa))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63aa))->OnResetDevice();
+    if (g_pChat && g_pChat->m_pTextSprite)
+        g_pChat->m_pTextSprite->OnResetDevice();
+    if (g_pChat && g_pChat->m_pSprite)
+        g_pChat->m_pSprite->OnResetDevice();
     g_gameD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
     D3DXLoadSurfaceFromFileA(g_deviceCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
     if (g_deviceCursorSurface)
@@ -478,104 +472,40 @@ void ClientDeviceObjectsReset()
     g_hookKeepBuffer = 1;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* pool = g_pNetGame->pools->vehicles;
         if (pool)
-            *(DWORD*)(pool + 0x17894) = 1;
+            pool->licensePlatesReady = TRUE;
     }
 }
 
 // 0x000c5b00
-__declspec(naked) double __cdecl ClientGetFrameElapsed()
+double __cdecl ClientGetFrameElapsed()
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [g_clientTimerFrequencyAttempted]
-        sub esp, 8
-        test eax, eax
-        jne timer_c5b42
-        lea eax, [esp]
-        push eax
-        mov dword ptr [g_clientTimerFrequencyAttempted], 1
-        call dword ptr [QueryPerformanceFrequency]
-        test eax, eax
-        mov dword ptr [g_clientTimerUsePerformanceCounter], eax
-        je timer_c5baf
-        mov ecx, dword ptr [esp]
-        mov edx, dword ptr [esp + 4]
-        mov dword ptr [g_clientTimerFrequency], ecx
-        mov dword ptr [g_clientTimerFrequency+4], edx
-        jmp timer_c5b47
-    timer_c5b42:
-        mov eax, dword ptr [g_clientTimerUsePerformanceCounter]
-    timer_c5b47:
-        test eax, eax
-        je timer_c5baf
-        push esi
-        push edi
-        lea eax, [esp + 8]
-        push eax
-        call dword ptr [QueryPerformanceCounter]
-        mov al, byte ptr [g_clientTimerFlags]
-        mov ecx, dword ptr [esp + 8]
-        test al, 1
-        mov eax, dword ptr [esp + 0ch]
-        jne timer_c5b76
-        or dword ptr [g_clientTimerFlags], 1
-        mov esi, ecx
-        mov edx, eax
-        jmp timer_c5b82
-    timer_c5b76:
-        mov edx, dword ptr [g_clientTimerPreviousCounter+4]
-        mov esi, dword ptr [g_clientTimerPreviousCounter]
-    timer_c5b82:
-        mov edi, ecx
-        sub edi, esi
-        mov esi, eax
-        sbb esi, edx
-        mov dword ptr [esp + 8], edi
-        mov dword ptr [esp + 0ch], esi
-        fild qword ptr [esp + 8]
-        fild qword ptr [g_clientTimerFrequency]
-        pop edi
-        mov dword ptr [g_clientTimerPreviousCounter], ecx
-        mov dword ptr [g_clientTimerPreviousCounter+4], eax
-        fdivp st(1),st(0)
-        pop esi
-        add esp, 8
-        ret
-    timer_c5baf:
-        call dword ptr [timeGetTime]
-        test eax, eax
-        mov dword ptr [esp], eax
-        fild dword ptr [esp]
-        jge timer_c5bc5
-        fadd qword ptr [g_clientTimerUnsignedBias]
-    timer_c5bc5:
-        mov cl, byte ptr [g_clientTimerFlags]
-        fmul qword ptr [g_clientTimerMillisecondScale]
-        mov eax, 2
-        test cl, al
-        jne timer_c5bfa
-        mov ecx, dword ptr [g_clientTimerFlags]
-        fld st(0)
-        fld st(1)
-        or ecx, eax
-        fsubrp st(1),st(0)
-        mov dword ptr [g_clientTimerFlags], ecx
-        fxch st(1)
-        fstp qword ptr [g_clientTimerPreviousSeconds]
-        add esp, 8
-        ret
-    timer_c5bfa:
-        fld qword ptr [g_clientTimerPreviousSeconds]
-        fld st(1)
-        fsubrp st(1),st(0)
-        fxch st(1)
-        fstp qword ptr [g_clientTimerPreviousSeconds]
-        add esp, 8
-        ret
+    static BOOL frequencyChecked = FALSE;
+    static BOOL usePerformanceCounter = FALSE;
+    static __int64 frequency = 0;
+    if (!frequencyChecked)
+    {
+        frequencyChecked = TRUE;
+        __int64 ticksPerSecond;
+        usePerformanceCounter = QueryPerformanceFrequency((LARGE_INTEGER*)&ticksPerSecond);
+        if (usePerformanceCounter)
+            frequency = ticksPerSecond;
     }
-    // clang-format on
+    if (usePerformanceCounter)
+    {
+        __int64 counter;
+        QueryPerformanceCounter((LARGE_INTEGER*)&counter);
+        static __int64 previousCounter = counter;
+        double elapsed = (double)(counter - previousCounter) / (double)frequency;
+        previousCounter = counter;
+        return (float)elapsed;
+    }
+    double seconds = timeGetTime() * 0.001;
+    static double previousSeconds = seconds;
+    double elapsed = seconds - previousSeconds;
+    previousSeconds = seconds;
+    return (float)elapsed;
 }
 
 // 0x000c5c10
@@ -694,7 +624,7 @@ void ClientInitializeDeviceAndGui()
         ClientInitializeDialogResources();
         if (g_clientSettings.online)
         {
-            g_deviceDeathWindow = (BYTE*)new CDeathWindow(g_gameD3DDevice);
+            g_deviceDeathWindow = new CDeathWindow(g_gameD3DDevice);
             g_deviceSpawnScreen = new CSpawnScreen(g_gameD3DDevice);
             g_devicePlayerTags = new CPlayerTags(g_gameD3DDevice);
             g_deviceScoreboard = new CScoreboard(g_gameD3DDevice);
@@ -707,10 +637,10 @@ void ClientInitializeDeviceAndGui()
             g_renderChatBubble = new CChatBubble;
         }
         g_deviceLabel = new CLabel(g_gameD3DDevice);
-        g_deviceObjectEdit = (BYTE*)new CObjectEdit(g_gameD3DDevice);
+        g_deviceObjectEdit = new CObjectEdit(g_gameD3DDevice);
         g_renderObjectSelection = new CObjectSelection;
         g_renderTextDrawSelection = new CTextDrawSelection;
-        g_devicePlateManager = (BYTE*)new CLicensePlate(g_gameD3DDevice);
+        g_devicePlateManager = new CLicensePlate(g_gameD3DDevice);
         g_deviceMaterialText = new CObjectMaterialText(g_gameD3DDevice);
         g_modelPreview = new CModelPreview;
         ClientInitializeGui();
@@ -766,7 +696,7 @@ void ClientProcessFrame()
         g_gameD3DDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
     }
     if (g_pNetGame)
-        ((CNetGame*)g_pNetGame)->Process();
+        g_pNetGame->Process();
     if (g_renderAudioStream)
         g_renderAudioStream->ControlGameRadio();
     if (g_pGame)

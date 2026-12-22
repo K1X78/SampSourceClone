@@ -8,7 +8,7 @@ void ScrCustomModelsReset(RPCParameters* parameters);
 void ScrCustomModelsComplete(RPCParameters* parameters);
 void ScrInitGame(RPCParameters* parameters);
 // Broader role of the fourth initialization DWORD is not established.
-extern unsigned long g_rpcInitValue13C0B4;
+extern unsigned long g_localSendMultiplier;
 extern const char g_rpcConnectedFormat[];
 void ScrGamemodeRestart(RPCParameters* parameters);
 void ScrWorldPlayerAdd(RPCParameters* parameters);
@@ -102,8 +102,8 @@ extern const int g_rpcScrUpdateCameraTarget;
 extern const int g_rpcClientCheck;
 extern const int g_rpcScrCreateActor;
 extern const int g_rpcScrDestroyActor;
-extern const int g_rpcUnknown00117F10;
-extern const int g_rpcUnknown00117F0C;
-extern const int g_rpcUnknown00117F08;
-extern const int g_rpcUnknown00117F04;
+extern const int g_rpcScrCustomModelRecord;
+extern const int g_rpcScrCustomModelsReset;
+extern const int g_rpcScrCustomModelDownload;
+extern const int g_rpcScrCustomModelsComplete;
 #endif

@@ -17,7 +17,7 @@ struct RemotePlayerState
     CVehicle* vehicle;
     DWORD unknown0c, showNameTag, jetpackState;
     BYTE specialAction, team, playerState, seat;
-    DWORD rawFlag1c, passengerDriveby;
+    DWORD isNpc, passengerDriveby;
     LocalPassengerSyncData passenger;
     LocalOnfootSyncData onfoot;
     LocalIncarSyncData incar;
@@ -78,18 +78,13 @@ public:
     // 0x000135e0
     WORD GetId() { return m_state.id; }
     // 0x00014230
-    DWORD GetRawFlag1C() { return m_state.rawFlag1c; }
+    DWORD IsNpc() { return m_state.isNpc; }
     // 0x000135f0
-    void SetRawFlag1C(DWORD value) { m_state.rawFlag1c = value; }
+    void SetNpc(DWORD value) { m_state.isNpc = value; }
     void ResetStateAndLabels();
     BYTE GetSpecialAction();
 
-    union
-    {
-        RemotePlayerState m_state;
-        // Existing raw view is retained for installed hooks and x87 assembly.
-        BYTE nativeState[0x1fd];
-    };
+    RemotePlayerState m_state;
     void UpdateUnoccupied(const void* data);
     void UpdateTrailer(const void* data);
     void UpdateBullet(const void* data);
@@ -154,7 +149,7 @@ typedef char RemoteVehicleOffset[(offsetof(RemotePlayerState, vehicle) == 8) ? 1
 typedef char RemoteTagOffset[(offsetof(RemotePlayerState, showNameTag) == 0x10) ? 1 : -1];
 typedef char RemoteSpecialActionOffset[(offsetof(RemotePlayerState, specialAction) == 0x18) ? 1 : -1];
 typedef char RemoteStateOffset[(offsetof(RemotePlayerState, playerState) == 0x1a) ? 1 : -1];
-typedef char RemoteRawFlagOffset[(offsetof(RemotePlayerState, rawFlag1c) == 0x1c) ? 1 : -1];
+typedef char RemoteRawFlagOffset[(offsetof(RemotePlayerState, isNpc) == 0x1c) ? 1 : -1];
 typedef char RemotePassengerOffset[(offsetof(RemotePlayerState, passenger) == 0x24) ? 1 : -1];
 typedef char RemoteOnfootOffset[(offsetof(RemotePlayerState, onfoot) == 0x3c) ? 1 : -1];
 typedef char RemoteIncarOffset[(offsetof(RemotePlayerState, incar) == 0x80) ? 1 : -1];

@@ -36,13 +36,6 @@ CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice)
     mesh = 0;
 }
 
-// 0x000b8c20
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void* __fastcall OfficialUnused_000b8c20(void* object)
-{
-    return object;
-}
-
 // 0x000b8c30
 void CSkinnedMesh::SetupBonePointers(SkinFrame* frame, const D3DXMATRIX* parent)
 {
@@ -62,7 +55,7 @@ void CSkinnedMesh::SetupBonePointers(SkinFrame* frame, const D3DXMATRIX* parent)
                 {
                     const char* name = container->pSkinInfo->GetBoneName(i);
                     D3DXFRAME* found = D3DXFrameFind(root, name);
-                    container->boneFrames[i] = (D3DXMATRIX*)((DWORD)found + 0x50);
+                    container->boneFrames[i] = &((SkinFrame*)found)->combined;
                 }
             }
         }

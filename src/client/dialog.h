@@ -11,28 +11,20 @@ class CDialog
 {
 public:
     void Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, BOOL serverSide);
-    // Observed allocation extent, not a complete recovered interface.
-    union
-    {
-        BYTE nativeState[0x29d];
-        struct
-        {
-            IDirect3DDevice9* device;
-            int x, y, width, height, buttonWidth, buttonHeight;
-            CDXUTDialog* dialog;
-            CDXUTListBoxDL* list;
-            CDXUTIMEEditBox* input;
-            BOOL active;
-            int type, id;
-            char* text;
-            union { struct { int textWidth, textHeight; }; SIZE textSize; };
-            char title[65];
-            BOOL serverSide;
-            int columnCount;
-            char columnTitles[4][129];
-            int columnWidths[4];
-        };
-    };
+    IDirect3DDevice9* device;
+    int x, y, width, height, buttonWidth, buttonHeight;
+    CDXUTDialog* dialog;
+    CDXUTListBoxDL* list;
+    CDXUTIMEEditBox* input;
+    BOOL active;
+    int type, id;
+    char* text;
+    union { struct { int textWidth, textHeight; }; SIZE textSize; };
+    char title[65];
+    BOOL serverSide;
+    int columnCount;
+    char columnTitles[4][129];
+    int columnWidths[4];
     CDialog(IDirect3DDevice9* device);
     void ResetDialogControls(CDXUTDialog* dialog);
     void Close(char response);
@@ -46,6 +38,8 @@ public:
     const char* CopyColumn(const char* text, char* output, int limit);
     const char* CopyLine(const char* text, char* output, int limit);
     void Hide();
+    // 0x00002e90
+    BOOL IsActive() { return active; }
     BOOL PopulateList(const char* text, SIZE* size);
     int PopulateTable(const char* text, SIZE* size, BOOL header);
 };
@@ -59,6 +53,5 @@ typedef char DialogWidthsOffset[(offsetof(CDialog, columnWidths) == 0x28d) ? 1 :
 extern const float g_dialogNegativeLineScale;
 extern const float g_dialogLineScale;
 
-extern const float g_dialogEditPadding;
 extern const int g_dialogResponseRpcId;
 #endif

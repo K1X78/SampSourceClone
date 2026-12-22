@@ -5,22 +5,6 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
-#pragma pack(push, 1)
-// Partial pointer views; allocation/lifecycle and other members remain unrecovered.
-struct ScmPoolsView
-{
-    BYTE unknown00[0xc];
-    CVehiclePool* vehicles;
-};
-struct ScmNetGameView
-{
-    BYTE unknown00[0x2c];
-    RakClientInterface* client;
-    BYTE unknown30[0x3ae];
-    ScmPoolsView* pools;
-};
-#pragma pack(pop)
-typedef char ScmPoolsOffset[(offsetof(ScmNetGameView, pools) == 0x3de) ? 1 : -1];
 // 0x00117690
 extern __declspec(selectany) const int g_scmEventRpcId = 96;
 // 0x00156988
@@ -37,7 +21,7 @@ void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD 
 {
     if (!g_pNetGame || g_localSkipInitialState)
         return;
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CNetGamePools* pools = g_pNetGame->pools;
     CVehiclePool* vehicles = pools->vehicles;
     CPlayerPool* players = pools->players;
     if (!players || !vehicles)
@@ -136,7 +120,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
 {
     if (g_pNetGame)
     {
-        CVehiclePool* pool = ((ScmNetGameView*)g_pNetGame)->pools->vehicles;
+        CVehiclePool* pool = g_pNetGame->pools->vehicles;
         RakNet::BitStream stream;
         DWORD id;
         CVehicle* vehicle;
@@ -150,7 +134,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             break;
         case 2:
             id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
@@ -160,7 +144,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             break;
         case 3:
             id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
@@ -170,7 +154,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             vehicle = pool->Get(id);
             if (vehicle)
                 vehicle->SetColor(param2, param3);
@@ -184,7 +168,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC(const_cast<int*>(&g_scmEventRpcId), &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             if (vehicle && vehicle->m_pGameVehicle)
             {
                 if (param2)

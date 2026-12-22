@@ -10,6 +10,24 @@ struct CameraAim
     AimVector front, source, sourceBeforeLookBehind, up;
 };
 typedef char CameraAimExtent[(sizeof(CameraAim) == 48) ? 1 : -1];
+// Order of the skills in SA-MP; GTA keeps them as consecutive statistics.
+enum WeaponSkill
+{
+    WEAPON_SKILL_PISTOL,
+    WEAPON_SKILL_SILENCED_PISTOL,
+    WEAPON_SKILL_DESERT_EAGLE,
+    WEAPON_SKILL_SHOTGUN,
+    WEAPON_SKILL_SAWNOFF_SHOTGUN,
+    WEAPON_SKILL_COMBAT_SHOTGUN,
+    WEAPON_SKILL_MICRO_UZI,
+    WEAPON_SKILL_MP5,
+    WEAPON_SKILL_AK47,
+    WEAPON_SKILL_M4,
+    WEAPON_SKILL_SNIPER_RIFLE,
+    WEAPON_SKILL_COUNT
+};
+const int STAT_FIRST_WEAPON_SKILL = 69;
+#define WEAPON_SKILL_STAT(skill) g_aimInternalStats[STAT_FIRST_WEAPON_SKILL + (skill)]
 extern CameraAim* g_aimInternal;
 extern float* g_aimInternalStats;
 extern float* g_aimInternalAspect;
@@ -22,8 +40,8 @@ extern float g_aimLocalAspect;
 extern float g_aimPlayerZoom[210];
 extern float g_aimPlayerAspect[210];
 extern BYTE g_aimPlayerCameraMode[210];
-extern float g_aimLocalSkills[11];
-extern float g_aimPlayerSkills[210][11];
+extern float g_aimLocalSkills[WEAPON_SKILL_COUNT];
+extern float g_aimPlayerSkills[210][WEAPON_SKILL_COUNT];
 namespace AimStuff
 {
 void __stdcall GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect);

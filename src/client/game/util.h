@@ -20,7 +20,7 @@ float __cdecl GameNormalizeAngle(float angle);
 void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delta);
 float FloatOffset(float first, float second);
 // Descriptive native helper; preserves repeated input reads when output aliases it.
-void __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
+CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
 extern const double g_aimVectorHalfPi;
 
 // Native axis table is indexed without a bounds check.
@@ -46,8 +46,6 @@ typedef CVector*(__cdecl* GameRwPointTransformBackend)(CVector*, const CVector*,
 typedef void(__cdecl* GameRwAxisRotateBackend)(CMatrix*, const CVector*, float, int);
 extern GameRwPointTransformBackend g_rwPointTransformBackend;
 extern GameRwAxisRotateBackend g_rwAxisRotateBackend;
-extern const float g_headingInverseHalfTurn;
-extern const float g_headingPi;
 CVector* GameTransformRwVector(CVector* out, const CVector* vector, const CMatrix* matrix);
 CVector* GameTransformRwPoint(CVector* out, const CVector* point, const CMatrix* matrix);
 void GameRepeatRwMatrixInvert();
@@ -72,7 +70,7 @@ void GameRwAddClumpLight(void* clump, void* light);
 void GameRwSetLightRadius(void* light, float radius);
 BOOL GameRwDestroyClump(void* clump);
 void* GameRwQueryAtomic48(const void* object);
-void* __stdcall GameRwReadField34(const void* object);
+void* __stdcall GameRwGetRasterTexture(const void* object);
 void GameRwWorldAddCamera(void* camera);
 void GameRwWorldAddClump(void* clump);
 void GameRwWorldRemoveClump(void* clump);
@@ -110,7 +108,12 @@ void GameRenderWithSceneRasters();
 
 // Shared physical native BSS span. Collision and rotation adapters use views
 // inside it; this is not one established typed collision object.
-extern BYTE g_entityCollisionScratch[0x1028];
+extern BYTE g_entityCollisionScratch[0x1000];
+extern const CMatrix* g_rwInvertSource;
+extern CMatrix* g_rwInvertResult;
+extern DWORD g_rwInvertFunction;
+extern CVector g_rwQueryCenter;
+extern CVector g_rwQueryAxis;
 extern CVector g_rwPreviewAxes[3];
 void* GameRwCreateLight(int type);
 void GameRwSetLightColor(void* light, const float* rgba);
@@ -168,7 +171,7 @@ void* GameRwGetClumpSkin(void* clump);
 
 DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius);
 
-void __stdcall GameRwReplaceField34(void* object, void* replacement);
+void __stdcall GameRwReplaceRasterTexture(void* object, void* replacement);
 void* GameRwDumpAtomicMaterials(void* object, void* data);
 void* __stdcall GameRwDumpObjectFrameMaterials(void* object);
 void* GameRwKeepType1Object(void* object, void* data);

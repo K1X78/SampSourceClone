@@ -242,16 +242,16 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
     g_deviceFonts->DrawLittleText(sprite, text, label, 0x100, color, TRUE);
     if (!drawStatus)
         return;
-    CDeathWindow* window = (CDeathWindow*)g_deviceDeathWindow;
+    CDeathWindow* window = g_deviceDeathWindow;
     if (!window)
         return;
     if (!window->AreAuxiliaryFontsInitialized())
     {
         window->CreateAuxiliaryFonts();
-        window = (CDeathWindow*)g_deviceDeathWindow;
+        window = g_deviceDeathWindow;
     }
-    ID3DXFont* front = *(ID3DXFont**)(window->nativeState + 0x14f);
-    ID3DXFont* back = *(ID3DXFont**)(window->nativeState + 0x153);
+    ID3DXFont* front = window->auxiliaryFont;
+    ID3DXFont* back = window->auxiliaryBackgroundFont;
     // The status icon is drawn only when both auxiliary fonts exist.
     if (front && back)
     {
@@ -276,10 +276,6 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
 // Legacy0.2x renderer retained in DL alongside the newer screen-space tags.
 // 0x00140998
 extern __declspec(align(4)) BYTE g_legacyPlayerTagStorage[448];
-// 0x0011c6b4
-extern __declspec(selectany) const float g_legacyPlayerTagInv256 = 0.00390625f;
-// 0x0011c6b8
-extern __declspec(selectany) const float g_legacyPlayerTagInv16 = 0.0625f;
 // 0x0011c6bc
 extern __declspec(selectany) const char g_legacyPlayerTagTextureName[] = "bland.png";
 struct LegacyHealthBarVertex
@@ -294,11 +290,11 @@ struct LegacyHealthBarVertex
 // 0x0006d8b0
 void CLegacyPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float fTu, float fTv)
 {
-    memcpy(&x, &fX, 4);
-    memcpy(&y, &fY, 4);
-    z = 0;
-    memcpy(&tu, &fTu, 4);
-    memcpy(&tv, &fTv, 4);
+    x = fX;
+    y = fY;
+    z = 0.0f;
+    tu = fTu;
+    tv = fTv;
 }
 // 0x0006d8e0
 CLegacyPlayerTags::CLegacyPlayerTags(IDirect3DDevice9* pDevice)
@@ -418,108 +414,21 @@ void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD
 }
 
 // 0x0006d950
-__declspec(naked) void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
+void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
 {
-    // clang-format off
-    __asm {
-        sub esp, 8
-        movsx eax, byte ptr [esp + 0xc]
-        movzx edx, byte ptr g_legacyPlayerTagStorage[eax + 192]
-        mov dword ptr [esp + 0xc], edx
-        mov edx, eax
-        and edx, 0x8000000f
-        fild dword ptr [esp + 0xc]
-        push esi
-        push edi
-        fst dword ptr [esp + 0x14]
-        fmul dword ptr [ecx + 0x1c]
-        fadd dword ptr [esp + 0x18]
-        fld dword ptr [ecx + 0x18]
-        fmul dword ptr [ecx + 0x1c]
-        fadd dword ptr [esp + 0x1c]
-        jns quad_6d98d
-        dec edx
-        or edx, 0xfffffff0
-        inc edx
-    quad_6d98d:
-        mov dword ptr [esp + 8], edx
-        fild dword ptr [esp + 8]
-        sub eax, edx
-        mov edx, dword ptr [esp + 0x18]
-        fmul g_legacyPlayerTagInv16
-        fld dword ptr [esp + 0x14]
-        mov dword ptr [esp + 0x14], eax
-        fdiv dword ptr [ecx + 0x14]
-        mov eax, dword ptr [esp + 0x20]
-        mov ecx, dword ptr [esp + 0x1c]
-        mov dword ptr [eax + 4], ecx
-        xor ecx, ecx
-        mov dword ptr [eax + 8], ecx
-        mov esi, eax
-        fmul g_legacyPlayerTagInv16
-        fadd st(0),st(1)
-        fstp dword ptr [esp + 8]
-        fild dword ptr [esp + 0x14]
-        fmul g_legacyPlayerTagInv256
-        fst dword ptr [esp + 0x14]
-        fadd g_legacyPlayerTagInv16
-        fst dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x18]
-        fstp dword ptr [eax]
-        fld st(1)
-        fstp dword ptr [eax + 0xc]
-        fstp dword ptr [eax + 0x10]
-        mov dword ptr [eax + 0x14], edx
-        mov edx, dword ptr [esp + 0x14]
-        fld st(1)
-        mov dword ptr [eax + 0x24], edx
-        fstp dword ptr [eax + 0x18]
-        mov edx, dword ptr [esp + 8]
-        fstp dword ptr [eax + 0x20]
-        mov dword ptr [eax + 0x1c], ecx
-        mov dword ptr [eax + 0x34], edx
-        fld st(1)
-        mov edx, dword ptr [esp + 0x14]
-        fstp dword ptr [eax + 0x28]
-        mov dword ptr [eax + 0x38], edx
-        mov dword ptr [eax + 0x30], ecx
-        fstp dword ptr [eax + 0x2c]
-        mov edi, dword ptr [esi]
-        lea edx, [eax + 0x3c]
-        mov dword ptr [edx], edi
-        mov edi, dword ptr [esi + 4]
-        mov dword ptr [edx + 4], edi
-        mov edi, dword ptr [esi + 8]
-        mov dword ptr [edx + 8], edi
-        mov edi, dword ptr [esi + 0xc]
-        mov esi, dword ptr [esi + 0x10]
-        mov dword ptr [edx + 0xc], edi
-        mov dword ptr [edx + 0x10], esi
-        mov esi, dword ptr [eax + 0x28]
-        lea edx, [eax + 0x50]
-        mov dword ptr [edx], esi
-        mov esi, dword ptr [eax + 0x2c]
-        mov dword ptr [edx + 4], esi
-        mov esi, dword ptr [eax + 0x30]
-        mov dword ptr [edx + 8], esi
-        mov esi, dword ptr [eax + 0x34]
-        mov dword ptr [edx + 0xc], esi
-        mov esi, dword ptr [eax + 0x38]
-        mov dword ptr [edx + 0x10], esi
-        fstp dword ptr [eax + 0x64]
-        mov edx, dword ptr [esp + 0x1c]
-        mov dword ptr [eax + 0x68], edx
-        mov edx, dword ptr [esp + 0xc]
-        mov dword ptr [eax + 0x6c], ecx
-        mov ecx, dword ptr [esp + 8]
-        pop edi
-        mov dword ptr [eax + 0x70], ecx
-        mov dword ptr [eax + 0x74], edx
-        pop esi
-        add esp, 8
-        ret 0x10
-    }
-    // clang-format on
+    float width = (float)g_legacyPlayerTagStorage[c + 192];
+    float x2 = x + width * m_fScale;
+    float y1 = y2 + m_fCharHeight * m_fScale;
+    float u1 = (float)(c % 16) / 16.0f;
+    float u2 = u1 + width / m_fCharWidth / 16.0f;
+    float v1 = (float)(c - c % 16) / 256.0f;
+    float v2 = v1 + 1.0f / 16.0f;
+    pVB[0].Initialise(x, y2, u1, v2);
+    pVB[1].Initialise(x, y1, u1, v1);
+    pVB[2].Initialise(x2, y1, u2, v1);
+    pVB[3] = pVB[0];
+    pVB[4] = pVB[2];
+    pVB[5].Initialise(x2, y2, u2, v2);
 }
 
 // 0x0006da80

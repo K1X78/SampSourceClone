@@ -346,7 +346,7 @@ void CGame::SetTimeScale(float scale)
     // GTA SA virtual addresses: paired game time-scale words.
     *(float*)0xb7cb5c = scale;
     *(float*)0xb7cb58 = scale;
-    *(float*)&g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
+    *(float*)&g_gameTimeScaleFactor = scale * g_frameScaleMultiplier;
 }
 
 // 0x0009fed0
@@ -852,8 +852,8 @@ BYTE CGame::GetFrontendByteBA6769()
 }
 
 // 0x000a09c0
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-void __stdcall OfficialUnused_000a09c0(DWORD)
+// Not called.
+void CGame::UnusedStub(DWORD)
 {
 }
 
@@ -1008,14 +1008,14 @@ BYTE CGame::GetCurrentInterior()
 // 0x000a0d20
 void CGame::UpdateFarClippingPlane()
 {
-    BYTE* ped = (BYTE*)GameFindLocalPed();
+    GtaPed* ped = (GtaPed*)GameFindLocalPed();
     if (ped)
     {
         DWORD interior;
         Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
         if (!(BYTE)interior)
         {
-            g_gameFarClipDistance = g_gameFarClipBase - *(float*)(*(BYTE**)(ped + 0x14) + 0x38) * 2.0f;
+            g_gameFarClipDistance = g_gameFarClipBase - ped->matrix->position.z * 2.0f;
             if (g_gameFarClipDistance < g_gameFarClipMinimum)
                 g_gameFarClipDistance = 700.0f;
         }
@@ -1150,7 +1150,7 @@ const char* CGame::GetWeaponName(int weapon)
 DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
 {
     int selected = model;
-    if (!GameModelQueryB4170(selected))
+    if (!GameIsModelAvailable(selected))
         selected = 18631;
     if (!IsModelAvailable(selected))
     {

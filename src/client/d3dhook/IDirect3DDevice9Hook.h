@@ -2,6 +2,8 @@
 #define SAMP_DIRECT3D_DEVICE9_HOOK_H
 #include <d3d9.h>
 // Four-byte native proxy; the real device is a shared global.
+class CLicensePlate;
+class CObject;
 class IDirect3DDevice9Hook : public IDirect3DDevice9
 {
 public:
@@ -144,10 +146,10 @@ void ClientDeviceObjectsReset();
 void GameDeviceIntegrityCycle();
 
 extern BOOL g_deviceMaterialOverrideEnabled;
-extern BYTE* g_deviceMaterialOverrides;
+extern CObject* g_deviceMaterialOverrides;
 extern DWORD g_deviceMaterialIndex;
 extern void* g_devicePlateTexture;
-extern BYTE* g_devicePlateManager;
+extern CLicensePlate* g_devicePlateManager;
 void* GameGetVehiclePlateTexture();
 void ClientSetRenderState(DWORD state, DWORD value);
 #endif

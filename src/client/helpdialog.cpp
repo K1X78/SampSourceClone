@@ -16,12 +16,12 @@ extern __declspec(selectany) const char g_helpDialogButton[3] = "OK";
 // 0x0006b560
 CHelpDialog::CHelpDialog(IDirect3DDevice9* device)
 {
-    *(IDirect3DDevice9**)nativeState = device;
+    this->device = device;
 }
 
 // 0x0006b570
 void CHelpDialog::Show()
 {
-    if (!*(DWORD*)(g_renderDialog->nativeState + 0x28))
+    if (!g_renderDialog->active)
         g_renderDialog->Show(1, 0, g_helpDialogTitle, g_helpDialogText, g_helpDialogButton, g_pedEmptyDanceAnimation, FALSE);
 }

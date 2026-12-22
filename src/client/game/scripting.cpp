@@ -60,7 +60,7 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
     int position = 2;
     WORD variables = 0;
     for (int i = 0; i < 18; i++)
-        ((DWORD*)(g_scriptThread->opaque + 0x3c))[i] = 0;
+        g_scriptThread->locals[i] = 0;
     g_scriptLastOpcode = command->opcode;
     while (*format)
     {
@@ -90,7 +90,7 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
                 g_scriptBuffer[position] = 3;
                 position++;
                 g_scriptVariables[variables] = value;
-                ((DWORD*)(g_scriptThread->opaque + 0x3c))[variables] = *value;
+                g_scriptThread->locals[variables] = *value;
                 memcpy(&g_scriptBuffer[position], &variables, 2);
                 position += 2;
                 variables++;
@@ -129,7 +129,7 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
         if (variables)
         {
             for (int i = 0; i < variables; i++)
-                *g_scriptVariables[i] = ((DWORD*)(g_scriptThread->opaque + 0x3c))[i];
+                *g_scriptVariables[i] = g_scriptThread->locals[i];
         }
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "opcode")) {}
@@ -139,6 +139,6 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
 // 0x000b2150
 void Scripting::Initialize()
 {
-    g_scriptThread = (CRunningScript*)operator new(224);
-    memset(g_scriptThread, 0, 224);
+    g_scriptThread = (CRunningScript*)operator new(sizeof(CRunningScript));
+    memset(g_scriptThread, 0, sizeof(CRunningScript));
 }

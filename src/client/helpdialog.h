@@ -5,8 +5,7 @@ struct IDirect3DDevice9;
 class CHelpDialog
 {
 public:
-    // Observed allocation extent, not a complete recovered interface.
-    BYTE nativeState[0x4];
+    IDirect3DDevice9* device;
     CHelpDialog(IDirect3DDevice9* device);
     void Show();
 };

@@ -66,12 +66,7 @@ struct TextDrawState
 };
 class CTextDraw
 {
-    union
-    {
-        TextDrawState data;
-        // Retained for the precision-sensitive native drawing assembly.
-        BYTE nativeState[0x9d6];
-    };
+    TextDrawState data;
 
 public:
     CTextDraw(const TextDrawTransmit* info, const char* text);
@@ -89,11 +84,11 @@ public:
     void LoadTexture();
     void Draw();
     // Preview coordinator; actual GTA preview execution remains unverified.
-    void Native0B30A0();
+    void CreatePreview();
     void OnLostDevice();
     // Recovered drawing backends; original method names remain unestablished.
-    void Native0B2C90();
-    void Native0B2DA0();
+    void DrawTexture();
+    void DrawString();
 };
 #pragma pack(pop)
 typedef char TextDrawTransmitExtent[(sizeof(TextDrawTransmit) == 63) ? 1 : -1];

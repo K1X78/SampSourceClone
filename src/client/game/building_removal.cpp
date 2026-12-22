@@ -31,31 +31,29 @@ extern "C" void __cdecl _CIasin();
 // 0x0011e370
 extern __declspec(selectany) const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
 
+// Hidden entities are moved to an unused interior far below the map.
+const BYTE HIDDEN_ENTITY_AREA = 1;
+
 // 0x0009ca80
-void GameHideObjectEntity(void* entity)
+void GameHideObjectEntity(void* hidden)
 {
-    // Native keeps the C++ abs(double) helper this unit references.
-    if (0)
-        abs(0.0);
-    BYTE* object = (BYTE*)entity;
-    object[0x2f] = 1;
-    *(float*)(object + 0xc) -= g_buildingRemovalDrop;
-    BYTE* matrix = *(BYTE**)(object + 0x14);
-    if (matrix)
-        *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
+    GtaEntity* entity = (GtaEntity*)hidden;
+    entity->areaCode = HIDDEN_ENTITY_AREA;
+    entity->position.z -= g_buildingRemovalDrop;
+    if (entity->matrix)
+        entity->matrix->position.z -= g_buildingRemovalDrop;
 }
 
 // 0x0009cab0
-void GameHideBuildingEntity(void* entity)
+void GameHideBuildingEntity(void* hidden)
 {
-    BYTE* building = (BYTE*)entity;
-    if (building)
+    GtaEntity* entity = (GtaEntity*)hidden;
+    if (entity)
     {
-        building[0x2f] = 1;
-        *(float*)(building + 0xc) -= g_buildingRemovalDrop;
-        BYTE* matrix = *(BYTE**)(building + 0x14);
-        if (matrix)
-            *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
+        entity->areaCode = HIDDEN_ENTITY_AREA;
+        entity->position.z -= g_buildingRemovalDrop;
+        if (entity->matrix)
+            entity->matrix->position.z -= g_buildingRemovalDrop;
     }
 }
 
@@ -78,6 +76,11 @@ BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
     }
     return FALSE;
 }
+
+const int GTA_BUILDING_COUNT = 20000;
+const int GTA_DUMMY_COUNT = 16000;
+const int GTA_OBJECT_COUNT = 3100;
+const int GTA_OBJECT_SIZE = 412;
 
 // 0x0009cb50
 void GameRemoveLodBuildings(float x, float y, float z, float radius)
@@ -110,54 +113,51 @@ void GameRemoveLodBuildings(float x, float y, float z, float radius)
 void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radius)
 {
     int i;
-    BYTE* pool = (BYTE*)GamePoolBuildingGetArray();
+    GtaEntity* buildings = (GtaEntity*)GamePoolBuildingGetArray();
     GameRemoveLodBuildings(x, y, z, 500.0f);
-    for (i = 0; i < 20000; i++)
+    for (i = 0; i < GTA_BUILDING_COUNT; i++)
     {
-        BYTE* entity = pool + i * 56;
-        // GTA SA virtual address 0x00863c40 identifies the skipped backend type.
-        if (*(DWORD*)entity && *(DWORD*)entity != 0x863c40 && ((int)*(short*)(entity + 0x22) == model || model == -1))
+        GtaEntity* entity = &buildings[i];
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED && (entity->model == model || model == -1))
         {
-            BYTE* matrix = *(BYTE**)(entity + 0x14);
+            CMatrix* matrix = entity->matrix;
             float distance;
             if (matrix)
-                distance = GameDistanceBetweenPoints(*(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), x, y, z);
+                distance = GameDistanceBetweenPoints(matrix->position.x, matrix->position.y, matrix->position.z, x, y, z);
             else
-                distance = GameDistanceBetweenPoints(*(float*)(entity + 4), *(float*)(entity + 8), *(float*)(entity + 0xc), x, y, z);
+                distance = GameDistanceBetweenPoints(entity->position.x, entity->position.y, entity->position.z, x, y, z);
             if (distance <= radius)
                 GameHideBuildingEntity(entity);
         }
     }
-    pool = (BYTE*)GamePoolDummyGetArray();
-    for (i = 0; i < 16000; i++)
+    GtaEntity* dummies = (GtaEntity*)GamePoolDummyGetArray();
+    for (i = 0; i < GTA_DUMMY_COUNT; i++)
     {
-        BYTE* entity = pool + i * 56;
-        // GTA SA virtual address 0x00863c40 identifies the skipped backend type.
-        if (*(DWORD*)entity && *(DWORD*)entity != 0x863c40 && ((int)*(short*)(entity + 0x22) == model || model == -1))
+        GtaEntity* entity = &dummies[i];
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED && (entity->model == model || model == -1))
         {
-            BYTE* matrix = *(BYTE**)(entity + 0x14);
+            CMatrix* matrix = entity->matrix;
             float distance;
             if (matrix)
-                distance = GameDistanceBetweenPoints(*(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), x, y, z);
+                distance = GameDistanceBetweenPoints(matrix->position.x, matrix->position.y, matrix->position.z, x, y, z);
             else
-                distance = GameDistanceBetweenPoints(*(float*)(entity + 4), *(float*)(entity + 8), *(float*)(entity + 0xc), x, y, z);
+                distance = GameDistanceBetweenPoints(entity->position.x, entity->position.y, entity->position.z, x, y, z);
             if (distance <= radius)
                 GameHideBuildingEntity(entity);
         }
     }
-    pool = (BYTE*)GamePoolObjectGetArray();
-    for (i = 0; i < 3100; i++)
+    BYTE* objects = (BYTE*)GamePoolObjectGetArray();
+    for (i = 0; i < GTA_OBJECT_COUNT; i++)
     {
-        BYTE* entity = pool + i * 412;
-        // GTA SA virtual address 0x00863c40 identifies the skipped backend type.
-        if (*(DWORD*)entity && *(DWORD*)entity != 0x863c40 && ((int)*(short*)(entity + 0x22) == model || model == -1))
+        GtaEntity* entity = (GtaEntity*)(objects + i * GTA_OBJECT_SIZE);
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED && (entity->model == model || model == -1))
         {
-            BYTE* matrix = *(BYTE**)(entity + 0x14);
+            CMatrix* matrix = entity->matrix;
             float distance;
             if (matrix)
-                distance = GameDistanceBetweenPoints(*(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), x, y, z);
+                distance = GameDistanceBetweenPoints(matrix->position.x, matrix->position.y, matrix->position.z, x, y, z);
             else
-                distance = GameDistanceBetweenPoints(*(float*)(entity + 4), *(float*)(entity + 8), *(float*)(entity + 0xc), x, y, z);
+                distance = GameDistanceBetweenPoints(entity->position.x, entity->position.y, entity->position.z, x, y, z);
             if (distance <= radius)
                 GameHideObjectEntity(entity);
         }
@@ -167,50 +167,50 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
 // 0x0009cdd0
 void GameHideAllWorldEntities()
 {
-    BYTE* cursor = (BYTE*)GamePoolBuildingGetArray();
-    for (int count = 20000; count; --count, cursor += 56)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameHideBuildingEntity(cursor);
-    cursor = (BYTE*)GamePoolDummyGetArray();
-    for (int count = 16000; count; --count, cursor += 56)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameHideBuildingEntity(cursor);
-    cursor = (BYTE*)GamePoolObjectGetArray();
-    for (int count = 3100; count; --count, cursor += 412)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameHideObjectEntity(cursor);
+    GtaEntity* entity = (GtaEntity*)GamePoolBuildingGetArray();
+    for (int count = GTA_BUILDING_COUNT; count; --count, ++entity)
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED)
+            GameHideBuildingEntity(entity);
+    entity = (GtaEntity*)GamePoolDummyGetArray();
+    for (int count = GTA_DUMMY_COUNT; count; --count, ++entity)
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED)
+            GameHideBuildingEntity(entity);
+    entity = (GtaEntity*)GamePoolObjectGetArray();
+    for (int count = GTA_OBJECT_COUNT; count; --count, entity = (GtaEntity*)((BYTE*)entity + GTA_OBJECT_SIZE))
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED)
+            GameHideObjectEntity(entity);
     g_hookSuppressAllMarkers = 1;
 }
 
 // 0x0009ce60
-void GameDebugWriteEntityPlacement(void* entity, FILE* file)
+void GameDebugWriteEntityPlacement(void* placed, FILE* file)
 {
-    if (!entity)
+    if (!placed)
         return;
-    BYTE* backend = (BYTE*)entity;
+    GtaEntity* entity = (GtaEntity*)placed;
     float heading;
     CVector position;
-    if (*(CMatrix**)(backend + 0x14))
+    if (entity->matrix)
     {
-        heading = (float)atan2(-(*(CMatrix**)(backend + 0x14))->up.x, (*(CMatrix**)(backend + 0x14))->up.y) * 57.2957763671875f;
+        heading = (float)atan2(-entity->matrix->up.x, entity->matrix->up.y) * 57.2957763671875f;
         if (heading < 0.0f)
             heading += 360.0f;
         else if (heading >= 360.0f)
             heading -= 360.0f;
-        position.x = (*(CMatrix**)(backend + 0x14))->position.x;
-        position.y = (*(CMatrix**)(backend + 0x14))->position.y;
-        position.z = (*(CMatrix**)(backend + 0x14))->position.z;
+        position.x = entity->matrix->position.x;
+        position.y = entity->matrix->position.y;
+        position.z = entity->matrix->position.z;
     }
     else
     {
-        heading = *(float*)(backend + 0x10) * 57.2957763671875f;
-        position.x = *(float*)(backend + 4);
-        position.y = *(float*)(backend + 8);
-        position.z = *(float*)(backend + 12);
+        heading = entity->heading * 57.2957763671875f;
+        position.x = entity->position.x;
+        position.y = entity->position.y;
+        position.z = entity->position.z;
     }
-    float distance = GameGetModelDrawDistance(GameGetModelInfo(*(short*)(backend + 0x22)));
+    float distance = GameGetModelDrawDistance(GameGetModelInfo(entity->model));
     if (distance <= g_debugPlacementMaxDrawDistance && position.z < g_debugPlacementMaxZ)
-        fprintf(file, g_debugEntityPlacementFormat, (DWORD)(int)*(short*)(backend + 0x22), (double)position.x, (double)position.y, (double)position.z,
+        fprintf(file, g_debugEntityPlacementFormat, (DWORD)entity->model, (double)position.x, (double)position.y, (double)position.z,
                 (double)heading, (double)distance);
 }
 
@@ -220,199 +220,68 @@ void GameDebugExportWorldPlacements()
     FILE* file = fopen(g_debugAllBuildingsFilename, (const char*)&g_renderMapClickRpc);
     if (!file)
         return;
-    BYTE* cursor = (BYTE*)GamePoolBuildingGetArray();
-    for (int count = 20000; count; --count, cursor += 56)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameDebugWriteEntityPlacement(cursor, file);
-    cursor = (BYTE*)GamePoolDummyGetArray();
-    for (int count = 16000; count; --count, cursor += 56)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameDebugWriteEntityPlacement(cursor, file);
-    cursor = (BYTE*)GamePoolObjectGetArray();
-    for (int count = 3100; count; --count, cursor += 412)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameDebugWriteEntityPlacement(cursor, file);
+    GtaEntity* entity = (GtaEntity*)GamePoolBuildingGetArray();
+    for (int count = GTA_BUILDING_COUNT; count; --count, ++entity)
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED)
+            GameDebugWriteEntityPlacement(entity, file);
+    entity = (GtaEntity*)GamePoolDummyGetArray();
+    for (int count = GTA_DUMMY_COUNT; count; --count, ++entity)
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED)
+            GameDebugWriteEntityPlacement(entity, file);
+    entity = (GtaEntity*)GamePoolObjectGetArray();
+    for (int count = GTA_OBJECT_COUNT; count; --count, entity = (GtaEntity*)((BYTE*)entity + GTA_OBJECT_SIZE))
+        if (entity->vtable && entity->vtable != GTA_VTABLE_DELETED)
+            GameDebugWriteEntityPlacement(entity, file);
     fclose(file);
 }
 
 // Native scalar x,y,z,w inputs; double output order and x87 spill boundaries matter.
 // 0x0009d040
-__declspec(naked) void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double* roll, double* pitch, double* yaw)
+void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double* roll, double* pitch, double* yaw)
 {
-    // clang-format off
-    __asm {
-        sub esp, 0x10
-        fld qword ptr [esp + 0x1c]
-        mov eax, dword ptr [esp + 0x34]
-        fmul qword ptr [esp + 0x1c]
-        fstp qword ptr [esp + 8]
-        fld qword ptr [esp + 0x1c]
-        fmul qword ptr [esp + 0x24]
-        fld qword ptr [esp + 0x14]
-        fmul qword ptr [esp + 0x2c]
-        faddp st(1),st
-        fadd st(0), st(0)
-        fld qword ptr [esp + 0x14]
-        fmul qword ptr [esp + 0x14]
-        fadd qword ptr [esp + 8]
-        fadd st(0), st(0)
-        fsubr g_pedParachuteOne
-        fpatan
-        fstp qword ptr [eax]
-        fld qword ptr [esp + 0x1c]
-        fmul qword ptr [esp + 0x2c]
-        fld qword ptr [esp + 0x14]
-        fmul qword ptr [esp + 0x24]
-        fsubp st(1),st
-        fadd st(0), st(0)
-        fst qword ptr [esp]
-        fabs
-        fcomp g_pedParachuteOne
-        fld qword ptr [esp]
-        fnstsw ax
-        test ah, 1
-        jne native_0009d0b8
-        fsin
-        mov ecx, dword ptr [esp + 0x38]
-        fmul g_aimVectorHalfPi
-        fstp qword ptr [ecx]
-        jmp native_0009d0c3
-    native_0009d0b8:
-        call _CIasin
-        mov edx, dword ptr [esp + 0x38]
-        fstp qword ptr [edx]
-    native_0009d0c3:
-        fld qword ptr [esp + 0x14]
-        mov eax, dword ptr [esp + 0x3c]
-        fmul qword ptr [esp + 0x1c]
-        fld qword ptr [esp + 0x24]
-        fmul qword ptr [esp + 0x2c]
-        faddp st(1),st
-        fadd st(0), st(0)
-        fld qword ptr [esp + 0x24]
-        fmul qword ptr [esp + 0x24]
-        fadd qword ptr [esp + 8]
-        fadd st(0), st(0)
-        fsubr g_pedParachuteOne
-        fpatan
-        fstp qword ptr [eax]
-        add esp, 0x10
-        ret
-    }
-    // clang-format on
+    double yy = y * y;
+    *roll = atan2(2.0 * (y * z + x * w), 1.0 - 2.0 * (x * x + yy));
+    double sine = 2.0 * (y * w - x * z);
+    if (abs(sine) >= 1.0)
+        *pitch = sin(sine) * g_aimVectorHalfPi;
+    else
+        *pitch = asin(sine);
+    *yaw = atan2(2.0 * (x * y + z * w), 1.0 - 2.0 * (z * z + yy));
 }
 
-// 0x0009d100
-extern "C" char asm_d_107dc3a30b[];
-#pragma comment(linker, "/alternatename:_asm_d_107dc3a30b=?g_debugPlacementFile@@3PAU_iobuf@@A") // @0x1018dc1c
-extern "C" char asm_d_1591450f97[];
-#pragma comment(linker, "/alternatename:_asm_d_1591450f97=__real@42652ee0") // @0x101181b8
-extern "C" char asm_d_334dcf1552[];
-#pragma comment(linker, "/alternatename:_asm_d_334dcf1552=?g_debugPlacementFormat@@3QBDB") // @0x1011e3a8
-extern "C" char asm_d_46bedcb708[];
-#pragma comment(linker, "/alternatename:_asm_d_46bedcb708=__real@0000000000000000") // @0x1011ae68
-extern "C" char asm_d_4ab3a2a7d7[];
-#pragma comment(linker, "/alternatename:_asm_d_4ab3a2a7d7=__real@bff0000000000000") // @0x1011d7c0
-extern "C" char asm_d_78749f71a7[];
-#pragma comment(linker, "/alternatename:_asm_d_78749f71a7=?g_debugPlacementFilename@@3QBDB") // @0x1011e3d8
-extern "C" char asm_d_8fd4fbcca7[];
-#pragma comment(linker, "/alternatename:_asm_d_8fd4fbcca7=??_C@_01NOFIACDB@w?$AA@") // @0x1011bbd4
-extern "C" void asm_f_018c2cf3dd();
-#pragma comment(linker, "/alternatename:_asm_f_018c2cf3dd=?GameGetModelFlagsWord@@YGGH@Z")
-extern "C" void asm_f_2e8d58df8a();
-#pragma comment(linker, "/alternatename:_asm_f_2e8d58df8a=?GameGetModelDrawDistance@@YGMPBX@Z")
-extern "C" void asm_f_96e7b22a13();
-#pragma comment(linker, "/alternatename:_asm_f_96e7b22a13=?GameGetModelInfo@@YGPAXH@Z")
-extern "C" void asm_f_a92806ff7d();
-#pragma comment(linker, "/alternatename:_asm_f_a92806ff7d=_fopen")
-extern "C" void asm_f_b9a516fe8a();
-#pragma comment(linker, "/alternatename:_asm_f_b9a516fe8a=_fprintf")
-extern "C" void asm_f_f0c943a327();
-#pragma comment(linker, "/alternatename:_asm_f_f0c943a327=?GameQuaternionDoubleToEuler@@YAXNNNNPAN00@Z")
-__declspec(naked) int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
+struct GameDebugQuaternion
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x55  ; push ebp
-    __asm _emit 0x8b __asm _emit 0xec  ; mov ebp, esp
-    __asm _emit 0x83 __asm _emit 0xe4 __asm _emit 0xf8  ; and esp, 0xfffffff8
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x24  ; sub esp, 0x24
-    __asm mov eax, dword ptr [asm_d_107dc3a30b]  ; a11cdc1810
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x75 __asm _emit 0x1f  ; jne 0x1009d132
-    __asm push offset asm_d_8fd4fbcca7  ; 68d4bb1110
-    __asm push offset asm_d_78749f71a7  ; 68d8e31110
-    __asm call asm_f_a92806ff7d
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x08  ; add esp, 8
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm mov dword ptr [asm_d_107dc3a30b], eax  ; a31cdc1810
-    __asm _emit 0x0f __asm _emit 0x84 __asm _emit 0xcd __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; je 0x1009d1ff
-    __asm _emit 0x8b __asm _emit 0x75 __asm _emit 0x08  ; mov esi, dword ptr [ebp + 8]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x0c  ; fld dword ptr [esi + 0xc]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; lea eax, [esp + 8]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x10  ; fld dword ptr [esi + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x14  ; fld dword ptr [esi + 0x14]
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; lea ecx, [esp + 0x14]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x18  ; fld dword ptr [esi + 0x18]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; lea edx, [esp + 0x20]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x20  ; sub esp, 0x20
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp qword ptr [esp + 0x18]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp qword ptr [esp + 0x10]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp qword ptr [esp + 8]
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm call asm_f_f0c943a327
-    __asm _emit 0xdd __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x34  ; fld qword ptr [esp + 0x34]
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x1c  ; mov eax, dword ptr [esi + 0x1c]
-    __asm fmul qword ptr [asm_d_4ab3a2a7d7]  ; dc0dc0d71110
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x2c  ; add esp, 0x2c
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x24  ; fstp dword ptr [esp + 0x24]
-    __asm call asm_f_96e7b22a13
-    __asm _emit 0x50  ; push eax
-    __asm call asm_f_2e8d58df8a
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp dword ptr [esp + 8]
-    __asm _emit 0x8b __asm _emit 0x4e __asm _emit 0x1c  ; mov ecx, dword ptr [esi + 0x1c]
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_018c2cf3dd
-    __asm _emit 0x8b __asm _emit 0x56 __asm _emit 0x24  ; mov edx, dword ptr [esi + 0x24]
-    __asm _emit 0x33 __asm _emit 0xc9  ; xor ecx, ecx
-    __asm _emit 0x85 __asm _emit 0xd2  ; test edx, edx
-    __asm _emit 0x7c __asm _emit 0x05  ; jl 0x1009d1a2
-    __asm _emit 0xb9 __asm _emit 0x01 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, 1
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; fld dword ptr [esp + 8]
-    __asm _emit 0x0f __asm _emit 0xb7 __asm _emit 0xd0  ; movzx edx, ax
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8b __asm _emit 0x46 __asm _emit 0x1c  ; mov eax, dword ptr [esi + 0x1c]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x38  ; sub esp, 0x38
-    __asm mov ecx, dword ptr [asm_d_107dc3a30b]  ; 8b0d1cdc1810
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x30  ; fstp qword ptr [esp + 0x30]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x60  ; fld dword ptr [esp + 0x60]
-    __asm fmul dword ptr [asm_d_1591450f97]  ; d80db8811110
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x28  ; fstp qword ptr [esp + 0x28]
-    __asm fld qword ptr [asm_d_46bedcb708]  ; dd0568ae1110
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x20  ; fstp qword ptr [esp + 0x20]
-    __asm fld qword ptr [asm_d_46bedcb708]  ; dd0568ae1110
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp qword ptr [esp + 0x18]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x08  ; fld dword ptr [esi + 8]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp qword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x04  ; fld dword ptr [esi + 4]
-    __asm _emit 0xdd __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp qword ptr [esp + 8]
-    __asm _emit 0xd9 __asm _emit 0x06  ; fld dword ptr [esi]
-    __asm _emit 0xdd __asm _emit 0x1c __asm _emit 0x24  ; fstp qword ptr [esp]
-    __asm _emit 0x50  ; push eax
-    __asm push offset asm_d_334dcf1552  ; 68a8e31110
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_b9a516fe8a
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x4c  ; add esp, 0x4c
-    __asm _emit 0x33 __asm _emit 0xc0  ; xor eax, eax
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x8b __asm _emit 0xe5  ; mov esp, ebp
-    __asm _emit 0x5d  ; pop ebp
-    __asm _emit 0xc3  ; ret 
+    double x, y, z, w;
+};
+
+// Appends one "object" line to the placement file.
+// 0x0009d100
+int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
+{
+    if (!g_debugPlacementFile)
+    {
+        // Text mode "w": samp.dll uses the bytes of the RPC id 119 for it.
+        g_debugPlacementFile = fopen(g_debugPlacementFilename, (const char*)&g_renderMapClickRpc);
+        if (!g_debugPlacementFile)
+            return 0;
+    }
+    GameDebugQuaternion quaternion;
+    quaternion.x = record->qx;
+    quaternion.y = record->qy;
+    quaternion.z = record->qz;
+    quaternion.w = record->qw;
+    double roll, pitch, yaw;
+    GameQuaternionDoubleToEuler(quaternion.x, quaternion.y, quaternion.z, quaternion.w, &roll, &pitch, &yaw);
+    CVector rotation;
+    rotation.z = (float)(yaw * g_debugEulerNegativeOne);
+    float distance = GameGetModelDrawDistance(GameGetModelInfo(record->model));
+    WORD flags = GameGetModelFlagsWord(record->model);
+    DWORD nonnegative = 0;
+    if (record->raw24 >= 0)
+        nonnegative = 1;
+    fprintf(g_debugPlacementFile, g_debugPlacementFormat, record->model, (double)record->x, (double)record->y, (double)record->z, g_pedParachuteZero, g_pedParachuteZero,
+            (double)(rotation.z * 57.2957763671875f), (double)distance, nonnegative, (DWORD)flags);
+    return 0;
 }
 
 // 0x0009d210

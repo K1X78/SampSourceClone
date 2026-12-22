@@ -9,6 +9,7 @@
 #include "net/localplayer.h"
 #include "net/objectpool.h"
 #include "net/vehiclepool.h"
+#include "net/playerpool.h"
 #include <psapi.h>
 #include <stdio.h>
 #include <string.h>
@@ -58,10 +59,10 @@ void CNetStats::Draw()
 {
     if (!g_pNetGame)
         return;
-    RakClientInterface* client = *(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c);
+    RakClientInterface* client = g_pNetGame->rakClient;
     if (!client || !client->IsConnected())
         return;
-    RakNetStatisticsStruct* stats = (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->GetStatistics();
+    RakNetStatisticsStruct* stats = g_pNetGame->GetRakClient()->GetStatistics();
     if (GetTickCount() - lastUpdateTick > 1000)
     {
         lastUpdateTick = GetTickCount();
@@ -72,15 +73,15 @@ void CNetStats::Draw()
     }
     float down = downloadRate ? (float)downloadRate / 1024.0f : 0.0f;
     float up = uploadRate ? (float)uploadRate / 1024.0f : 0.0f;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CLocalPlayer* local = *(CLocalPlayer**)(*(BYTE**)(pools + 8) + 0x1e);
-    CPed* ped = *(CPed**)local;
+    CNetGamePools* pools = g_pNetGame->pools;
+    CLocalPlayer* local = pools->players->local;
+    CPed* ped = local->m_state.ped;
     sprintf(g_netStatsDisplay, g_netStatsRatesFormat, down, up);
     BYTE modelCounts[212];
     memset(modelCounts, 0, sizeof(modelCounts));
-    pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
+    CObjectPool* objects = pools->objects;
     DWORD vehicleCount = 0, uniqueModels = 0, objectCount = 0;
     if (objects)
         objectCount = objects->GetCount();
@@ -92,7 +93,7 @@ void CNetStats::Draw()
             {
                 ++vehicleCount;
                 if ((vehicles->DoesExist((WORD)id) ? vehicles->m_pObjects[(WORD)id] : (CVehicle*)0)->m_pGameVehicle)
-                    ++modelCounts[*(short*)((BYTE*)(vehicles->DoesExist((WORD)id) ? vehicles->m_pObjects[(WORD)id] : (CVehicle*)0)->m_pGameVehicle + 0x22) - 400];
+                    ++modelCounts[(vehicles->DoesExist((WORD)id) ? vehicles->m_pObjects[(WORD)id] : (CVehicle*)0)->m_pGameVehicle->model - 400];
             }
         for (int model = 0; model != 212; model++)
             if (modelCounts[model])
@@ -159,9 +160,3 @@ void CNetStats::Draw()
     // Original draws only newline-terminated lines; no final-tail flush.
 }
 
-// 0x00060d10
-// Unreferenced in samp.dll; kept there because it links /OPT:NOREF.
-BYTE __fastcall OfficialUnused_00060d10(const BYTE* object)
-{
-    return object[0x13];
-}

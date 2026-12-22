@@ -19,21 +19,14 @@ public:
     void ToggleEnabled() { enabled = !enabled; }
     ~CDeathWindow();
     void CreateAuxiliaryFonts();
-    union
-    {
-        BYTE nativeState[0x157];
-        struct
-        {
-            BOOL enabled;
-            DeathWindowEntry entries[5];
-            int longestNickWidth, weaponWidth, weaponHeight;
-            ID3DXFont *font, *weaponFont, *weaponBackgroundFont;
-            ID3DXSprite* sprite;
-            IDirect3DDevice9* device;
-            BOOL auxiliaryFontsInitialized;
-            ID3DXFont *auxiliaryFont, *auxiliaryBackgroundFont;
-        };
-    };
+    BOOL enabled;
+    DeathWindowEntry entries[5];
+    int longestNickWidth, weaponWidth, weaponHeight;
+    ID3DXFont *font, *weaponFont, *weaponBackgroundFont;
+    ID3DXSprite* sprite;
+    IDirect3DDevice9* device;
+    BOOL auxiliaryFontsInitialized;
+    ID3DXFont *auxiliaryFont, *auxiliaryBackgroundFont;
     void PushBack();
     void DrawText(const char* text, RECT rect, DWORD color, int format);
     void DrawWeaponSprite(const char* glyph, RECT rect, DWORD color);

@@ -14,7 +14,6 @@ public:
     // 0x0006e280
     DWORD GetPing() { return ping; }
     // Native VC7 string length is at info+24; no terminator scan.
-    // 0x0006e300
     DWORD GetNameLength() { return (DWORD)name.size(); }
     // 0x000170c0
     const char* GetName() { return name.c_str(); }
