@@ -20,8 +20,9 @@ SHA-256  bccdb297464bd382625635be25585df07a8fa6668bc0015650708e3eb4ffcd4b
 | `tools/parity/stamp.py` | writes the link-time header fields (time stamp, PDB GUID, Rich header, checksum) |
 | `build.bat` | builds samp.dll and checks its SHA-256 |
 
-A handful of functions that no source change could make the 2003 compiler emit
-identically are written as inline assembly matching the original.
+The code is C++. The inline assembly that is left is short glue code: the hooks
+placed in GTA San Andreas, the calls into its own functions and a few small
+helpers.
 
 ## Requirements
 
@@ -31,8 +32,7 @@ The compiler and SDKs are not included. Supply your own and put them under
 | Folder | What goes there |
 |---|---|
 | `toolchains\vs2003` | Visual C++ .NET 2003 (13.10.3077): the `Vc7` folder's `bin`, `include` and `lib`. `bin` needs `cl.exe`, `c1.dll`, `c1xx.dll`, `c2.dll`, `link.exe`, `lib.exe`, `cvtres.exe`, `rc.exe`, `rcdll.dll`, `mspdb71.dll`, `msobj71.dll`, `msvcr71.dll` and `msvcp71.dll` |
-| `toolchains\dxsdk-jun2010` | DirectX SDK (June 2010): its `Include` folder |
-| `toolchains\dxsdk-apr2005` | DirectX SDK (April 2005): its `Lib\x86` folder |
+| `toolchains\dxsdk-apr2005` | DirectX SDK (April 2005), the version samp.dll uses (`d3dx9_25.dll`): its `Include` and `Lib\x86` folders |
 | `toolchains\winsdk` | Windows SDK 10.0.26100.0: `Include\10.0.26100.0` and `Lib\10.0.26100.0\um\x86` (if it's missing, the newest installed Windows SDK is used) |
 
 Also needed: CMake 3.25 or newer, Ninja and Python 3. Visual Studio 2022 with

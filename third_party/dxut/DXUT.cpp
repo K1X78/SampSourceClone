@@ -511,9 +511,8 @@ HRESULT DXUTInit( bool bParseCommandLine, bool bHandleDefaultHotkeys, bool bShow
     if( bParseCommandLine )
         DXUTParseCommandLine();
 
-    // Verify D3DX version. samp.dll links d3dx9_25.dll and passes (32, 25) at
-    // 0x1007f110; the June 2010 headers' D3DX_SDK_VERSION is 43.
-    if( !D3DXCheckVersion( D3D_SDK_VERSION, 25 ) )
+    // Verify D3DX version
+    if( !D3DXCheckVersion( D3D_SDK_VERSION, D3DX_SDK_VERSION ) )
     {
         DXUTDisplayErrorMessage( DXUTERR_INCORRECTVERSION );
         return DXUT_ERR( "D3DXCheckVersion", DXUTERR_INCORRECTVERSION );

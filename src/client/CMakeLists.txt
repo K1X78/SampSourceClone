@@ -148,34 +148,17 @@ set(SAMP_CLIENT_DXUT_SOURCES
     dxut/DXUTUniBuffer.cpp
 )
 
-# The D3DX headers of the installed DirectX SDK (June 2010); samp.dll imports
-# D3DX from d3dx9_25.dll (April 2005), from the April 2005 SDK's import library.
-# (the repository carries its Include folder in toolchains/dxsdk-jun2010)
-if(EXISTS "${_samp_root}/toolchains/dxsdk-jun2010/Include/d3dx9.h")
-    set(SAMP_DXSDK_DIR "${_samp_root}/toolchains/dxsdk-jun2010" CACHE PATH "DirectX SDK with the D3DX9 headers")
-endif()
-set(SAMP_DXSDK_DIR "$ENV{DXSDK_DIR}" CACHE PATH "DirectX SDK with the D3DX9 headers")
-if(NOT SAMP_DXSDK_DIR AND EXISTS "C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Include/d3dx9.h")
-    set(SAMP_DXSDK_DIR "C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)" CACHE PATH
-        "DirectX SDK with the D3DX9 headers" FORCE)
-endif()
-file(TO_CMAKE_PATH "${SAMP_DXSDK_DIR}" _samp_dxsdk_dir)
-string(REGEX REPLACE "/$" "" _samp_dxsdk_dir "${_samp_dxsdk_dir}")
-if(NOT EXISTS "${_samp_dxsdk_dir}/Include/d3dx9.h")
-    message(FATAL_ERROR "Set SAMP_DXSDK_DIR to the DirectX SDK (June 2010).")
-endif()
-# dxguid.lib of the DirectX 9.0c SDK (April 2005), which the
-# 2003 linker reads.
-if(EXISTS "${_samp_root}/toolchains/dxsdk-apr2005/Lib/x86/dxguid.lib")
-    set(_samp_dxsdk_legacy "${_samp_root}/toolchains/dxsdk-apr2005")
+# The DirectX 9.0 SDK (April 2005) samp.dll was built with: its D3DX is
+# d3dx9_25.dll. Headers and x86 libraries, in toolchains/dxsdk-apr2005.
+if(EXISTS "${_samp_root}/toolchains/dxsdk-apr2005/Include/d3dx9.h")
+    set(_samp_dxsdk_dir "${_samp_root}/toolchains/dxsdk-apr2005")
 else()
-    set(_samp_dxsdk_legacy "${_samp_root}/../toolchains/dxsdk-apr2005")
+    set(_samp_dxsdk_dir "${_samp_root}/../toolchains/dxsdk-apr2005")
 endif()
-set(SAMP_DXSDK_LEGACY_DIR "${_samp_dxsdk_legacy}" CACHE PATH
-    "DirectX SDK (April 2005) with Lib/x86/dxguid.lib")
-get_filename_component(SAMP_DXSDK_LEGACY_DIR "${SAMP_DXSDK_LEGACY_DIR}" ABSOLUTE)
-if(NOT EXISTS "${SAMP_DXSDK_LEGACY_DIR}/Lib/x86/dxguid.lib")
-    message(FATAL_ERROR "Set SAMP_DXSDK_LEGACY_DIR to the DirectX SDK (April 2005).")
+set(SAMP_DXSDK_DIR "${_samp_dxsdk_dir}" CACHE PATH "DirectX SDK (April 2005) with Include and Lib/x86")
+get_filename_component(_samp_dxsdk_dir "${SAMP_DXSDK_DIR}" ABSOLUTE)
+if(NOT EXISTS "${_samp_dxsdk_dir}/Include/d3dx9.h" OR NOT EXISTS "${_samp_dxsdk_dir}/Lib/x86/dxguid.lib")
+    message(FATAL_ERROR "Set SAMP_DXSDK_DIR to the DirectX SDK (April 2005).")
 endif()
 
 # DXUtil and D3DUtil have ANSI and forced-header overrides in sa-mp.vcproj, so
@@ -185,8 +168,7 @@ add_library(samp_dxutil OBJECT
     "${_samp_root}/third_party/dxut/DXUtil.cpp"
 )
 target_include_directories(samp_dxutil PRIVATE
-    "${_samp_dxsdk_dir}/Include"
-    "${_samp_root}/third_party/ports/dxsdk-compat")
+    "${_samp_dxsdk_dir}/Include")
 target_compile_definitions(samp_dxutil PRIVATE
     WINDOWS_IGNORE_PACKING_MISMATCH _CRT_SECURE_NO_WARNINGS)
 target_compile_options(samp_dxutil PRIVATE /FIwindows.h /Zp1 /GR- /Ob2 /w)
@@ -207,8 +189,6 @@ target_include_directories(samp_client_settings INTERFACE
     "${_samp_root}/third_party/dxut"
     "${_samp_root}/third_party/bass"
     "${_samp_root}/third_party/detours"
-    # <dxerr9.h> of the old DirectX SDK.
-    "${_samp_root}/third_party/ports/dxsdk-compat"
     # netgame.cpp includes "ttmath/ttmathuint.h".
     "${_samp_root}/third_party"
 )
@@ -341,13 +321,13 @@ endforeach()
 # pulls them, between the bass and ws2_32 import libraries. detours.lib comes
 # in through detours.h's #pragma comment(lib), after the C runtime library.
 target_link_libraries(samp_client_dll PRIVATE
-    "${SAMP_DXSDK_LEGACY_DIR}/Lib/x86/d3dx9.lib"
+    "${_samp_dxsdk_dir}/Lib/x86/d3dx9.lib"
     samp_import_user32 samp_import_comctl32 samp_import_advapi32
     kernel32.lib
     samp_import_gdi32 samp_import_wsock32 samp_import_winmm samp_import_psapi
     "${_samp_root}/third_party/bass/bass.lib"
     # (dxguid's GUIDs precede curl's data in .rdata)
-    "${SAMP_DXSDK_LEGACY_DIR}/Lib/x86/dxguid.lib"
+    "${_samp_dxsdk_dir}/Lib/x86/dxguid.lib"
     samp::curl
     samp_import_ws2_32 samp_import_crypt32 samp_import_shell32 samp_import_dsound
     "${_samp_winsdk_lib}/um/x86/uuid.lib"

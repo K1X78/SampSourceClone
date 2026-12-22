@@ -15,7 +15,7 @@ set "EXPECTED=bccdb297464bd382625635be25585df07a8fa6668bc0015650708e3eb4ffcd4b"
 set "BUILD=build\vc71-cmake"
 
 if not exist "toolchains\vs2003\bin\cl.exe" (echo Visual C++ .NET 2003 was not found in toolchains\vs2003. See README.md, "Requirements". & exit /b 1)
-if not exist "toolchains\dxsdk-jun2010\Include\d3dx9.h" if not defined DXSDK_DIR (echo The DirectX SDK June 2010 was not found in toolchains\dxsdk-jun2010. See README.md, "Requirements". & exit /b 1)
+if not exist "toolchains\dxsdk-apr2005\Include\d3dx9.h" (echo The DirectX SDK April 2005 was not found in toolchains\dxsdk-apr2005. See README.md, "Requirements". & exit /b 1)
 if not exist "toolchains\dxsdk-apr2005\Lib\x86\dxguid.lib" (echo The DirectX SDK April 2005 was not found in toolchains\dxsdk-apr2005. See README.md, "Requirements". & exit /b 1)
 
 where cmake >nul 2>nul || call :find_vs_tools
