@@ -239,81 +239,31 @@ void CTextDraw::SetText(const char* text)
 }
 
 // 0x000b2c90
-extern "C" char asm_d_762a848c3c[];
-#pragma comment(linker, "/alternatename:_asm_d_762a848c3c=?g_textDrawTextures@@3PAPAXA") // @0x102a9400
-extern "C" void asm_f_51dca890c5();
-#pragma comment(linker, "/alternatename:_asm_f_51dca890c5=__ftol2")
-extern "C" void asm_f_b53e1daefb();
-#pragma comment(linker, "/alternatename:_asm_f_b53e1daefb=?GameDrawTextDrawTexture@@YAXPAXPAUTextDrawRect@@PAK@Z")
-__declspec(naked) void CTextDraw::Native0B2C90()
+void CTextDraw::Native0B2C90()
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x1c  ; sub esp, 0x1c
-    __asm _emit 0xdb __asm _emit 0x05 __asm _emit 0x44 __asm _emit 0x70 __asm _emit 0xc1 __asm _emit 0x00  ; fild dword ptr [0xc17044]
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x8b __asm _emit 0xf1  ; mov esi, ecx
-    __asm _emit 0x8a __asm _emit 0x86 __asm _emit 0xd1 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov al, byte ptr [esi + 0x9d1]
-    __asm _emit 0x84 __asm _emit 0xc0  ; test al, al
-    __asm _emit 0xd8 __asm _emit 0x0d __asm _emit 0x20 __asm _emit 0x95 __asm _emit 0x85 __asm _emit 0x00  ; fmul dword ptr [0x859520]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x04  ; fstp dword ptr [esp + 4]
-    __asm _emit 0xdb __asm _emit 0x05 __asm _emit 0x48 __asm _emit 0x70 __asm _emit 0xc1 __asm _emit 0x00  ; fild dword ptr [0xc17048]
-    __asm _emit 0xd8 __asm _emit 0x0d __asm _emit 0x24 __asm _emit 0x95 __asm _emit 0x85 __asm _emit 0x00  ; fmul dword ptr [0x859524]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x08  ; fstp dword ptr [esp + 8]
-    __asm _emit 0xd9 __asm _emit 0x86 __asm _emit 0x8b __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fld dword ptr [esi + 0x98b]
-    __asm _emit 0xd9 __asm _emit 0x86 __asm _emit 0x8f __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fld dword ptr [esi + 0x98f]
-    __asm _emit 0xd9 __asm _emit 0xc1  ; fld st(1)
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x04  ; fmul dword ptr [esp + 4]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x10  ; fstp dword ptr [esp + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; fld dword ptr [esp + 8]
-    __asm _emit 0xd8 __asm _emit 0xc9  ; fmul st(1)
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x1c  ; fstp dword ptr [esp + 0x1c]
-    __asm _emit 0xd9 __asm _emit 0xc9  ; fxch st(1)
-    __asm _emit 0xd8 __asm _emit 0x86 __asm _emit 0x72 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fadd dword ptr [esi + 0x972]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x04  ; fmul dword ptr [esp + 4]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x18  ; fstp dword ptr [esp + 0x18]
-    __asm _emit 0xd8 __asm _emit 0x86 __asm _emit 0x76 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fadd dword ptr [esi + 0x976]
-    __asm _emit 0xd8 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x08  ; fmul dword ptr [esp + 8]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x14  ; fstp dword ptr [esp + 0x14]
-    __asm _emit 0x74 __asm _emit 0x1c  ; je 0x100b2d1a
-    __asm _emit 0x8b __asm _emit 0x96 __asm _emit 0xa3 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [esi + 0x9a3]
-    __asm _emit 0x8d __asm _emit 0x86 __asm _emit 0xd2 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; lea eax, [esi + 0x9d2]
-    __asm _emit 0x50  ; push eax
-    __asm mov eax, dword ptr [edx*4 + asm_d_762a848c3c]  ; 8b049500942a10
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x14  ; lea ecx, [esp + 0x14]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xeb __asm _emit 0x1a  ; jmp 0x100b2d34
-    __asm _emit 0x8b __asm _emit 0x86 __asm _emit 0xa3 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov eax, dword ptr [esi + 0x9a3]
-    __asm _emit 0x8d __asm _emit 0x8e __asm _emit 0x6b __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; lea ecx, [esi + 0x96b]
-    __asm _emit 0x51  ; push ecx
-    __asm mov ecx, dword ptr [eax*4 + asm_d_762a848c3c]  ; 8b0c8500942a10
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x14  ; lea edx, [esp + 0x14]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x51  ; push ecx
-    __asm call asm_f_b53e1daefb
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; fld dword ptr [esp + 0x1c]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x0c  ; add esp, 0xc
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x04  ; fld dword ptr [esp + 4]
-    __asm _emit 0xd8 __asm _emit 0x8e __asm _emit 0x72 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fmul dword ptr [esi + 0x972]
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], eax
-    __asm _emit 0xda __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fiadd dword ptr [esp + 0xc]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc1 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c1], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x1c  ; fld dword ptr [esp + 0x1c]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc9 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c9], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0xd9 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08  ; fld dword ptr [esp + 8]
-    __asm _emit 0xd8 __asm _emit 0x8e __asm _emit 0x76 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; fmul dword ptr [esi + 0x976]
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], eax
-    __asm _emit 0xda __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; fiadd dword ptr [esp + 0xc]
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xc5 __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9c5], eax
-    __asm call asm_f_51dca890c5
-    __asm _emit 0x89 __asm _emit 0x86 __asm _emit 0xcd __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esi + 0x9cd], eax
-    __asm _emit 0xc6 __asm _emit 0x86 __asm _emit 0xbf __asm _emit 0x09 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x01  ; mov byte ptr [esi + 0x9bf], 1
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x1c  ; add esp, 0x1c
-    __asm _emit 0xc3  ; ret 
+    // GTA SA virtual addresses: screen size 0x00c17044/0x00c17048, HUD scale 0x00859520/0x00859524.
+    float scaleX = *(int*)0xc17044 * *(float*)0x859520;
+    float scaleY = *(int*)0xc17048 * *(float*)0x859524;
+    TextDrawRect rect;
+    float x = data.format.x, y = data.format.y;
+    rect.left = x * scaleX;
+    rect.top = y * scaleY;
+    rect.right = (x + data.format.lineWidth) * scaleX;
+    rect.bottom = (y + data.format.lineHeight) * scaleY;
+    // Native has no index validation here; out-of-bank adjacency is not established.
+    if (data.hovered)
+        GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], &rect, &data.hoverColor);
+    else
+        GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], &rect, &data.format.letterColor);
+    int left = (int)rect.left;
+    data.selectableRect.left = left;
+    float width = scaleX * data.format.lineWidth;
+    data.selectableRect.right = (int)(width + left);
+    int top = (int)rect.top;
+    data.selectableRect.top = top;
+    float height = scaleY * data.format.lineHeight;
+    data.selectableRect.bottom = (int)(height + top);
+    data.hasSelectableRect = 1;
 }
 
 // 0x000b2da0

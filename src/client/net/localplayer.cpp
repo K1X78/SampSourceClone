@@ -971,230 +971,69 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
 }
 
 // 0x00004300
-// 0x001178ac
-extern __declspec(selectany) const DWORD asm_d_531e0f308e = 0x428c0000;
-extern "C" char asm_d_6bb765ddf4[];
-#pragma comment(linker, "/alternatename:_asm_d_6bb765ddf4=?g_pNetGame@@3PAXA") // @0x102aca24
-extern "C" void asm_f_51c1764c2e();
-#pragma comment(linker, "/alternatename:_asm_f_51c1764c2e=?GameProcessLineOfSightRaw@@YAEPBUCVector@@0PAXPAPAXKKKKKKKK@Z")
-extern "C" void asm_f_91f22a0c04();
-#pragma comment(linker, "/alternatename:_asm_f_91f22a0c04=?FindInRay@CActorPool@@QAEGMPBUCVector@@0M@Z")
-extern "C" void asm_f_ce59fbd773();
-#pragma comment(linker, "/alternatename:_asm_f_ce59fbd773=?FindInRay@CPlayerPool@@QAEGMPBUCVector@@0M@Z")
-extern "C" void asm_f_d17de0f9ad();
-#pragma comment(linker, "/alternatename:_asm_f_d17de0f9ad=?FindInRay@CObjectPool@@QAEGMPBUCVector@@0@Z")
-extern "C" void asm_f_e067c015a0();
-#pragma comment(linker, "/alternatename:_asm_f_e067c015a0=?GetInternalAim@AimStuff@@YGPAUCameraAim@@XZ")
-extern "C" void asm_f_f1ca868dcf();
-#pragma comment(linker, "/alternatename:_asm_f_f1ca868dcf=?FindInRay@CVehiclePool@@QAEGMPBUCVector@@0M@Z")
-__declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
+bool CLocalPlayer::GetCameraTarget(WORD* targets)
 {
-    // Official instructions, transcribed (see tools: asmgen.py).
-    __asm _emit 0x83 __asm _emit 0xec __asm _emit 0x50  ; sub esp, 0x50
-    __asm _emit 0x56  ; push esi
-    __asm _emit 0x57  ; push edi
-    __asm call asm_f_e067c015a0
-    __asm _emit 0x8b __asm _emit 0xf0  ; mov esi, eax
-    __asm _emit 0xc7 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x08 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x00  ; mov dword ptr [esp + 8], 0
-    __asm _emit 0xd9 __asm _emit 0x06  ; fld dword ptr [esi]
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x0c  ; fadd dword ptr [esi + 0xc]
-    __asm _emit 0x8b __asm _emit 0x7c __asm _emit 0x24 __asm _emit 0x5c  ; mov edi, dword ptr [esp + 0x5c]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x20  ; fstp dword ptr [esp + 0x20]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x04  ; fld dword ptr [esi + 4]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x10  ; fadd dword ptr [esi + 0x10]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x38  ; fstp dword ptr [esp + 0x38]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x08  ; fld dword ptr [esi + 8]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; lea eax, [esp + 0x28]
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x14  ; fadd dword ptr [esi + 0x14]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x48  ; lea ecx, [esp + 0x48]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x48  ; fstp dword ptr [esp + 0x48]
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; lea edx, [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0x06  ; fld dword ptr [esi]
-    __asm _emit 0x52  ; push edx
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x44  ; lea eax, [esp + 0x44]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xd8 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x48  ; fadd dword ptr [esp + 0x48]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x3c  ; fstp dword ptr [esp + 0x3c]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x04  ; fld dword ptr [esi + 4]
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0xd8 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x4c  ; fadd dword ptr [esp + 0x4c]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x40  ; fstp dword ptr [esp + 0x40]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x08  ; fld dword ptr [esi + 8]
-    __asm _emit 0x66 __asm _emit 0xc7 __asm _emit 0x07 __asm _emit 0xff __asm _emit 0xff  ; mov word ptr [edi], 0xffff
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x66 __asm _emit 0xc7 __asm _emit 0x47 __asm _emit 0x02 __asm _emit 0xff __asm _emit 0xff  ; mov word ptr [edi + 2], 0xffff
-    __asm _emit 0x66 __asm _emit 0xc7 __asm _emit 0x47 __asm _emit 0x04 __asm _emit 0xff __asm _emit 0xff  ; mov word ptr [edi + 4], 0xffff
-    __asm _emit 0x66 __asm _emit 0xc7 __asm _emit 0x47 __asm _emit 0x06 __asm _emit 0xff __asm _emit 0xff  ; mov word ptr [edi + 6], 0xffff
-    __asm _emit 0xd8 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x50  ; fadd dword ptr [esp + 0x50]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x44  ; fstp dword ptr [esp + 0x44]
-    __asm _emit 0xd9 __asm _emit 0x06  ; fld dword ptr [esi]
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x0c  ; fadd dword ptr [esi + 0xc]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x3c  ; fstp dword ptr [esp + 0x3c]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x04  ; fld dword ptr [esi + 4]
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x10  ; fadd dword ptr [esi + 0x10]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x40  ; fstp dword ptr [esp + 0x40]
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x08  ; fld dword ptr [esi + 8]
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x14  ; fadd dword ptr [esi + 0x14]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x44  ; fstp dword ptr [esp + 0x44]
-    __asm call asm_f_51c1764c2e
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x38  ; mov eax, dword ptr [esp + 0x38]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x30  ; add esp, 0x30
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x18  ; je 0x100043f9
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x24  ; mov ecx, dword ptr [esp + 0x24]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; mov edx, dword ptr [esp + 0x28]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; mov eax, dword ptr [esp + 0x2c]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], edx
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], eax
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x91 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x4a __asm _emit 0x14  ; mov ecx, dword ptr [edx + 0x14]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x0c  ; lea eax, [esp + 0xc]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x1c  ; lea edx, [esp + 0x1c]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x20 __asm _emit 0x42  ; push 0x42200000
-    __asm call asm_f_d17de0f9ad
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xff __asm _emit 0xff  ; cmp ax, 0xffff
-    __asm _emit 0x74 __asm _emit 0x03  ; je 0x10004425
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0x07  ; mov word ptr [edi], ax
-    __asm _emit 0xd9 __asm _emit 0x06  ; fld dword ptr [esi]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x0c  ; fadd dword ptr [esi + 0xc]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x24  ; fstp dword ptr [esp + 0x24]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x04  ; fld dword ptr [esi + 4]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; lea eax, [esp + 0x28]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x48  ; lea ecx, [esp + 0x48]
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x10  ; fadd dword ptr [esi + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; lea edx, [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x38  ; fstp dword ptr [esp + 0x38]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x08  ; fld dword ptr [esi + 8]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x44  ; lea eax, [esp + 0x44]
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x14  ; fadd dword ptr [esi + 0x14]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x44  ; fstp dword ptr [esp + 0x44]
-    __asm call asm_f_51c1764c2e
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x38  ; mov eax, dword ptr [esp + 0x38]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x30  ; add esp, 0x30
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x18  ; je 0x100044a0
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x24  ; mov ecx, dword ptr [esp + 0x24]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; mov edx, dword ptr [esp + 0x28]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; mov eax, dword ptr [esp + 0x2c]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], edx
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], eax
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x91 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x4a __asm _emit 0x0c  ; mov ecx, dword ptr [edx + 0xc]
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x80 __asm _emit 0x3f  ; push 0x3f800000
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; lea eax, [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; lea edx, [esp + 0x20]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x20 __asm _emit 0x42  ; push 0x42200000
-    __asm call asm_f_f1ca868dcf
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xff __asm _emit 0xff  ; cmp ax, 0xffff
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x100044d2
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0x47 __asm _emit 0x02  ; mov word ptr [edi + 2], ax
-    __asm _emit 0xd9 __asm _emit 0x06  ; fld dword ptr [esi]
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x0c  ; fadd dword ptr [esi + 0xc]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0x6a __asm _emit 0x00  ; push 0
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x24  ; fstp dword ptr [esp + 0x24]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x04  ; fld dword ptr [esi + 4]
-    __asm _emit 0x6a __asm _emit 0x01  ; push 1
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x28  ; lea eax, [esp + 0x28]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x48  ; lea ecx, [esp + 0x48]
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x10  ; fadd dword ptr [esi + 0x10]
-    __asm _emit 0x51  ; push ecx
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x34  ; lea edx, [esp + 0x34]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x38  ; fstp dword ptr [esp + 0x38]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0xd9 __asm _emit 0x46 __asm _emit 0x08  ; fld dword ptr [esi + 8]
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x44  ; lea eax, [esp + 0x44]
-    __asm fmul dword ptr [asm_d_531e0f308e]  ; d80dac781110
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0xd8 __asm _emit 0x46 __asm _emit 0x14  ; fadd dword ptr [esi + 0x14]
-    __asm _emit 0xd9 __asm _emit 0x5c __asm _emit 0x24 __asm _emit 0x44  ; fstp dword ptr [esp + 0x44]
-    __asm call asm_f_51c1764c2e
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x38  ; mov eax, dword ptr [esp + 0x38]
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x30  ; add esp, 0x30
-    __asm _emit 0x85 __asm _emit 0xc0  ; test eax, eax
-    __asm _emit 0x74 __asm _emit 0x18  ; je 0x1000454d
-    __asm _emit 0x8b __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x24  ; mov ecx, dword ptr [esp + 0x24]
-    __asm _emit 0x8b __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x28  ; mov edx, dword ptr [esp + 0x28]
-    __asm _emit 0x8b __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x2c  ; mov eax, dword ptr [esp + 0x2c]
-    __asm _emit 0x89 __asm _emit 0x4c __asm _emit 0x24 __asm _emit 0x0c  ; mov dword ptr [esp + 0xc], ecx
-    __asm _emit 0x89 __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; mov dword ptr [esp + 0x10], edx
-    __asm _emit 0x89 __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x14  ; mov dword ptr [esp + 0x14], eax
-    __asm mov ecx, dword ptr [asm_d_6bb765ddf4]  ; 8b0d24ca2a10
-    __asm _emit 0x8b __asm _emit 0x91 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov edx, dword ptr [ecx + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x4a __asm _emit 0x08  ; mov ecx, dword ptr [edx + 8]
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x40 __asm _emit 0x3f  ; push 0x3f400000
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x10  ; lea eax, [esp + 0x10]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x20  ; lea edx, [esp + 0x20]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xa0 __asm _emit 0x41  ; push 0x41a00000
-    __asm call asm_f_ce59fbd773
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xff __asm _emit 0xff  ; cmp ax, 0xffff
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x1000457f
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0x47 __asm _emit 0x04  ; mov word ptr [edi + 4], ax
-    __asm mov eax, dword ptr [asm_d_6bb765ddf4]  ; a124ca2a10
-    __asm _emit 0x8b __asm _emit 0x88 __asm _emit 0xde __asm _emit 0x03 __asm _emit 0x00 __asm _emit 0x00  ; mov ecx, dword ptr [eax + 0x3de]
-    __asm _emit 0x8b __asm _emit 0x49 __asm _emit 0x04  ; mov ecx, dword ptr [ecx + 4]
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0x40 __asm _emit 0x3f  ; push 0x3f400000
-    __asm _emit 0x8d __asm _emit 0x54 __asm _emit 0x24 __asm _emit 0x10  ; lea edx, [esp + 0x10]
-    __asm _emit 0x52  ; push edx
-    __asm _emit 0x8d __asm _emit 0x44 __asm _emit 0x24 __asm _emit 0x20  ; lea eax, [esp + 0x20]
-    __asm _emit 0x50  ; push eax
-    __asm _emit 0x68 __asm _emit 0x00 __asm _emit 0x00 __asm _emit 0xa0 __asm _emit 0x41  ; push 0x41a00000
-    __asm call asm_f_91f22a0c04
-    __asm _emit 0x66 __asm _emit 0x3d __asm _emit 0xff __asm _emit 0xff  ; cmp ax, 0xffff
-    __asm _emit 0x74 __asm _emit 0x04  ; je 0x100045b0
-    __asm _emit 0x66 __asm _emit 0x89 __asm _emit 0x47 __asm _emit 0x06  ; mov word ptr [edi + 6], ax
-    __asm _emit 0x5f  ; pop edi
-    __asm _emit 0xb0 __asm _emit 0x01  ; mov al, 1
-    __asm _emit 0x5e  ; pop esi
-    __asm _emit 0x83 __asm _emit 0xc4 __asm _emit 0x50  ; add esp, 0x50
-    __asm _emit 0xc2 __asm _emit 0x04 __asm _emit 0x00  ; ret 4
+    CameraAim* aim = AimStuff::GetInternalAim();
+    void* entity = 0;
+    CVector origin, end;
+    // Each ray runs 70 units along the aim; the scaled offsets go through x, y and z.
+    float x, y, z;
+    BYTE collision[0x34];
+    origin.x = aim->front.x + aim->source.x;
+    origin.y = aim->front.y + aim->source.y;
+    origin.z = aim->front.z + aim->source.z;
+    end.x = aim->front.x * 70.0f + origin.x;
+    end.y = aim->front.y * 70.0f + origin.y;
+    end.z = aim->front.z * 70.0f + origin.z;
+    targets[0] = 0xffff;
+    targets[1] = 0xffff;
+    targets[2] = 0xffff;
+    targets[3] = 0xffff;
+    WORD id;
+    x = aim->front.x * 70.0f;
+    end.x = x + aim->source.x;
+    y = aim->front.y * 70.0f;
+    end.y = y + aim->source.y;
+    z = aim->front.z * 70.0f;
+    end.z = z + aim->source.z;
+    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
+    if (entity)
+        end = *(CVector*)collision;
+    CObjectPool* objects = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    id = objects->FindInRay(40.0f, &origin, &end);
+    if (id != 0xffff)
+        targets[0] = id;
+    x = aim->front.x * 70.0f;
+    end.x = x + aim->source.x;
+    y = aim->front.y * 70.0f;
+    end.y = y + aim->source.y;
+    z = aim->front.z * 70.0f;
+    end.z = z + aim->source.z;
+    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
+    if (entity)
+        end = *(CVector*)collision;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    id = vehicles->FindInRay(40.0f, &origin, &end, 1.0f);
+    if (id != 0xffff)
+        targets[1] = id;
+    x = aim->front.x * 70.0f;
+    end.x = x + aim->source.x;
+    y = aim->front.y * 70.0f;
+    end.y = y + aim->source.y;
+    z = aim->front.z * 70.0f;
+    end.z = z + aim->source.z;
+    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
+    if (entity)
+        end = *(CVector*)collision;
+    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    id = players->FindInRay(20.0f, &origin, &end, 0.75f);
+    if (id != 0xffff)
+        targets[2] = id;
+    CActorPool* actors = ((CNetGame*)g_pNetGame)->GetActorPool();
+    id = actors->FindInRay(20.0f, &origin, &end, 0.75f);
+    if (id != 0xffff)
+        targets[3] = id;
+    return true;
 }
 
 // 0x000045c0

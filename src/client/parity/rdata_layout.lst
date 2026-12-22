@@ -1485,7 +1485,7 @@ _kShortRepNextStates
 ??_C@_02GPIOPFAK@?$DO?$DO?$AA@
 ??_C@_02FODMEDOG@?$DM?$DM?$AA@
 ??_C@_01KMDKNFGN@?1?$AA@
-?asm_d_531e0f308e@@3KB
+__real@428c0000
 ?g_localVehicleDamageRpc@@3HB
 ?g_localSpawnRpc@@3HB
 ?g_localWastedRpc@@3HB
