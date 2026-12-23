@@ -32,15 +32,15 @@ FullyConnectedMesh::FullyConnectedMesh()
 	pw=0;
 }
 
-// 0x0002e020
-// 0x0002e0d0
+// 0x0002e560
+// 0x0002e610
 FullyConnectedMesh::~FullyConnectedMesh()
 {
 	if (pw)
 		delete [] pw;
 }
 
-// 0x0002e040
+// 0x0002e580
 void FullyConnectedMesh::Initialize(const char *password)
 {
 	if (pw)

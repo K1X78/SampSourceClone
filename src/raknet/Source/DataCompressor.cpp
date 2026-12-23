@@ -3,7 +3,7 @@
 #include <assert.h>
 #include <string.h> // Use string.h rather than memory.h for the PS3
 
-// 0x00025460
+// 0x000259a0
 void DataCompressor::Compress( unsigned char *userData, unsigned sizeInBytes, RakNet::BitStream * output )
 {
 	// Don't use this for small files as you will just make them bigger!
@@ -32,7 +32,7 @@ void DataCompressor::Compress( unsigned char *userData, unsigned sizeInBytes, Ra
 	output->SetWriteOffset(writeOffset2);
 }
 
-// 0x000255b0
+// 0x00025af0
 unsigned DataCompressor::DecompressAndAllocate( RakNet::BitStream * input, unsigned char **output )
 {
 	HuffmanEncodingTree tree;

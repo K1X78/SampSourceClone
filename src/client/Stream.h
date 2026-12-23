@@ -24,17 +24,17 @@ public:
         SeekEnd,
     };
 
-    // 0x00063e70
+    // 0x000643f0
     CAbstractStream() {}
 
-    // 0x00063e80
-    // 0x00063ee0 scalar deleting destructor
+    // 0x00064400
+    // 0x00064460 scalar deleting destructor
     virtual ~CAbstractStream() {}
 
     // samp.dll RVA: unknown (inline/pure-virtual or legacy helper; standalone native entry not established)
     virtual unsigned int Read(void* pbBuffer, int nNumberOfBytes) = 0;
 
-    // 0x00063e90
+    // 0x00064410
     virtual unsigned int Read(void* pbBuffer, int nElementSize, int nNumberOfElements)
     {
         return Read(pbBuffer, nNumberOfElements * nElementSize);
@@ -43,7 +43,7 @@ public:
     // samp.dll RVA: unknown (inline/pure-virtual or legacy helper; standalone native entry not established)
     virtual unsigned int Write(const void* pbBuffer, int nNumberOfBytes) = 0;
 
-    // 0x00063eb0
+    // 0x00064430
     virtual unsigned int Write(const void* pbBuffer, int nElementSize, int nNumberOfElements)
     {
         return Write(pbBuffer, nNumberOfElements * nElementSize);
@@ -52,7 +52,7 @@ public:
     // samp.dll RVA: unknown (inline/pure-virtual or legacy helper; standalone native entry not established)
     virtual void Seek(int nOffset, eSeek seekMode) = 0;
 
-    // 0x00063ed0
+    // 0x00064450
     virtual void Seek(int nOffset)
     {
         Seek(nOffset, SeekStart);
@@ -88,22 +88,22 @@ public:
         m_fiFile = NULL;
     }
 
-    // 0x00064bf0
+    // 0x00065170
     CFileStream(const char* szFilename, eType type, eMode mode)
     {
         m_fiFile = NULL;
         Open(szFilename, type, mode);
     }
 
-    // 0x00064d50
-    // 0x00064d30 scalar deleting destructor
+    // 0x000652d0
+    // 0x000652b0 scalar deleting destructor
     virtual ~CFileStream()
     {
         if (m_fiFile)
             Close();
     }
 
-    // 0x00063f00
+    // 0x00064480
     virtual bool Open(const char* szFilename, eType type, eMode mode)
     {
         if (m_fiFile)
@@ -147,13 +147,13 @@ public:
         return true;
     }
 
-    // 0x00064c50
+    // 0x000651d0
     virtual bool IsOpen()
     {
         return (m_fiFile != NULL);
     }
 
-    // 0x00064c60
+    // 0x000651e0
     virtual void Close()
     {
         if (m_fiFile)
@@ -163,31 +163,31 @@ public:
         }
     }
 
-    // 0x00064c80
+    // 0x00065200
     virtual unsigned int Read(void* pbBuffer, int nNumberOfBytes)
     {
         return (unsigned int)fread(pbBuffer, 1, nNumberOfBytes, m_fiFile);
     }
 
-    // 0x00064ca0
+    // 0x00065220
     virtual unsigned int Read(void* pbBuffer, int nElementSize, int nNumberOfElements)
     {
         return (unsigned int)fread(pbBuffer, nElementSize, nNumberOfElements, m_fiFile);
     }
 
-    // 0x00064cc0
+    // 0x00065240
     virtual unsigned int Write(const void* pbBuffer, int nNumberOfBytes)
     {
         return (unsigned int)fwrite(pbBuffer, 1, nNumberOfBytes, m_fiFile);
     }
 
-    // 0x00064ce0
+    // 0x00065260
     virtual unsigned int Write(const void* pbBuffer, int nElementSize, int nNumberOfElements)
     {
         return (unsigned int)fwrite(pbBuffer, nElementSize, nNumberOfElements, m_fiFile);
     }
 
-    // 0x00064d00
+    // 0x00065280
     virtual void Seek(int nOffset, eSeek seekMode)
     {
         int mode = 0;
@@ -207,7 +207,7 @@ public:
         fseek(m_fiFile, nOffset, seekMode);
     }
 
-    // 0x00064d20
+    // 0x000652a0
     virtual unsigned int Tell()
     {
         return (unsigned int)ftell(m_fiFile);
@@ -223,7 +223,7 @@ protected:
     bool m_bCopy;
 
 public:
-    // 0x00063fb0
+    // 0x00064530
     CMemoryStream(unsigned char* pbBuffer, unsigned int nLength, bool bCopy = true)
     {
         m_bCopy = bCopy;
@@ -241,8 +241,8 @@ public:
         }
     }
 
-    // 0x00064120
-    // 0x00064100 scalar deleting destructor
+    // 0x000646a0
+    // 0x00064680 scalar deleting destructor
     virtual ~CMemoryStream()
     {
         if (m_bCopy && m_pbBuffer)
@@ -251,7 +251,7 @@ public:
         }
     }
 
-    // 0x00064010
+    // 0x00064590
     virtual unsigned int Read(void* pbBuffer, int nNumberOfBytes)
     {
         if (m_nOffset + nNumberOfBytes > m_nLength)
@@ -263,7 +263,7 @@ public:
         return nNumberOfBytes;
     }
 
-    // 0x00064060
+    // 0x000645e0
     virtual unsigned int Write(const void* pbBuffer, int nNumberOfBytes)
     {
         if (m_nOffset + nNumberOfBytes > m_nLength)
@@ -275,7 +275,7 @@ public:
         return nNumberOfBytes;
     }
 
-    // 0x000640b0
+    // 0x00064630
     virtual void Seek(int nOffset, eSeek seekMode)
     {
         switch (seekMode)
@@ -295,7 +295,7 @@ public:
             m_nOffset = m_nLength;
     }
 
-    // 0x000640f0
+    // 0x00064670
     virtual unsigned int Tell()
     {
         return m_nOffset;

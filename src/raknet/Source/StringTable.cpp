@@ -6,25 +6,25 @@
 #include "StringCompressor.h"
 
 __declspec(selectany) StringTable* StringTable::instance=0;
-// 0x0015fa60
+// 0x00121a48
 __declspec(selectany) int StringTable::referenceCount=0;
 
-// 0x00054220
+// 0x00054760
 int StrAndBoolComp( char *const &key, const StrAndBool &data )
 {
 	return strcmp(key,(const char*)data.str);
 }
 
 
-// 0x00054790
+// 0x00054cd0
 StringTable::StringTable()
 {
 
 }
 
 
-// 0x000547a0
-// 0x00054860
+// 0x00054ce0
+// 0x00054da0
 StringTable::~StringTable()
 {
 	unsigned i;
@@ -36,7 +36,7 @@ StringTable::~StringTable()
 }
 
 
-// 0x00054820
+// 0x00054d60
 void StringTable::AddReference(void)
 {
 	if (++referenceCount==1)
@@ -45,7 +45,7 @@ void StringTable::AddReference(void)
 	}
 }
 
-// 0x00054880
+// 0x00054dc0
 void StringTable::RemoveReference(void)
 {
 	assert(referenceCount > 0);
@@ -66,7 +66,7 @@ StringTable* StringTable::Instance(void)
 	return instance;
 }
 
-// 0x000545a0
+// 0x00054ae0
 void StringTable::AddString(const char *str, bool copyString)
 {
 	StrAndBool sab;

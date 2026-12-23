@@ -27,7 +27,7 @@ class CVehiclePool
 {
 public:
     // Unchecked WORD index into the native unoccupied-sync owner table.
-    // 0x00002df0
+    // 0x00002dc0
     void SetUnoccupiedSyncOwner(WORD vehicle, WORD player) { unoccupiedSyncOwner[vehicle] = player; }
     // First native stack word unused; endpoints are the second and third words.
     WORD FindInLine(DWORD unused, const CVector* origin, const CVector* end);

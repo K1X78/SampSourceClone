@@ -14,7 +14,7 @@
 #pragma warning( push )
 #endif
 
-// 0x0004f970
+// 0x0004feb0
 Router::Router()
 {
 	graph=0;
@@ -22,8 +22,8 @@ Router::Router()
 	rakPeer=0;
 	DataStructures::OrderedList<unsigned char,unsigned char>::IMPLEMENT_DEFAULT_COMPARISON();
 }
-// 0x0004f9c0
-// 0x00037990
+// 0x0004ff00
+// 0x00037ed0
 Router::~Router()
 {
 }
@@ -66,7 +66,7 @@ bool Router::Send( const char *data, unsigned bitLength, PacketPriority priority
 	}
 	return false;	
 }
-// 0x00050d80
+// 0x000512c0
 bool Router::Send( char *data, unsigned bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, SystemAddressList *recipients )
 {
 	RakAssert(data);
@@ -100,7 +100,7 @@ bool Router::Send( char *data, unsigned bitLength, PacketPriority priority, Pack
 	SendTree(priority, reliability, orderingChannel, &tree, data, bitLength, &out, recipients);
 	return true;
 }
-// 0x0004f450
+// 0x0004f990
 void Router::SendTree(PacketPriority priority, PacketReliability reliability, char orderingChannel, DataStructures::Tree<ConnectionGraph::PlayerIdAndGroupId> *tree, const char *data, unsigned bitLength, RakNet::BitStream *out, SystemAddressList *recipients)
 {
 	unsigned outputOffset;
@@ -153,7 +153,7 @@ void Router::SendTree(PacketPriority priority, PacketReliability reliability, ch
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x0004fa40
+// 0x0004ff80
 PluginReceiveResult Router::OnReceive(RakPeerInterface *peer, Packet *packet)
 {
 	if (packet->data[0]==ID_ROUTE_AND_MULTICAST ||
@@ -336,7 +336,7 @@ void Router::OnCloseConnection(RakPeerInterface *peer, PlayerID playerId)
 {
 
 }
-// 0x0004edf0
+// 0x0004f330
 void Router::SerializePreorder(DataStructures::Tree<ConnectionGraph::PlayerIdAndGroupId> *tree, RakNet::BitStream *out, SystemAddressList *recipients) const
 {
 	unsigned i;

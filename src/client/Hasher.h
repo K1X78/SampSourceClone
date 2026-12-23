@@ -13,7 +13,7 @@
 class CHasher
 {
 private:
-    // 0x00140790
+    // 0x001027a8
     static DWORD ms_dwHashAlgorithm;
 
     HCRYPTHASH m_hCryptHash;

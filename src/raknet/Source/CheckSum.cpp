@@ -72,7 +72,7 @@ void CheckSum::Add ( unsigned short value )
 ****************************************************************************/
 
 
-// 0x0001fca0
+// 0x000201e0
 void CheckSum::Add ( unsigned char value )
 {
 	unsigned char cipher = (unsigned char)( value ^ ( r >> 8 ) );
@@ -93,7 +93,7 @@ void CheckSum::Add ( unsigned char value )
 ****************************************************************************/
 
 
-// 0x0001fce0
+// 0x00020220
 void CheckSum::Add ( unsigned char *b, unsigned int length )
 {
 	for ( unsigned int i = 0; i < length; i++ )

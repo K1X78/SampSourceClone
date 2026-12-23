@@ -7,11 +7,11 @@
 #include <string.h>
 
 typedef char MenuRpcOptions[(HIGH_PRIORITY == 1 && RELIABLE == 8) ? 1 : -1];
-// 0x001179c4
+// 0x000e5954
 extern __declspec(selectany) const int g_menuSelectedRpc = 132;
-// 0x001179c0
+// 0x000e5950
 extern __declspec(selectany) const int g_menuExitedRpc = 140;
-// 0x00007b40
+// 0x00007e60
 CMenuPool::CMenuPool()
 {
     for (BYTE i = 0; i < 128; ++i)
@@ -22,8 +22,8 @@ CMenuPool::CMenuPool()
     currentMenu = 128;
 }
 
-// 0x00007b90
-CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
+// 0x00007eb0
+CMenu* CMenuPool::Create(BYTE id, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
     if (menus[id])
     {
@@ -31,7 +31,7 @@ CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE colu
         menus[id] = 0;
     }
     active[id] = 0;
-    CMenu* menu = new CMenu(title, x, y, columns, width1, width2, interaction);
+    CMenu* menu = new CMenu(x, y, columns, width1, width2, interaction);
     if (menu)
     {
         active[id] = 1;
@@ -41,7 +41,7 @@ CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE colu
     return 0;
 }
 
-// 0x00007c60
+// 0x00007f70
 BOOL CMenuPool::Delete(BYTE id)
 {
     if (!active[id] || !menus[id])
@@ -52,7 +52,7 @@ BOOL CMenuPool::Delete(BYTE id)
     return TRUE;
 }
 
-// 0x00007cb0
+// 0x00007fc0
 void CMenuPool::Show(BYTE id)
 {
     if (id >= 128 || !active[id] || !menus[id])
@@ -64,7 +64,7 @@ void CMenuPool::Show(BYTE id)
     pendingClose = 0;
 }
 
-// 0x00007d10
+// 0x00008020
 void CMenuPool::Hide(BYTE id)
 {
     if (id >= 128 || currentMenu == 128 || !active[id] || !menus[id])
@@ -73,7 +73,7 @@ void CMenuPool::Hide(BYTE id)
     currentMenu = 128;
 }
 
-// 0x00007d50
+// 0x00008060
 char* CMenuPool::GetTextPointer(const char* suffix)
 {
     if (currentMenu == 128)
@@ -81,7 +81,7 @@ char* CMenuPool::GetTextPointer(const char* suffix)
     CMenu* menu = menus[currentMenu];
     if (!menu)
         return 0;
-    // Native string RVAs: HED 0x001179bc, RW1 0x001179b8, RW2 0x001179b4.
+    // Native string RVAs: HED 0x000e594c, RW1 0x000e5948, RW2 0x000e5944.
     if (!strcmp(suffix, "HED"))
         return menu->GetTitle();
     if (!strcmp(suffix, "RW1"))
@@ -90,16 +90,16 @@ char* CMenuPool::GetTextPointer(const char* suffix)
         return menu->GetColumnTitle(1);
     for (BYTE row = 0; row < 12; ++row)
     {
-        if (!strcmp(suffix, ((const char*)g_menuItemKeys) + row * 64 + 4))
+        if (!strcmp(suffix, &g_menuItemKeys[row * 2][4]))
             return menu->GetItem(0, row);
-        if (!strcmp(suffix, ((const char*)g_menuItemKeys) + row * 64 + 36))
+        if (!strcmp(suffix, &g_menuItemKeys[row * 2 + 1][4]))
             return menu->GetItem(1, row);
     }
     return 0;
 }
 
-// 0x00007eb0
-// 0x00008570 scalar deleting destructor
+// 0x000081c0
+// 0x00008880 scalar deleting destructor
 CMenuPool::~CMenuPool()
 {
     if (currentMenu != 128)
@@ -112,7 +112,7 @@ CMenuPool::~CMenuPool()
         }
 }
 
-// 0x00007ef0
+// 0x00008200
 void CMenuPool::Process()
 {
     if (currentMenu == 128)
@@ -142,5 +142,5 @@ void CMenuPool::Process()
     }
 }
 
-char g_menuItemKeys[24][32] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
+char g_menuItemKeys[24][MAX_MENU_TEXT + 1] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
                                             "SAMP006", "SAMP106", "SAMP007", "SAMP107", "SAMP008", "SAMP108", "SAMP009", "SAMP109", "SAMP010", "SAMP110", "SAMP011", "SAMP111"};

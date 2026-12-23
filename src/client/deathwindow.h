@@ -13,9 +13,9 @@ class CDeathWindow
 {
 public:
     // Raw initialization DWORD, without normalization.
-    // 0x0006c720
+    // 0x0006cce0
     BOOL AreAuxiliaryFontsInitialized();
-    // 0x00060d70
+    // 0x000612f0
     void ToggleEnabled() { enabled = !enabled; }
     ~CDeathWindow();
     void CreateAuxiliaryFonts();

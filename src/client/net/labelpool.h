@@ -17,7 +17,7 @@ class CLabelPool
 {
 public:
     // Returns the raw activity DWORD; out-of-range IDs return zero.
-    // 0x0000e3c0
+    // 0x0000e530
     DWORD IsActive(WORD id)
     {
         if (id >= 2048)

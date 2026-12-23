@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(samp_replica
     VERSION 0.1.0
-    DESCRIPTION "A byte-compatible reimplementation of SA-MP 0.3.DL"
+    DESCRIPTION "A byte-compatible reimplementation of SA-MP 0.3.7-R5"
     LANGUAGES C CXX
 )
 

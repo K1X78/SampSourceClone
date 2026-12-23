@@ -14,13 +14,13 @@ class CMenuPool
 
 public:
     // Native includes ID128, reading a DWORD at400 across the allocation edge.
-    // 0x000177b0
+    // 0x00017ca0
     DWORD GetActiveState(BYTE id);
     void Process();
     char* GetTextPointer(const char* suffix);
     CMenuPool();
     ~CMenuPool();
-    CMenu* Create(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
+    CMenu* Create(BYTE id, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
     BOOL Delete(BYTE id);
     void Show(BYTE id);
     void Hide(BYTE id);

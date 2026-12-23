@@ -108,8 +108,8 @@ namespace DataStructures
 
 	template<class KeyType, class DataType, int order>
 
-		// 0x00046c00
-		// 0x00028bc0
+		// 0x00047140
+		// 0x00029100
 		BPlusTree<KeyType, DataType, order>::BPlusTree ()
 	{
 		assert(order>1);
@@ -118,14 +118,14 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00048880
-		// 0x00029c80
+		// 0x00048dc0
+		// 0x0002a1c0
 		BPlusTree<KeyType, DataType, order>::~BPlusTree ()
 	{
 		Clear();
 	}
 	template<class KeyType, class DataType, int order>
-	// 0x00027ff0
+	// 0x00028530
 	bool BPlusTree<KeyType, DataType, order>::Get(const KeyType key, DataType &out) const
 	{
 		if (root==0)
@@ -143,8 +143,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-	// 0x000445d0
-	// 0x00027290
+	// 0x00044b10
+	// 0x000277d0
 	void BPlusTree<KeyType, DataType, order>::DeleteFromPageAtIndex(const int index, Page<KeyType, DataType, order> *cur)
 	{
 		int i;
@@ -171,8 +171,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-	// 0x000478d0
-	// 0x000293e0
+	// 0x00047e10
+	// 0x00029920
 	bool BPlusTree<KeyType, DataType, order>::Delete(const KeyType key, DataType &out)
 	{
 		if (root==0)
@@ -215,8 +215,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-	// 0x000470c0
-	// 0x00028ff0
+	// 0x00047600
+	// 0x00029530
 	bool BPlusTree<KeyType, DataType, order>::FindDeleteRebalance(const KeyType key, Page<KeyType, DataType, order> *cur, bool *underflow, KeyType rightRootKey, ReturnAction *returnAction, DataType &out)
 	{
 		// Get index of child to follow.
@@ -293,8 +293,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-	// 0x000462e0
-	// 0x000287a0
+	// 0x00046820
+	// 0x00028ce0
 	bool BPlusTree<KeyType, DataType, order>::FixUnderflow(int branchIndex, Page<KeyType, DataType, order> *cur, KeyType rightRootKey, ReturnAction *returnAction)
 	{
 		// Borrow from a neighbor that has excess.
@@ -476,8 +476,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00044e50
-		// 0x00027960
+		// 0x00045390
+		// 0x00027ea0
 		void BPlusTree<KeyType, DataType, order>::ShiftNodeRight(Page<KeyType, DataType, order> *cur)
 	{
 		int i;
@@ -498,8 +498,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00044dd0
-		// 0x000278e0
+		// 0x00045310
+		// 0x00027e20
 		void BPlusTree<KeyType, DataType, order>::ShiftNodeLeft(Page<KeyType, DataType, order> *cur)
 	{
 		int i;
@@ -519,8 +519,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-	// 0x00045ef0
-	// 0x000283c0
+	// 0x00046430
+	// 0x00028900
 	Page<KeyType, DataType, order>* BPlusTree<KeyType, DataType, order>::InsertIntoNode(const KeyType key, const DataType &leafData, int insertionIndex, Page<KeyType, DataType, order> *nodeData, Page<KeyType, DataType, order> *cur, ReturnAction* returnAction)
 	{
 		int i;
@@ -661,8 +661,8 @@ namespace DataStructures
 
 	template<class KeyType, class DataType, int order>
 
-	// 0x00027510
-	// 0x000449a0
+	// 0x00027a50
+	// 0x00044ee0
 	bool BPlusTree<KeyType, DataType, order>::CanRotateLeft(Page<KeyType, DataType, order> *cur, int childIndex)
 	{
 		return childIndex>0 && cur->children[childIndex-1]->size<order;
@@ -670,8 +670,8 @@ namespace DataStructures
 
 	template<class KeyType, class DataType, int order>
 
-	// 0x00044aa0
-	// 0x000275f0
+	// 0x00044fe0
+	// 0x00027b30
 	void BPlusTree<KeyType, DataType, order>::RotateLeft(Page<KeyType, DataType, order> *cur, int childIndex, ReturnAction *returnAction)
 	{
 		Page<KeyType, DataType, order> *dest = cur->children[childIndex-1];
@@ -692,8 +692,8 @@ namespace DataStructures
 
 	template<class KeyType, class DataType, int order>
 
-	// 0x00027540
-	// 0x000449d0
+	// 0x00027a80
+	// 0x00044f10
 	bool BPlusTree<KeyType, DataType, order>::CanRotateRight(Page<KeyType, DataType, order> *cur, int childIndex)
 	{
 		return childIndex < cur->size && cur->children[childIndex+1]->size<order;
@@ -701,8 +701,8 @@ namespace DataStructures
 
 	template<class KeyType, class DataType, int order>
 
-	// 0x00044a00
-	// 0x00027570
+	// 0x00044f40
+	// 0x00027ab0
 	void BPlusTree<KeyType, DataType, order>::RotateRight(Page<KeyType, DataType, order> *cur, int childIndex, ReturnAction *returnAction)
 	{
 		Page<KeyType, DataType, order> *dest = cur->children[childIndex+1];
@@ -722,7 +722,7 @@ namespace DataStructures
 		returnAction->key2=dest->keys[0];
 	}
 	template<class KeyType, class DataType, int order>
-		// 0x00027370
+		// 0x000278b0
 		Page<KeyType, DataType, order>* BPlusTree<KeyType, DataType, order>::GetLeafFromKey(const KeyType key) const
 	{
 		Page<KeyType, DataType, order>* cur = root;
@@ -739,8 +739,8 @@ namespace DataStructures
 
 	template<class KeyType, class DataType, int order>
 
-	// 0x00046e40
-	// 0x00028d90
+	// 0x00047380
+	// 0x000292d0
 	Page<KeyType, DataType, order>* BPlusTree<KeyType, DataType, order>::InsertBranchDown(const KeyType key, const DataType &data,Page<KeyType, DataType, order> *cur, ReturnAction *returnAction, bool *success)
 	{
 		int childIndex;
@@ -850,8 +850,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x000479b0
-		// 0x000294e0
+		// 0x00047ef0
+		// 0x00029a20
 		bool BPlusTree<KeyType, DataType, order>::Insert(const KeyType key, const DataType &data)
 	{
 		if (root==0)
@@ -901,7 +901,7 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-	// 0x00046c20 thunk to 0x00045b80
+	// 0x00047160 thunk to 0x000460c0
 	void BPlusTree<KeyType, DataType, order>::Preallocate(const int size)
 	{
 		pagePool.Preallocate(size);
@@ -916,8 +916,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00047aa0
-		// 0x000295d0
+		// 0x00047fe0
+		// 0x00029b10
 		void BPlusTree<KeyType, DataType, order>::Clear(void)
 	{
 		if (root)
@@ -929,8 +929,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00045870
-		// 0x00028040
+		// 0x00045db0
+		// 0x00028580
 		unsigned BPlusTree<KeyType, DataType, order>::Size(void) const
 	{
 		int count=0;
@@ -943,7 +943,7 @@ namespace DataStructures
 		return count;
 	}
 	template<class KeyType, class DataType, int order>
-		// 0x00043e20
+		// 0x00044360
 
 		bool BPlusTree<KeyType, DataType, order>::IsEmpty(void) const
 	{
@@ -951,8 +951,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00044660
-		// 0x00027310
+		// 0x00044ba0
+		// 0x00027850
 		bool BPlusTree<KeyType, DataType, order>::GetIndexOf(const KeyType key, Page<KeyType, DataType, order> *page, int *out) const
 	{
 		assert(page->size>0);
@@ -987,8 +987,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x00046d40
-		// 0x00028c90
+		// 0x00047280
+		// 0x000291d0
 		void BPlusTree<KeyType, DataType, order>::FreePages(void)
 	{
 		DataStructures::Queue<DataStructures::Page<KeyType, DataType, order> *> queue;
@@ -1009,8 +1009,8 @@ namespace DataStructures
 	}
 	template<class KeyType, class DataType, int order>
 
-		// 0x000445c0
-		// 0x00027060
+		// 0x00044b00
+		// 0x000275a0
 		Page<KeyType, DataType, order> *BPlusTree<KeyType, DataType, order>::GetListHead(void) const
 	{
 		return leftmostLeaf;
@@ -1034,7 +1034,7 @@ namespace DataStructures
 		}
 	}
 	template<class KeyType, class DataType, int order>
-		// 0x00027070
+		// 0x000275b0
 		void BPlusTree<KeyType, DataType, order>::ForEachData(void (*func)(DataType input, int index))
 	{
 		int count=0,i;

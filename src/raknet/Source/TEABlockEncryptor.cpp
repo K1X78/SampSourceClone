@@ -7,11 +7,11 @@
 #define TEA_ROUNDS 32
 #define TEA_XOR_MASK 0x5E94A3CF
 
-// 0x00140220
+// 0x00102238
 unsigned int TEABlockEncryptor::initObsDelta = (0x9E3779B9 ^ TEA_XOR_MASK);
 
 
-// 0x00056410
+// 0x00056950
 TEABlockEncryptor::TEABlockEncryptor()
 {
     initDelta = initObsDelta ^ TEA_XOR_MASK;
@@ -20,21 +20,21 @@ TEABlockEncryptor::TEABlockEncryptor()
 }
 
 
-// 0x00056440
+// 0x00056980
 TEABlockEncryptor::~TEABlockEncryptor()
 {
     // for samp compatibility: non-virtual destructor
 }
 
 
-// 0x00056450
+// 0x00056990
 bool TEABlockEncryptor::IsKeySet(void) const
 {
     return keySet;
 }
 
 
-// 0x00056460
+// 0x000569a0
 void TEABlockEncryptor::SetKey(const unsigned char key[16])
 {
     // for samp compatibility: preserve the no-op assignment
@@ -43,14 +43,14 @@ void TEABlockEncryptor::SetKey(const unsigned char key[16])
 }
 
 
-// 0x00056470
+// 0x000569b0
 void TEABlockEncryptor::UnsetKey(void)
 {
     keySet = false;
 }
 
 
-// 0x00056790
+// 0x00056cd0
 void TEABlockEncryptor::Encrypt(unsigned char* input, int inputLength, unsigned char* output, int* outputLength)
 {
     unsigned char checkSum;
@@ -102,7 +102,7 @@ void TEABlockEncryptor::Encrypt(unsigned char* input, int inputLength, unsigned 
 }
 
 
-// 0x000568a0
+// 0x00056de0
 bool TEABlockEncryptor::Decrypt(unsigned char* input, int inputLength, unsigned char* output, int* outputLength)
 {
     unsigned char checkSum;
@@ -146,7 +146,7 @@ bool TEABlockEncryptor::Decrypt(unsigned char* input, int inputLength, unsigned 
 }
 
 
-// 0x00056480
+// 0x000569c0
 void TEABlockEncryptor::EncryptBlock(unsigned int& V0, unsigned int& V1)
 {
     unsigned int sum = 0;
@@ -160,7 +160,7 @@ void TEABlockEncryptor::EncryptBlock(unsigned int& V0, unsigned int& V1)
 }
 
 
-// 0x00056600
+// 0x00056b40
 void TEABlockEncryptor::DecryptBlock(unsigned int& V0, unsigned int& V1)
 {
     unsigned int sum = initSum;

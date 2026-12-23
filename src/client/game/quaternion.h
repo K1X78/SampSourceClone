@@ -32,9 +32,6 @@ extern const float g_quaternionOppositeThreshold;
 
 // Shared original double1 storage from ped code.
 extern const double g_pedParachuteOne;
-// Native double scalar helper; saturation intentionally uses FSIN, not copysign.
-void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double* roll, double* pitch, double* yaw);
-
 // No near-opposite fallback; input snapshot precedes output and normalization.
 void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, const CVector* to);
 

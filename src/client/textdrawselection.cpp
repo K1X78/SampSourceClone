@@ -7,10 +7,10 @@
 #include "BitStream.h"
 #include "RakClientInterface.h"
 typedef char TextDrawClickRpcOptions[(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9) ? 1 : -1];
-// 0x001182f8
+// 0x000e6274
 extern __declspec(selectany) const int g_textDrawClickRpc = 83;
 
-// 0x00070d50
+// 0x000712b0
 void CTextDrawSelection::ResetTextDraws()
 {
     if (!g_pNetGame)
@@ -26,7 +26,7 @@ void CTextDrawSelection::ResetTextDraws()
     }
 }
 
-// 0x00070db0
+// 0x00071310
 void CTextDrawSelection::UpdateHovered()
 {
     // GTA SA VA: 0x00c97c1c (game window handle, outside samp.dll).
@@ -56,7 +56,7 @@ void CTextDrawSelection::UpdateHovered()
     }
 }
 
-// 0x00070eb0
+// 0x00071410
 void CTextDrawSelection::Process()
 {
     if (!enabled)
@@ -66,7 +66,7 @@ void CTextDrawSelection::Process()
     UpdateHovered();
 }
 
-// 0x00070ee0
+// 0x00071440
 void CTextDrawSelection::Enable(DWORD color)
 {
     enabled = 1;
@@ -74,7 +74,7 @@ void CTextDrawSelection::Enable(DWORD color)
     hoveredId = 0xffff;
 }
 
-// 0x00070f20
+// 0x00071480
 void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
@@ -82,7 +82,7 @@ void CTextDrawSelection::SendNotification()
     g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_textDrawClickRpc), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
-// 0x00070fc0
+// 0x00071520
 void CTextDrawSelection::Disable()
 {
     enabled = 0;
@@ -97,7 +97,7 @@ void CTextDrawSelection::Disable()
     ResetTextDraws();
 }
 
-// 0x00071010
+// 0x00071570
 BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM, LPARAM)
 {
     if (enabled && message == WM_LBUTTONUP)

@@ -33,78 +33,78 @@
 #include "Router.h"
 #include "ConnectionGraph.h"
 
-// 0x00037370
+// 0x000378b0
 RakClientInterface* RakNetworkFactory::GetRakClientInterface( void )
 {
 	return new RakClient;
 }
 
-// 0x000373e0
+// 0x00037920
 RakServerInterface* RakNetworkFactory::GetRakServerInterface( void )
 {
 	return new RakServer;
 }
-// 0x00037440
+// 0x00037980
 RakPeerInterface* RakNetworkFactory::GetRakPeerInterface( void )
 {
 	return new RakPeer;
 }
-// 0x000374a0
+// 0x000379e0
 ConsoleServer* RakNetworkFactory::GetConsoleServer( void )
 {
 	return new ConsoleServer;
 }
-// 0x00037500
+// 0x00037a40
 ReplicaManager* RakNetworkFactory::GetReplicaManager( void )
 {
 	return new ReplicaManager;
 }
-// 0x00037560
+// 0x00037aa0
 LogCommandParser* RakNetworkFactory::GetLogCommandParser( void )
 {
 	return new LogCommandParser;
 }
-// 0x000375c0
+// 0x00037b00
 PacketLogger* RakNetworkFactory::GetPacketLogger( void )
 {
 	return new PacketLogger;
 }
-// 0x00037620
+// 0x00037b60
 RakNetCommandParser* RakNetworkFactory::GetRakNetCommandParser( void )
 {
 	return new RakNetCommandParser;
 }
-// 0x00037680
+// 0x00037bc0
 RakNetTransport* RakNetworkFactory::GetRakNetTransport( void )
 {
 	return new RakNetTransport;
 }
-// 0x000376e0
+// 0x00037c20
 TelnetTransport* RakNetworkFactory::GetTelnetTransport( void )
 {
 	return new TelnetTransport;
 }
-// 0x00037740
+// 0x00037c80
 PacketConsoleLogger* RakNetworkFactory::GetPacketConsoleLogger( void )
 {
 	return new PacketConsoleLogger;
 }
-// 0x000379d0
+// 0x00037f10
 PacketFileLogger* RakNetworkFactory::GetPacketFileLogger( void )
 {
 	return new PacketFileLogger;
 }
-// 0x000377c0
+// 0x00037d00
 Router* RakNetworkFactory::GetRouter( void )
 {
 	return new Router;
 }
-// 0x00037820
+// 0x00037d60
 ConnectionGraph* RakNetworkFactory::GetConnectionGraph( void )
 {
 	return new ConnectionGraph;
 }
-// 0x00037880
+// 0x00037dc0
 void RakNetworkFactory::DestroyRakClientInterface( RakClientInterface* i )
 {
 	delete ( RakClient* ) i;
@@ -114,12 +114,12 @@ void RakNetworkFactory::DestroyRakServerInterface( RakServerInterface* i )
 {
 	delete ( RakServer* ) i;
 }
-// 0x000378b0
+// 0x00037df0
 void RakNetworkFactory::DestroyRakPeerInterface( RakPeerInterface* i )
 {
 	delete ( RakPeer* ) i;
 }
-// 0x00037a20
+// 0x00037f60
 void RakNetworkFactory::DestroyConsoleServer( ConsoleServer* i)
 {
 	delete ( ConsoleServer* ) i;

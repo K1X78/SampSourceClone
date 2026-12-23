@@ -1,5 +1,6 @@
 #include "main.h"
 #include "chatwindow.h"
+#include "game/vehicle.h"
 #include "NetworkTypes.h"
 // 0x002a93f0
 __declspec(selectany) CRunningScript* g_scriptThread;
@@ -11,18 +12,25 @@ __declspec(selectany) DWORD* g_scriptVariables[18];
 __declspec(selectany) DWORD g_scriptLastOpcode;
 // 0x002a93f8
 __declspec(selectany) BOOL g_scriptLocalDebug;
-// 0x00155390
+// 0x001173b8
 ScriptCommandProcessorAddress g_scriptProcessOneCommand = {0x00469EB0};
-// 0x00163a70
+// 0x00125a58
 __declspec(selectany) int g_gameExceptionCount;
 
-// 0x00060470
+// 0x000609b0
 int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning)
 {
     if (g_pChat)
     {
         if (!strcmp(warning, "opcode"))
+        {
+            if (g_scriptLastOpcode == 0x6E7)
+            {
+                g_pChat->AddDebugMessage("Warning(add_car_component %u): Exception 0x%X at 0x%X", g_vehicleLastComponent, code, pointers->ContextRecord->Eip);
+                return EXCEPTION_EXECUTE_HANDLER;
+            }
             g_pChat->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", g_scriptLastOpcode, code, pointers->ContextRecord->Eip);
+        }
         else
             g_pChat->AddDebugMessage("Warning(%s): Exception 0x%X at 0x%X", warning, code, pointers->ContextRecord->Eip);
     }
@@ -34,7 +42,7 @@ int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, cons
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-// 0x000b1ed0
+// 0x000b22d0
 DWORD Scripting::ExecBuffer()
 {
     g_scriptLocalDebug = TRUE;
@@ -50,7 +58,7 @@ DWORD Scripting::ExecBuffer()
     g_scriptLocalDebug = FALSE;
 }
 
-// 0x000b1f10
+// 0x000b2310
 DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
 {
     va_list args;
@@ -136,7 +144,7 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
     return result;
 }
 
-// 0x000b2150
+// 0x000b2550
 void Scripting::Initialize()
 {
     g_scriptThread = (CRunningScript*)operator new(sizeof(CRunningScript));

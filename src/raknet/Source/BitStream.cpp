@@ -52,7 +52,7 @@ using namespace RakNet;
 #endif
 
 
-// 0x0001f1f0
+// 0x0001f730
 BitStream::BitStream()
 {
 	numberOfBitsUsed = 0;
@@ -92,7 +92,7 @@ BitStream::BitStream( int initialBytesToAllocate )
 }
 
 
-// 0x0001f280
+// 0x0001f7c0
 BitStream::BitStream( unsigned char* _data, unsigned int lengthInBytes, bool _copyData )
 {
 	numberOfBitsUsed = lengthInBytes << 3;
@@ -126,7 +126,7 @@ BitStream::BitStream( unsigned char* _data, unsigned int lengthInBytes, bool _co
 }
 
 // for samp compatibility
-// 0x0001f300
+// 0x0001f840
 BitStream::BitStream( char* _dataC, unsigned int lengthInBytes, bool _copyData )
 {
 	unsigned char* _data = reinterpret_cast<unsigned char*>(_dataC);
@@ -171,8 +171,8 @@ void BitStream::SetNumberOfBitsAllocated( const unsigned int lengthInBits )
 }
 
 
-// 0x0001f390
-// 0x00049ee0
+// 0x0001f8d0
+// 0x0004a420
 BitStream::~BitStream()
 {
 	if ( copyData && numberOfBitsAllocated > BITSTREAM_STACK_ALLOCATION_SIZE << 3)
@@ -180,7 +180,7 @@ BitStream::~BitStream()
 }
 
 
-// 0x0001f3b0
+// 0x0001f8f0
 void BitStream::Reset( void )
 {
 	// Note:  Do NOT reallocate memory because BitStream is used
@@ -295,7 +295,7 @@ void BitStream::ResetReadPointer( void )
 
 // Sets the write pointer back to the beginning of your data.
 
-// 0x0001f3d0
+// 0x0001f910
 void BitStream::ResetWritePointer( void )
 {
 	numberOfBitsUsed = 0;
@@ -316,7 +316,7 @@ void BitStream::Write0( void )
 
 // Write a 1
 
-// 0x0001f9f0
+// 0x0001ff30
 void BitStream::Write1( void )
 {
 	AddBitsAndReallocate( 1 );
@@ -650,7 +650,7 @@ bool BitStream::ReadCompressed( unsigned char* output,
 
 // Reallocates (if necessary) in preparation of writing numberOfBitsToWrite
 
-// 0x0001f630
+// 0x0001fb70
 void BitStream::AddBitsAndReallocate( const int numberOfBitsToWrite )
 {
 	if (numberOfBitsToWrite <= 0)
@@ -739,7 +739,7 @@ void BitStream::PrintBits( void ) const
 // Exposes the data for you to look at, like PrintBits does.
 // Data will point to the stream.  Returns the length in bits of the stream.
 
-// 0x0001f770
+// 0x0001fcb0
 int BitStream::CopyData( unsigned char** _data ) const
 {
 #ifdef _DEBUG
@@ -753,7 +753,7 @@ int BitStream::CopyData( unsigned char** _data ) const
 
 // Ignore data we don't intend to read
 
-// 0x0001f7b0
+// 0x0001fcf0
 void BitStream::IgnoreBits( const int numberOfBits )
 {
 	readOffset += numberOfBits;
@@ -761,8 +761,8 @@ void BitStream::IgnoreBits( const int numberOfBits )
 
 // Move the write pointer to a position on the array.  Dangerous if you don't know what you are doing!
 
-// 0x0001f7c0
-// 0x00038db0
+// 0x0001fd00
+// 0x000392f0
 void BitStream::SetWriteOffset( const int offset )
 {
 	numberOfBitsUsed = offset;
@@ -812,7 +812,7 @@ unsigned char* BitStream::GetData( void ) const
 
 */
 // If we used the constructor version with copy data off, this makes sure it is set to on and the data pointed to is copied.
-// 0x0001f7d0
+// 0x0001fd10
 void BitStream::AssertCopyData( void )
 {
 	if ( copyData == false )

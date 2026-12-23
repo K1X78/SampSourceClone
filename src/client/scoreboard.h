@@ -25,7 +25,7 @@ public:
     DWORD unknown3c;
     int sortMode;
     CScoreboard(IDirect3DDevice9* device);
-    // 0x0001e250
+    // 0x0001e790
     BOOL IsEnabled() { return enabled; }
     void Recalc();
     void GetRect(RECT* rect);

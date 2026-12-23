@@ -2,7 +2,7 @@
 #define SAMP_ACTOR_H
 #include "game/entity.h"
 #pragma pack(push, 1)
-// samp.dll vtable RVA: 0x0011e318
+// samp.dll vtable RVA: 0x000ec2f0
 class CActor : public CEntity
 {
     friend class CActorPool;
@@ -11,7 +11,7 @@ class CActor : public CEntity
     BYTE invulnerable;
 
 public:
-    // 0x0000e280
+    // 0x0000e3f0
     GtaPed* GetGamePed() { return m_pGamePed; }
     // Five native stack DWORDs; scalar coordinates preserve the 20-byte ABI.
     CActor(int model, float x, float y, float z, float heading);

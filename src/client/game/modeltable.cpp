@@ -1440,18 +1440,18 @@ void __stdcall GamePublishPedClump(int model, void* clump);
 void __stdcall GameSetModelTxd(int model, int index);
 void* __cdecl GameCreateCollisionModel();
 BOOL __cdecl GameLoadCollisionData(const void* data, DWORD available, void* collision);
-// 0x001e0448
+// 0x001a25b0
 __declspec(selectany) DWORD g_gameLoadingCustomModel;
-// 0x0011edc8
+// 0x000eccd0
 extern __declspec(selectany) const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
-// 0x0011ed9c
+// 0x000ecca4
 extern __declspec(selectany) const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
-// 0x0011ed68
+// 0x000ecc70
 extern __declspec(selectany) const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
-// 0x001e0444
+// 0x001a25ac
 extern __declspec(selectany) DWORD g_gameUseCustomModelInfo = 0;
 
-// 0x000a7560
+// 0x000a7970
 BOOL GamePatchModelInfoReferences()
 {
     for (int i = 0; i != 707; ++i)
@@ -1486,7 +1486,7 @@ BOOL GamePatchModelInfoReferences()
     return TRUE;
 }
 
-// 0x000a75f0
+// 0x000a7a00
 BOOL GameInitializeCustomModelInfo()
 {
     // Native clears65535 DWORDs starting at1A0448, ending before enable1E0444.
@@ -1498,7 +1498,7 @@ BOOL GameInitializeCustomModelInfo()
     return TRUE;
 }
 
-// 0x000a7630
+// 0x000a7a40
 void* __stdcall GameGetModelInfo(int model)
 {
     if (g_gameUseCustomModelInfo)
@@ -1508,7 +1508,7 @@ void* __stdcall GameGetModelInfo(int model)
     return 0;
 }
 
-// 0x000a7670
+// 0x000a7a80
 void* GameClonePedModelInfo(int base, int model)
 {
     void* copy = calloc(0x44, 1);
@@ -1523,7 +1523,7 @@ void* GameClonePedModelInfo(int base, int model)
     return 0;
 }
 
-// 0x000a76c0
+// 0x000a7ad0
 void* GameCloneObjectModelInfo(int base, int model)
 {
     void* existing = g_gameModelInfoTable[model];
@@ -1540,7 +1540,7 @@ void* GameCloneObjectModelInfo(int base, int model)
     return 0;
 }
 
-// 0x000a7720
+// 0x000a7b30
 void GameFreeModelInfo(int model)
 {
     void* info = g_gameModelInfoTable[model];
@@ -1551,7 +1551,7 @@ void GameFreeModelInfo(int model)
     }
 }
 
-// 0x000a7750
+// 0x000a7b60
 bool GameAttachModelTxd(int model, const char* name, const char* path)
 {
     int index = GameTxdFind(name);
@@ -1573,7 +1573,7 @@ bool GameAttachModelTxd(int model, const char* name, const char* path)
     return true;
 }
 
-// 0x000a77c0
+// 0x000a7bd0
 BOOL GameRegisterCustomPed(int base, int model, const char* name, const char* dff, const char* txd)
 {
     if (GameClonePedModelInfo(base, model) && GameAttachModelTxd(model, name, txd))
@@ -1588,7 +1588,7 @@ BOOL GameRegisterCustomPed(int base, int model, const char* name, const char* df
     return FALSE;
 }
 
-// 0x000a7820
+// 0x000a7c30
 BOOL GameRegisterCustomObject(int base, int model, const char* name, const char* dff, const char* txd)
 {
     g_gameLoadingCustomModel = model;
@@ -1610,7 +1610,7 @@ BOOL GameRegisterCustomObject(int base, int model, const char* name, const char*
     return FALSE;
 }
 
-// 0x000a78b0
+// 0x000a7cc0
 DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
 {
     if (length > 0x40000)
@@ -1642,7 +1642,7 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
     return 0;
 }
 
-// 0x000a7980
+// 0x000a7d90
 void GameRegisterCustomCollisionPlugin()
 {
     GameRwRegisterClumpPlugin(0x253f2ff);

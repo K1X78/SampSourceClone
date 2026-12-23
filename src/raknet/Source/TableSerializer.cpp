@@ -3,7 +3,7 @@
 #include "BitStream.h"
 #include "StringCompressor.h"
 
-// 0x00055000
+// 0x00055540
 void TableSerializer::SerializeTable(DataStructures::Table *in, RakNet::BitStream *out)
 {
 	DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns=in->GetColumns();
@@ -26,7 +26,7 @@ void TableSerializer::SerializeTable(DataStructures::Table *in, RakNet::BitStrea
 		cur=cur->next;
 	}
 }
-// 0x00055110
+// 0x00055650
 bool TableSerializer::DeserializeTable(unsigned char *serializedTable, unsigned int tableLength, DataStructures::Table *out)
 {
 	RakNet::BitStream in((unsigned char*) serializedTable, tableLength, false);
@@ -58,7 +58,7 @@ bool TableSerializer::DeserializeTable(unsigned char *serializedTable, unsigned 
 	}
 	return true;
 }
-// 0x00054f10
+// 0x00055450
 void TableSerializer::SerializeRow(DataStructures::Table::Row *in, unsigned keyIn, DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns, RakNet::BitStream *out)
 {
 	unsigned cellIndex;
@@ -68,7 +68,7 @@ void TableSerializer::SerializeRow(DataStructures::Table::Row *in, unsigned keyI
 		SerializeCell(out, in->cells[cellIndex], columns[cellIndex].columnType);
 	}
 }
-// 0x00054f70
+// 0x000554b0
 bool TableSerializer::DeserializeRow(RakNet::BitStream *in, DataStructures::Table *out)
 {
 	DataStructures::List<DataStructures::Table::ColumnDescriptor> &columns=out->GetColumns();
@@ -88,7 +88,7 @@ bool TableSerializer::DeserializeRow(RakNet::BitStream *in, DataStructures::Tabl
 	}
 	return true;
 }
-// 0x00054d50
+// 0x00055290
 void TableSerializer::SerializeCell(RakNet::BitStream *out, DataStructures::Table::Cell *cell, DataStructures::Table::ColumnType columnType)
 {
 	out->Write(cell->isEmpty);
@@ -111,7 +111,7 @@ void TableSerializer::SerializeCell(RakNet::BitStream *out, DataStructures::Tabl
 		}
 	}
 }
-// 0x00054de0
+// 0x00055320
 bool TableSerializer::DeserializeCell(RakNet::BitStream *in, DataStructures::Table::Cell *cell, DataStructures::Table::ColumnType columnType)
 {
 	bool isEmpty;

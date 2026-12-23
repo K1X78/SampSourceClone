@@ -45,11 +45,11 @@ public:
     ConfigEntry* GetEntry(int);
     int GetType(const char*);
     BOOL Save();
-    // 0x00065b00
+    // 0x00066080
     BOOL WriteIntValue(const char*, int, BOOL = FALSE);
-    // 0x00065b60
+    // 0x000660e0
     BOOL WriteStringValue(const char*, const char*, BOOL = FALSE);
-    // 0x00065c00
+    // 0x00066180
     BOOL WriteFloatValue(const char*, float, BOOL = FALSE);
     void Write(const char*, char*);
     BOOL Load();

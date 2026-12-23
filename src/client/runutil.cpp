@@ -1,6 +1,6 @@
 // Utility procedures derived from the supplied SA-MP 0.2x reference.
 // Original copyright (c) 2005 Kye Bitossi.
-// Recovered against 0.3.DL-R1 instructions; verification scope is recorded in analysis.
+// Recovered against 0.3.7-R5 instructions; verification scope is recorded in analysis.
 
 #include "NetworkTypes.h"
 void Util_UrlUnencode(char* enc);
@@ -18,9 +18,9 @@ unsigned long Util_RefreshD3D9ModuleInfo();
 bool Util_IsDecimal(const char* text);
 void Util_SanitizeAscii(char* text);
 int ChatPrepareMessage(char* text, int maximumLength);
-// 0x00118230
+// 0x000e61a0
 extern __declspec(selectany) const char g_base64Alphabet[66] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
-// 0x0013c4b4
+// 0x000fe4cc
 extern __declspec(selectany) const char* g_base64Encoding = g_base64Alphabet;
 // Explicit ANSI x86 Toolhelp layout, independent of production UNICODE defines.
 // Observed native entry size548, module-name offset32 and base/size offsets20/24.
@@ -31,12 +31,12 @@ struct NativeModuleEntry32A
     char moduleName[256];
     char executablePath[260];
 };
-// 0x0018dc3c
+// 0x0014fda8
 __declspec(selectany) unsigned long g_clientD3D9BaseEncoded;
-// 0x0018dc40
+// 0x0014fdac
 __declspec(selectany) unsigned long g_clientD3D9ImageSize;
 
-// 0x000171a0
+// 0x00017690
 int FormatChatBubbleText(char* text, int width, int tolerance)
 {
     int remaining = (int)strlen(text);
@@ -74,7 +74,7 @@ int FormatChatBubbleText(char* text, int width, int tolerance)
 
 // Recovered from native instructions. No callbacks into the reference samp.dll.
 
-// 0x000172e0
+// 0x000177d0
 void Util_UrlUnencode(char* enc)
 {
     char* write_pos = enc;
@@ -97,13 +97,13 @@ void Util_UrlUnencode(char* enc)
     *write_pos = '\0';
 }
 
-// 0x00017360
+// 0x00017850
 char Util_toupper(char c)
 {
     return ((c > (char)0x60) && (c < (char)0x7b)) ? c - 0x20 : c;
 }
 
-// 0x00017380
+// 0x00017870
 char* Util_stristr(const char* String, const char* Pattern)
 {
     char *pptri, *sptri, *starti;
@@ -131,7 +131,7 @@ char* Util_stristr(const char* String, const char* Pattern)
     return (0);
 }
 
-// 0x00017440
+// 0x00017930
 void Util_strupr(char* text)
 {
     while (*text)
@@ -141,7 +141,7 @@ void Util_strupr(char* text)
     }
 }
 
-// 0x00017470
+// 0x00017960
 int Util_wildcmp(char* wild, char* string)
 {
     char *cp, *mp;
@@ -187,7 +187,7 @@ int Util_wildcmp(char* wild, char* string)
     return !*wild;
 }
 
-// 0x00017510
+// 0x00017a00
 int Util_strnicmp(const char* first, const char* second, size_t count)
 {
     if (count == 0)
@@ -203,7 +203,7 @@ int Util_strnicmp(const char* first, const char* second, size_t count)
     return 0;
 }
 
-// 0x000175b0
+// 0x00017aa0
 char* Util_strrev(char* str)
 {
     char *p1, *p2;
@@ -219,7 +219,7 @@ char* Util_strrev(char* str)
     return str;
 }
 
-// 0x00017600
+// 0x00017af0
 char* Util_itoa(int v, char* s, int r)
 {
     int i, neg = 0;
@@ -265,7 +265,7 @@ char* Util_itoa(int v, char* s, int r)
     return (s);
 }
 
-// 0x000176a0
+// 0x00017b90
 void Util_Base64Encode(char* cpInput, char* cpOutput)
 {
     int nIdx[4];
@@ -306,7 +306,7 @@ void Util_Base64Encode(char* cpInput, char* cpOutput)
     return;
 }
 
-// 0x0009d840
+// 0x0009da00
 void K_EncodeString(char* szInput, char* szOutput)
 {
     char b;
@@ -326,7 +326,7 @@ void K_EncodeString(char* szInput, char* szOutput)
     *szOutput = 0;
 }
 
-// 0x0009d880
+// 0x0009da40
 char* K_DecodeString(unsigned char* szInput)
 {
     char b;
@@ -347,7 +347,7 @@ char* K_DecodeString(unsigned char* szInput)
     return st;
 }
 
-// 0x0009d8c0
+// 0x0009da80
 unsigned long Util_RefreshD3D9ModuleInfo()
 {
     unsigned long matches = 0;

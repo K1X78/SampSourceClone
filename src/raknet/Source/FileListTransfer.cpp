@@ -27,19 +27,19 @@ struct FileListTransfer::FileListReceiver
 	bool isCompressed;
 };
 
-// 0x0002d790
+// 0x0002dcd0
 FileListTransfer::FileListTransfer()
 {
 	rakPeer=0;
 	setId=0;
 	DataStructures::Map<unsigned short, FileListReceiver*>::IMPLEMENT_DEFAULT_COMPARISON();
 }
-// 0x0002d7d0
+// 0x0002dd10
 FileListTransfer::~FileListTransfer()
 {
 	Clear();
 }
-// 0x0002d820
+// 0x0002dd60
 unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handler, bool deleteHandler, PlayerID allowedSender)
 {
 	if (rakPeer->GetIndexFromPlayerID(allowedSender)==-1)
@@ -68,7 +68,7 @@ unsigned short FileListTransfer::SetupReceive(FileListTransferCBInterface *handl
 	return oldId;
 }
 
-// 0x0002c910
+// 0x0002ce50
 void FileListTransfer::Send(FileList *fileList, RakPeerInterface *rakPeer, PlayerID recipient, unsigned short setID, PacketPriority priority, char orderingChannel, bool compressData)
 {
 	RakNet::BitStream outBitstream, encodedData;
@@ -163,7 +163,7 @@ void FileListTransfer::Send(FileList *fileList, RakPeerInterface *rakPeer, Playe
 		rakPeer->Send(&outBitstream, priority, RELIABLE_ORDERED, orderingChannel, recipient, false);
 }
 
-// 0x0002d3a0
+// 0x0002d8e0
 bool FileListTransfer::DecodeSetHeader(Packet *packet)
 {
 	unsigned i;
@@ -227,7 +227,7 @@ bool FileListTransfer::DecodeSetHeader(Packet *packet)
 	return false;
 }
 
-// 0x0002d950
+// 0x0002de90
 bool FileListTransfer::DecodeFile(Packet *packet, bool fullFile)
 {
 	unsigned char *decompressedFileData;
@@ -369,7 +369,7 @@ void FileListTransfer::OnDisconnect(RakPeerInterface *peer)
 {
 	Clear();	
 }
-// 0x0002d5a0
+// 0x0002dae0
 void FileListTransfer::Clear(void)
 {
 	unsigned i;
@@ -390,7 +390,7 @@ void FileListTransfer::OnCloseConnection(RakPeerInterface *peer, PlayerID player
 	RemoveReceiver(playerId);
 }
 
-// 0x0002dc70
+// 0x0002e1b0
 void FileListTransfer::RemoveReceiver(PlayerID playerId)
 {
 	unsigned i;

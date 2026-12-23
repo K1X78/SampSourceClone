@@ -23,16 +23,16 @@
 
 
 
-// 0x00053260
+// 0x000537a0
 CSHA1::CSHA1()
 {
 	Reset();
 }
 
 
-// 0x00053270
+// 0x000537b0
 
-// 0x00053280
+// 0x000537c0
 CSHA1::~CSHA1()
 {
 	Reset();
@@ -40,7 +40,7 @@ CSHA1::~CSHA1()
 
 
 
-// 0x000511b0
+// 0x000516f0
 void CSHA1::Reset()
 {
 	// SHA1 initialization constants
@@ -170,7 +170,7 @@ void CSHA1::Transform( unsigned int state[ 5 ], unsigned char buffer[ 64 ] )
 
 // Use this function to hash in binary data and strings
 
-// 0x00052e00
+// 0x00053340
 void CSHA1::Update( unsigned char* data, unsigned int len )
 {
 	unsigned int i = 0, j = 0;
@@ -202,7 +202,7 @@ void CSHA1::Update( unsigned char* data, unsigned int len )
 }
 
 // Hash in file contents
-// 0x00052ed0
+// 0x00053410
 bool CSHA1::HashFile( char *szFileName )
 {
 	unsigned long ulFileSize = 0, ulRest = 0, ulBlocks = 0;
@@ -250,7 +250,7 @@ bool CSHA1::HashFile( char *szFileName )
 }
 
 
-// 0x00052fb0
+// 0x000534f0
 void CSHA1::Final()
 {
 	unsigned int i = 0, j = 0;

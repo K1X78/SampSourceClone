@@ -4,9 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <vector>
 #include <windows.h>
 #include "compat/vc7string.hpp"
+#include "game/gta_types.h"
 #include "recordarray.h"
 // Descriptive names for the native model-file parser types.
 #pragma pack(push, 1)
@@ -41,13 +41,13 @@ struct CModelFileStream
     DWORD Write(const void* input, DWORD count);
     DWORD Read(void* output, DWORD count);
     DWORD LoadFile(const char* filename);
-    // Equivalent native forwarding entry at RVA 0x000b9590; original duplicate identity unknown.
+    // Equivalent native forwarding entry at RVA 0x000b8b70; original duplicate identity unknown.
     DWORD WriteDword(DWORD value);
     DWORD WriteWord(WORD value);
     DWORD ReadDword();
     BYTE ReadByte();
     BYTE* Current();
-    // 0x000bc4a0
+    // 0x000baaa0
     DWORD Remaining() { return length - position; }
     DWORD Skip(DWORD count);
     void Reset();
@@ -161,8 +161,11 @@ struct CModelGeometry
     int GetVertexCount();
     BYTE HasVertexColors();
     void* GetVertexColors();
-    // Descriptive name: each input's first four bytes are repeated for all vertices.
-    DWORD SetRepeatedVertexColors(const BYTE* first, const BYTE* second);
+    void CalculateNormals();
+    // Adds normals to a geometry that has none.
+    DWORD BuildNormals();
+    // Gives every vertex the same day and night colour, darkened by its angle to the light.
+    DWORD SetLitVertexColors(const BYTE* day, const BYTE* night, const CVector* dayLight, const CVector* nightLight, float minimum, float maximum);
     CModelFileChunk* ReadChunk(CModelFileStream* input);
     bool ReadMaterial(CModelFileStream* input);
     bool ReadMaterials(CModelFileStream* input);
@@ -265,7 +268,6 @@ public:
     DWORD faceGroupCount;
     // Returns1 even if the final file save fails; secondary API results ignored.
     DWORD SaveFile(const char* filename, const char* modelName);
-    // Reorders the existing triangle buffer and replaces the group pointer.
     DWORD BuildFaceGroups();
     // Pointer publication only; no copy, validation or cleanup on insert failure.
     DWORD AddSphere(ModelCollisionSphere* sphere);
@@ -283,55 +285,35 @@ public:
     // Tests any vertex inside, not full triangle/box intersection.
     bool TriangleHasVertexInBounds(const ModelCollisionTriangle* triangle, const ModelCollisionBounds* bounds);
 };
-#if defined(_MSC_VER) && _MSC_VER < 1400
-typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
-#else
-typedef samp::client::compat::Vc7Vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
-#endif
-struct CModelCollisionNode
-{
-    ModelCollisionBounds bounds;
-    DWORD unknown18;
-    CModelCollisionNode *left, *right;
-    ModelCollisionTriangleVector triangles;
-    // Leaves bounds, unknown18 and vector allocator byte untouched.
-    CModelCollisionNode();
-    ~CModelCollisionNode();
-    // Asymmetric traversal assumes paired children; no added null-right guard.
-    void CountLeaves(DWORD* count);
-    void WriteLeaves(CModelCollisionFile* file);
-    // No added depth limit or progress guard; native recurses for child count>80.
-    void Split(CModelCollisionFile* file);
-};
 // Incoming ECX is unused; original owner/name not established.
 // Small members, expanded in place by every unit that uses them.
-// 0x000b36f0
+// 0x000b3af0
 inline void CModelFileStream::Reset()
 {
     position = 0;
     ended = 0;
 }
-// 0x000b3700
+// 0x000b3b00
 inline BYTE CModelFileStream::HasEnded()
 {
     return ended;
 }
-// 0x000bc4e0
+// 0x000baae0
 inline int CModelGeometry::GetVertexCount()
 {
     return vertexCount;
 }
-// 0x000bc4f0
+// 0x000baaf0
 inline BYTE CModelGeometry::HasVertexColors()
 {
     return hasColors;
 }
-// 0x000bc500
+// 0x000bab00
 inline void* CModelGeometry::GetVertexColors()
 {
     return colors;
 }
-// 0x0000b800
+// 0x0000bb20
 inline CModelFileStream::CModelFileStream()
 {
     data = 0;
@@ -343,8 +325,8 @@ inline CModelFileStream::CModelFileStream()
     scratchLength = 0;
     scratch = 0;
 }
-// 0x0000b820
-// 0x000b6400 scalar deleting destructor
+// 0x0000bb40
+// 0x000b68c0 scalar deleting destructor
 inline CModelFileStream::~CModelFileStream()
 {
     if (owned && data)
@@ -353,7 +335,7 @@ inline CModelFileStream::~CModelFileStream()
         data = 0;
     }
 }
-// 0x000bc470
+// 0x000baa70
 inline DWORD CModelFileStream::ReadDword()
 {
     DWORD value = 0;
@@ -361,42 +343,35 @@ inline DWORD CModelFileStream::ReadDword()
     return value;
 }
 
-// 0x000bc490
+// 0x000baa90
 inline BYTE* CModelFileStream::Current()
 {
     return data + position;
 }
-// 0x00117884
-// 0x000bab60
-inline CModelCollisionNode::CModelCollisionNode()
-{
-    right = 0;
-    left = 0;
-}
-// 0x000b36a0
+// 0x000b3aa0
 inline BYTE CModelFileStream::ReadByte()
 {
     BYTE value = 0;
     Read(&value, 1);
     return value;
 }
-// 0x0000b850
-// 0x0000b880 scalar deleting destructor
+// 0x0000bb70
+// 0x0000bba0 scalar deleting destructor
 inline CModelFileChunk::~CModelFileChunk()
 {
     // The stream member performs the native owned-buffer cleanup.
 }
-// 0x0000b8a0
+// 0x0000bbc0
 inline DWORD CModelFileChunk::GetType()
 {
     return type;
 }
-// 0x0000b8b0
+// 0x0000bbd0
 inline DWORD CModelFileChunk::GetLength()
 {
     return length;
 }
-// 0x0000b8c0
+// 0x0000bbe0
 inline CTxdFile::CTxdFile()
 {
     error = 0;
@@ -406,7 +381,7 @@ inline CTxdFile::CTxdFile()
     textureCount = 0;
     parsedCount = 0;
 }
-// 0x0000b8f0
+// 0x0000bc10
 inline CTxdFile::~CTxdFile()
 {
     if (structure)
@@ -420,17 +395,17 @@ inline CTxdFile::~CTxdFile()
         root = 0;
     }
 }
-// 0x0000b970
+// 0x0000bc90
 inline DWORD CTxdFile::GetTextureCount()
 {
     return textureCount;
 }
-// 0x0000b980
+// 0x0000bca0
 inline DWORD CTxdFile::GetError()
 {
     return error;
 }
-// 0x000bbe80
+// 0x000ba340
 inline CModelGeometry::CModelGeometry()
 {
     error = 0;
@@ -458,8 +433,8 @@ inline CModelGeometry::CModelGeometry()
     material = 0;
     extension = 0;
 }
-// 0x0000d620
-// 0x0000d870 scalar deleting destructor
+// 0x0000dbb0
+// 0x0000de00 scalar deleting destructor
 inline CModelGeometry::~CModelGeometry()
 {
     if (morph.normals)
@@ -560,35 +535,35 @@ inline CModelGeometry::~CModelGeometry()
     }
     // Member destructors clear meshes, then materials, matching native order.
 }
-// 0x000bb110
+// 0x000b95d0
 inline bool CModelGeometry::IsModified()
 {
     if (modified || modifiedOther)
         return true;
     return false;
 }
-// 0x000bb130
+// 0x000b95f0
 inline DWORD CModelGeometry::GetError()
 {
     return error;
 }
-// 0x000bb140
+// 0x000b9600
 inline DWORD CModelGeometry::GetDetail()
 {
     return detail;
 }
-// 0x000bc4b0
+// 0x000baab0
 inline void CModelGeometry::SetError(DWORD value)
 {
     if (!error)
         error = value;
 }
-// 0x000bc4d0
+// 0x000baad0
 inline void CModelGeometry::SetDetail(DWORD value)
 {
     detail = value;
 }
-// 0x0000d820
+// 0x0000ddb0
 inline CDffFile::CDffFile()
 {
     error = 0;
@@ -604,7 +579,7 @@ inline CDffFile::CDffFile()
     unknown44 = 0;
     frameData = 0;
 }
-// 0x0000d8f0
+// 0x0000de80
 inline CDffFile::~CDffFile()
 {
     if (extension)
@@ -652,7 +627,7 @@ inline CDffFile::~CDffFile()
     // Native explicit clear precedes the geometry-array member destructor.
     geometries.FreeRecords();
 }
-// 0x000b36c0
+// 0x000b3ac0
 inline DWORD CModelFileStream::Skip(DWORD count)
 {
     DWORD next = position + count;
@@ -665,39 +640,39 @@ inline DWORD CModelFileStream::Skip(DWORD count)
     ended = 1;
     return length;
 }
-// 0x000bb060
+// 0x000b9520
 inline DWORD CModelFileStream::WriteByte(BYTE value)
 {
     return Write(&value, 1);
 }
-// 0x000bb070
+// 0x000b9530
 inline WORD CModelFileStream::ReadWord()
 {
     WORD value = 0;
     Read(&value, 2);
     return value;
 }
-// 0x000bb090
+// 0x000b9550
 inline BYTE* CModelFileStream::GetBuffer()
 {
     return data;
 }
-// 0x000bb0a0
+// 0x000b9560
 inline DWORD CModelFileStream::GetLength()
 {
     return length;
 }
-// 0x000b9590
+// 0x000b8b70
 inline DWORD CModelFileStream::WriteInt(int value)
 {
     return Write(&value, 4);
 }
-// 0x000b95a0
+// 0x000b8b80
 inline DWORD CModelFileStream::GetPosition()
 {
     return position;
 }
-// 0x000bb0b0
+// 0x000b9570
 inline CModelFileChunk::CModelFileChunk()
 {
     type = 0;
@@ -705,23 +680,23 @@ inline CModelFileChunk::CModelFileChunk()
     build = 0xffff;
     version = 0x1803;
 }
-// 0x000bb100
+// 0x000b95c0
 inline void CModelFileChunk::UpdateLength()
 {
     length = stream.length;
 }
-// 0x000bb150
+// 0x000b9610
 inline void CDffFile::SetError(DWORD value)
 {
     if (!error)
         error = value;
 }
-// 0x000bb160
+// 0x000b9620
 inline void CDffFile::SetDetail(DWORD value)
 {
     detail = value;
 }
-// 0x000b3630
+// 0x000b3a30
 inline CModelFileStream::CModelFileStream(BYTE* buffer, DWORD size)
 {
     data = buffer;
@@ -733,14 +708,14 @@ inline CModelFileStream::CModelFileStream(BYTE* buffer, DWORD size)
     scratchLength = 0;
     scratch = 0;
 }
-// 0x000b3660
+// 0x000b3a60
 inline float CModelFileStream::ReadFloat()
 {
     float value = 0;
     Read(&value, 4);
     return value;
 }
-// 0x000b3680
+// 0x000b3a80
 inline int CModelFileStream::ReadInt()
 {
     int value = 0;
@@ -751,16 +726,19 @@ inline int CModelFileStream::ReadInt()
 // Shared native half constant, already maintained by textdraw.
 #pragma pack(pop)
 
+float ModelVectorDot(const CVector* a, const CVector* b);
+void ModelVectorCross(CVector* out, const CVector* a, const CVector* b);
+void ModelVectorSubtract(CVector* out, const CVector* a, const CVector* b);
+void ModelVectorAdd(CVector* out, const CVector* a, const CVector* b);
+float ModelVectorLength(const CVector* vector);
+void ModelVectorNormalize(CVector* out, const CVector* vector);
+
 typedef char NativeCollisionVertexExtent[(sizeof(ModelCollisionVertex) == 6) ? 1 : -1];
 typedef char NativeCollisionTriangleExtent[(sizeof(ModelCollisionTriangle) == 8) ? 1 : -1];
 typedef char NativeCollisionBoundsExtent[(sizeof(ModelCollisionBounds) == 24) ? 1 : -1];
 typedef char NativeCollisionGroupExtent[(sizeof(ModelCollisionFaceGroup) == 28) ? 1 : -1];
 typedef char NativeCollisionBoxExtent[(sizeof(ModelCollisionBox) == 28) ? 1 : -1];
 typedef char NativeCollisionSphereExtent[(sizeof(ModelCollisionSphere) == 20) ? 1 : -1];
-typedef char NativeCollisionVectorExtent[(sizeof(ModelCollisionTriangleVector) == 16) ? 1 : -1];
-typedef char NativeCollisionNodeExtent[(sizeof(CModelCollisionNode) == 0x34) ? 1 : -1];
-typedef char NativeCollisionNodeLeftOffset[(offsetof(CModelCollisionNode, left) == 0x1c) ? 1 : -1];
-typedef char NativeCollisionNodeVectorOffset[(offsetof(CModelCollisionNode, triangles) == 0x24) ? 1 : -1];
 typedef char NativeCollisionArrayAExtent[(sizeof(CModelCollisionBoxArray) == 8) ? 1 : -1];
 typedef char NativeCollisionArrayBExtent[(sizeof(CModelCollisionSphereArray) == 8) ? 1 : -1];
 extern const float g_modelCollisionVertexScale;

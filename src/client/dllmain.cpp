@@ -11,12 +11,12 @@ __declspec(selectany) HMODULE g_clientModule;
 // 0x002ac9d4
 __declspec(selectany) CArchiveFS* g_pArchive;
 
-// 0x0018dc38
+// 0x0014fda4
 __declspec(selectany) DWORD g_clientStartupMarker;
 
 
 
-// 0x0009db90
+// 0x0009dd50
 void GameMarkStartupStage()
 {
     g_clientStartupMarker = 1;

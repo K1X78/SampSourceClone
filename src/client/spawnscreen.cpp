@@ -9,13 +9,13 @@
 #include <new>
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x0011c74c
-extern __declspec(selectany) const char g_spawnVersionText[] = "SA-MP 0.3.DL-R1";
+// 0x000ea724
+extern __declspec(selectany) const char g_spawnVersionText[] = "SA-MP 0.3.7-R5";
 
-// 0x000705c0
+// 0x00070b20
 SpawnScreenVertex::SpawnScreenVertex() {}
 
-// 0x000705d0
+// 0x00070b30
 SpawnScreenVertex::SpawnScreenVertex(const D3DXVECTOR3& position, float w, DWORD color, float tu, float tv)
 {
     x = position.x;
@@ -27,7 +27,7 @@ SpawnScreenVertex::SpawnScreenVertex(const D3DXVECTOR3& position, float w, DWORD
     v = tv;
 }
 
-// 0x00070630
+// 0x00070b90
 void CSpawnScreen::SetText(const char* value)
 {
     if (text)
@@ -40,7 +40,7 @@ void CSpawnScreen::SetText(const char* value)
     }
 }
 
-// 0x00070690
+// 0x00070bf0
 void CSpawnScreen::OnResetDevice()
 {
     if (device)
@@ -96,7 +96,7 @@ void CSpawnScreen::OnResetDevice()
         fonts->OnResetDevice();
 }
 
-// 0x00070940
+// 0x00070ea0
 void CSpawnScreen::OnLostDevice()
 {
     if (texture)
@@ -115,7 +115,7 @@ void CSpawnScreen::OnLostDevice()
     }
 }
 
-// 0x00070990
+// 0x00070ef0
 CSpawnScreen::CSpawnScreen(IDirect3DDevice9* value)
 {
     device = value;
@@ -128,7 +128,7 @@ CSpawnScreen::CSpawnScreen(IDirect3DDevice9* value)
     OnResetDevice();
 }
 
-// 0x000709d0
+// 0x00070f30
 CSpawnScreen::~CSpawnScreen()
 {
     if (text)
@@ -143,7 +143,7 @@ CSpawnScreen::~CSpawnScreen()
     }
 }
 
-// 0x00070a30
+// 0x00070f90
 void CSpawnScreen::Draw()
 {
     if (!fonts || !text)

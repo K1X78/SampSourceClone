@@ -21,14 +21,14 @@ public:
     CGrowableArray()  { m_pData = NULL; m_nSize = 0; m_nMaxSize = 0; }
     // No standalone native entry in samp.dll.
     CGrowableArray( const CGrowableArray<TYPE>& a ) { for( int i=0; i < a.m_nSize; i++ ) Add( a.m_pData[i] ); }
-    // 0x0008c560
-    // 0x0008c570
-    // 0x0008c580
-    // 0x0008c590
-    // 0x000990f0
-    // 0x00099100
-    // 0x00099110
-    // 0x00099120
+    // 0x0008cae0
+    // 0x0008caf0
+    // 0x0008cb00
+    // 0x0008cb10
+    // 0x00099670
+    // 0x00099680
+    // 0x00099690
+    // 0x000996a0
     ~CGrowableArray() { RemoveAll(); }
 
     // No standalone native entry in samp.dll.
@@ -206,7 +206,7 @@ public:
     void Reset(); 
     // No standalone native entry in samp.dll.
     void SetTranslationRadius( FLOAT fRadiusTranslation ) { m_fRadiusTranslation = fRadiusTranslation; }
-    // 0x00092c90
+    // 0x00093210
     void SetWindow( INT nWidth, INT nHeight, FLOAT fRadius = 0.9f ) { m_nWidth = nWidth; m_nHeight = nHeight; m_fRadius = fRadius; m_vCenter = D3DXVECTOR2(m_nWidth/2.0f,m_nHeight/2.0f); }
     // No standalone native entry in samp.dll.
     void SetOffset( INT nX, INT nY ) { m_Offset.x = nX; m_Offset.y = nY; }
@@ -462,7 +462,7 @@ public:
     void SetButtonMasks( int nRotateModelButtonMask = MOUSE_LEFT_BUTTON, int nZoomButtonMask = MOUSE_WHEEL, int nRotateCameraButtonMask = MOUSE_RIGHT_BUTTON ) { m_nRotateModelButtonMask = nRotateModelButtonMask, m_nZoomButtonMask = nZoomButtonMask; m_nRotateCameraButtonMask = nRotateCameraButtonMask; }
     // No standalone native entry in samp.dll.
     void SetAttachCameraToModel( bool bEnable = false ) { m_bAttachCameraToModel = bEnable; }
-    // 0x00092da0
+    // 0x00093320
     void SetWindow( int nWidth, int nHeight, float fArcballRadius=0.9f ) { m_WorldArcBall.SetWindow( nWidth, nHeight, fArcballRadius ); m_ViewArcBall.SetWindow( nWidth, nHeight, fArcballRadius ); }
     // No standalone native entry in samp.dll.
     void SetRadius( float fDefaultRadius=5.0f, float fMinRadius=1.0f, float fMaxRadius=FLT_MAX  ) { m_fDefaultRadius = m_fRadius = fDefaultRadius; m_fMinRadius = fMinRadius; m_fMaxRadius = fMaxRadius; }
@@ -748,18 +748,18 @@ public:
 
 // This version doesn't call ctor or dtor.
 template< typename TYPE >
-// 0x00086410
-// 0x000864a0
-// 0x00086530
-// 0x000865c0
-// 0x00086650
-// 0x000866e0
-// 0x00086770
-// 0x00086800
-// 0x00095ba0
-// 0x00095c30
-// 0x00095cc0
-// 0x00095d50
+// 0x00086990
+// 0x00086a20
+// 0x00086ab0
+// 0x00086b40
+// 0x00086bd0
+// 0x00086c60
+// 0x00086cf0
+// 0x00086d80
+// 0x00096120
+// 0x000961b0
+// 0x00096240
+// 0x000962d0
 HRESULT CGrowableArray<TYPE>::SetSizeInternal( int nNewMaxSize )
 {
     if( nNewMaxSize < 0 )
@@ -800,18 +800,18 @@ HRESULT CGrowableArray<TYPE>::SetSizeInternal( int nNewMaxSize )
 
 //--------------------------------------------------------------------------------------
 template< typename TYPE >
-// 0x00089480 thunk to 0x00086410
-// 0x000894c0 thunk to 0x000864a0
-// 0x00089500 thunk to 0x00086530
-// 0x00089540 thunk to 0x000865c0
-// 0x00089580 thunk to 0x00086650
-// 0x000895c0 thunk to 0x000866e0
-// 0x00089660 thunk to 0x00086770
-// 0x000896a0 thunk to 0x00086800
-// 0x000970b0 thunk to 0x00095ba0
-// 0x00097100 thunk to 0x00095c30
-// 0x00097150 thunk to 0x00095cc0
-// 0x000971a0 thunk to 0x00095d50
+// 0x00089a00 thunk to 0x00086990
+// 0x00089a40 thunk to 0x00086a20
+// 0x00089a80 thunk to 0x00086ab0
+// 0x00089ac0 thunk to 0x00086b40
+// 0x00089b00 thunk to 0x00086bd0
+// 0x00089b40 thunk to 0x00086c60
+// 0x00089be0 thunk to 0x00086cf0
+// 0x00089c20 thunk to 0x00086d80
+// 0x00097630 thunk to 0x00096120
+// 0x00097680 thunk to 0x000961b0
+// 0x000976d0 thunk to 0x00096240
+// 0x00097720 thunk to 0x000962d0
 HRESULT CGrowableArray<TYPE>::SetSize( int nNewMaxSize )
 {
     int nOldSize = m_nSize;
@@ -842,18 +842,18 @@ HRESULT CGrowableArray<TYPE>::SetSize( int nNewMaxSize )
 
 //--------------------------------------------------------------------------------------
 template< typename TYPE >
-// 0x00089490
-// 0x000894d0
-// 0x00089510
-// 0x00089550
-// 0x00089590
-// 0x000895d0
-// 0x00089670
-// 0x000896b0
-// 0x000970c0
-// 0x00097110
-// 0x00097160
-// 0x000971b0
+// 0x00089a10
+// 0x00089a50
+// 0x00089a90
+// 0x00089ad0
+// 0x00089b10
+// 0x00089b50
+// 0x00089bf0
+// 0x00089c30
+// 0x00097640
+// 0x00097690
+// 0x000976e0
+// 0x00097730
 HRESULT CGrowableArray<TYPE>::Add( const TYPE& value )
 {
     HRESULT hr;
@@ -988,12 +988,12 @@ int CGrowableArray<TYPE>::LastIndexOf( const TYPE& value, int iEnd, int nNumElem
 
 //--------------------------------------------------------------------------------------
 template< typename TYPE >
-// 0x00086320
-// 0x00086370
-// 0x000863c0
-// 0x00095a60
-// 0x00095ac0
-// 0x00095b20
+// 0x000868a0
+// 0x000868f0
+// 0x00086940
+// 0x00095fe0
+// 0x00096040
+// 0x000960a0
 HRESULT CGrowableArray<TYPE>::Remove( int nIndex )
 {
     if( nIndex < 0 || 

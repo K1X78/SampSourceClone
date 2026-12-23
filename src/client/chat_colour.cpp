@@ -4,13 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-// 0x000b5900
+// 0x000b5dc0
 BOOL GameFileExists(const char* path)
 {
     struct _stat state;
     return _stat(path, &state) == 0;
 }
-// 0x000b5950
+// 0x000b5e10
 int ChatIsHexDigit(char value)
 {
     if ((value >= '0' && value <= '9') || (value >= 'A' && value <= 'F') ||
@@ -18,7 +18,7 @@ int ChatIsHexDigit(char value)
         return 1;
     return 0;
 }
-// 0x000b59c0
+// 0x000b5e80
 unsigned long ChatParseColorTag(char* text)
 {
     if (text[0] && text[0] == '{' && text[1] && ChatIsHexDigit(text[1]) && text[2] &&
@@ -33,7 +33,7 @@ unsigned long ChatParseColorTag(char* text)
     }
     return 0xffffffff;
 }
-// 0x000b5c00
+// 0x000b60c0
 void ChatStripColorTags(char* text)
 {
     while (*text)
@@ -45,13 +45,13 @@ void ChatStripColorTags(char* text)
     }
     *text = 0;
 }
-// 0x000b5980
+// 0x000b5e40
 int FontIsWideHexDigit(unsigned short value)
 {
     return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'F') ||
            (value >= 'a' && value <= 'f');
 }
-// 0x000b5ad0
+// 0x000b5f90
 std::uint32_t samp::client::render::parse_colour_tag(const void* text)
 {
     const wchar_t* tag = static_cast<const wchar_t*>(text);

@@ -43,15 +43,15 @@ class CObjectPool
 
 public:
     int largestId;
-    DWORD active[2100];
-    CObject* objects[2100];
+    DWORD active[1000];
+    CObject* objects[1000];
 
-    // 0x00012670
+    // 0x00012770
     int GetLargestId() { return largestId; }
-    // 0x00012680
+    // 0x00012780
     DWORD IsActive(WORD id)
     {
-        if (id > 2100)
+        if (id > 1000)
             return 0;
         return active[id];
     }
@@ -69,7 +69,7 @@ public:
     ~CObjectPool();
     void UpdateLargestId();
     int GetCount();
-    // Native permits ID2100; adjacent allocation layout is not established.
+    // Native permits ID1000; adjacent allocation layout is not established.
     BOOL Delete(WORD id);
     // Starts at slot1, snapshots largest ID and ignores active flags.
     CObject* Find(void* backend);
@@ -77,7 +77,7 @@ public:
     // 0x2e10 is the one out-of-line copy; every native caller expands it.
     CEntity* Get(WORD id)
     {
-        if (id <= 2100 && active[id])
+        if (id <= 1000 && active[id])
             return (CEntity*)objects[id];
         return 0;
     }
@@ -86,7 +86,7 @@ public:
     void ShutdownMaterials();
 };
 #pragma pack(pop)
-typedef char NativeObjectPoolExtent[(sizeof(CObjectPool) == 0x41a4) ? 1 : -1];
+typedef char NativeObjectPoolExtent[(sizeof(CObjectPool) == 0x1f44) ? 1 : -1];
 // Native copies all five words; the fifth is intentionally uninitialized stack data.
 extern GameEntityCollisionShape g_objectPoolRayOrigin;
 extern GameEntityCollisionShape g_objectPoolRayEnd;

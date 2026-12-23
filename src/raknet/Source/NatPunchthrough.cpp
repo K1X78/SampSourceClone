@@ -24,13 +24,13 @@ extern __declspec(selectany) const float SEND_PUNCHTHROUGH_DELAY_PING_MULTIPLE=5
 #endif
 
 
-// 0x00031580
+// 0x00031ac0
 NatPunchthrough::NatPunchthrough()
 {
 	allowFacilitation=true;
 	rakPeer=0;
 }
-// 0x00031c20
+// 0x00032160
 NatPunchthrough::~NatPunchthrough()
 {
 	Clear();
@@ -47,7 +47,7 @@ bool NatPunchthrough::Connect(const char* host, unsigned short remotePort, char*
 	rakPeer->IPToPlayerID(host, remotePort, &playerId);
 	return Connect(playerId, passwordData, passwordDataLength, facilitator);
 }
-// 0x000315a0
+// 0x00031ae0
 bool NatPunchthrough::Connect(PlayerID receiver, char* passwordData, int passwordDataLength, PlayerID facilitator)
 {
 	if (rakPeer->GetIndexFromPlayerID(facilitator)==-1)
@@ -81,7 +81,7 @@ bool NatPunchthrough::Connect(PlayerID receiver, char* passwordData, int passwor
 
 	return true;
 }
-// 0x00031760
+// 0x00031ca0
 void NatPunchthrough::Clear(void)
 {
 	unsigned i;
@@ -100,7 +100,7 @@ void NatPunchthrough::OnAttach(RakPeerInterface *peer)
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x00031cd0
+// 0x00032210
 void NatPunchthrough::Update(RakPeerInterface *peer)
 {
 	if (connectionRequestList.Size())
@@ -238,7 +238,7 @@ PluginReceiveResult NatPunchthrough::OnReceive(RakPeerInterface *peer, Packet *p
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x00032100
+// 0x00032640
 void NatPunchthrough::OnCloseConnection(RakPeerInterface *peer, PlayerID playerId)
 {
 	if (allowFacilitation==false)
@@ -283,7 +283,7 @@ void NatPunchthrough::OnDisconnect(RakPeerInterface *peer)
 {
 
 }
-// 0x000322b0
+// 0x000327f0
 PluginReceiveResult NatPunchthrough::RemoveRequestByFacilitator(PlayerID playerId)
 {
 	unsigned i;
@@ -305,7 +305,7 @@ PluginReceiveResult NatPunchthrough::RemoveRequestByFacilitator(PlayerID playerI
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x000317b0
+// 0x00031cf0
 void NatPunchthrough::OnPunchthroughRequest(RakPeerInterface *peer, Packet *packet)
 {
 	if (allowFacilitation==false)
@@ -345,7 +345,7 @@ void NatPunchthrough::OnPunchthroughRequest(RakPeerInterface *peer, Packet *pack
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x000319d0
+// 0x00031f10
 void NatPunchthrough::OnConnectAtTime(RakPeerInterface *peer, Packet *packet)
 {
 	// Find this connection request and set the connection timer.
@@ -366,7 +366,7 @@ void NatPunchthrough::OnConnectAtTime(RakPeerInterface *peer, Packet *packet)
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x00031aa0
+// 0x00031fe0
 void NatPunchthrough::OnSendOfflineMessageAtTime(RakPeerInterface *peer, Packet *packet)
 {
 	RakNet::BitStream inBitstream(packet->data, packet->length, false);

@@ -30,19 +30,19 @@
 #pragma warning( push )
 #endif
 
-// 0x00033720
+// 0x00033c60
 PacketLogger::PacketLogger()
 {
 	rakPeer=0;
 	printId=true;
 	printAcks=true;
 }
-// 0x00033740
-// 0x000335e0
+// 0x00033c80
+// 0x00033b20
 PacketLogger::~PacketLogger()
 {
 }
-// 0x000335f0
+// 0x00033b30
 void PacketLogger::OnAttach(RakPeerInterface *peer)
 {
 	rakPeer=peer;
@@ -184,7 +184,7 @@ void PacketLogger::SetPrintAcks(bool print)
 }
 #ifdef SAMP_RAKNET_CLIENT
 // samp.dll names none of the RakNet IDs
-// 0x00033640
+// 0x00033b80
 char* PacketLogger::BaseIDTOString(unsigned char Id)
 {
 	return 0;
@@ -288,7 +288,7 @@ char* PacketLogger::BaseIDTOString(unsigned char Id)
 #endif
 #ifdef SAMP_RAKNET_CLIENT
 // samp.dll names its own sync and RCON packets
-// 0x00033650
+// 0x00033b90
 char* PacketLogger::UserIDTOString(unsigned char Id)
 {
 	switch (Id)
@@ -314,7 +314,7 @@ char* PacketLogger::UserIDTOString(unsigned char Id)
 	return 0;
 }
 #endif
-// 0x00033700
+// 0x00033c40
 char* PacketLogger::IDTOString(unsigned char Id)
 {
 	char *out;

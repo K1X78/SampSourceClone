@@ -32,43 +32,43 @@ extern Packet *AllocPacket(unsigned dataSize);
 
 static const int connectionGraphChannel=31;
 
-// 0x00020540
+// 0x00020a80
 ConnectionGraph::PlayerIdAndGroupId::PlayerIdAndGroupId()
 {
 
 }
-// 0x00020550
+// 0x00020a90
 ConnectionGraph::PlayerIdAndGroupId::~PlayerIdAndGroupId()
 {
 
 }
-// 0x00020560
+// 0x00020aa0
 ConnectionGraph::PlayerIdAndGroupId::PlayerIdAndGroupId(PlayerID playerId, ConnectionGraphGroupID groupID)
 {
 	this->playerId=playerId;
 	this->groupId=groupId;
 }
-// 0x00020580 thunk to 0x000331a0
+// 0x00020ac0 thunk to 0x000336e0
 bool ConnectionGraph::PlayerIdAndGroupId::operator==( const ConnectionGraph::PlayerIdAndGroupId& right ) const
 {
 	return playerId==right.playerId;
 }
-// 0x00020590 thunk to 0x000331d0
+// 0x00020ad0 thunk to 0x00033710
 bool ConnectionGraph::PlayerIdAndGroupId::operator!=( const ConnectionGraph::PlayerIdAndGroupId& right ) const
 {
 	return playerId!=right.playerId;
 }
-// 0x000205a0 thunk to 0x00033200
+// 0x00020ae0 thunk to 0x00033740
 bool ConnectionGraph::PlayerIdAndGroupId::operator > ( const ConnectionGraph::PlayerIdAndGroupId& right ) const
 {
 	return playerId>right.playerId;
 }
-// 0x000205b0 thunk to 0x00033230
+// 0x00020af0 thunk to 0x00033770
 bool ConnectionGraph::PlayerIdAndGroupId::operator < ( const ConnectionGraph::PlayerIdAndGroupId& right ) const
 {
 	return playerId<right.playerId;
 }
-// 0x00023a00
+// 0x00023f40
 ConnectionGraph::ConnectionGraph()
 {
     pw=0;
@@ -83,15 +83,15 @@ ConnectionGraph::ConnectionGraph()
 	subscribedGroups.Insert(0,0);
 }
 
-// 0x00023af0
-// 0x000379b0
+// 0x00024030
+// 0x00037ef0
 ConnectionGraph::~ConnectionGraph()
 {
 	if (pw)
 		delete [] pw;
 }
 
-// 0x000205d0
+// 0x00020b10
 void ConnectionGraph::SetPassword(const char *password)
 {
 	if (pw)
@@ -121,7 +121,7 @@ void ConnectionGraph::SetAutoAddNewConnections(bool autoAdd)
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x000233f0
+// 0x00023930
 void ConnectionGraph::OnDisconnect(RakPeerInterface *peer)
 {
 	graph.Clear();
@@ -141,7 +141,7 @@ void ConnectionGraph::Update(RakPeerInterface *peer)
 //		forceBroadcastTime=0;
 //	}
 }
-// 0x00024460
+// 0x000249a0
 PluginReceiveResult ConnectionGraph::OnReceive(RakPeerInterface *peer, Packet *packet)
 {
 	switch (packet->data[0]) 
@@ -198,7 +198,7 @@ void ConnectionGraph::OnCloseConnection(RakPeerInterface *peer, PlayerID playerI
 	HandleDroppedConnection(peer, playerId, ID_CONNECTION_GRAPH_DISCONNECTION_NOTIFICATION);
 }
 
-// 0x00023b70
+// 0x000240b0
 void ConnectionGraph::HandleDroppedConnection(RakPeerInterface *peer, PlayerID playerId, unsigned char packetId)
 {
 	assert(peer);
@@ -207,7 +207,7 @@ void ConnectionGraph::HandleDroppedConnection(RakPeerInterface *peer, PlayerID p
 	RemoveAndRelayConnection(ignoreList, packetId, playerId, peer->GetExternalID(playerId), peer);
 }
 
-// 0x000243d0
+// 0x00024910
 void ConnectionGraph::OnNewIncomingConnection(RakPeerInterface *peer, Packet *packet)
 {
 	if (autoAddNewConnections==false)
@@ -216,7 +216,7 @@ void ConnectionGraph::OnNewIncomingConnection(RakPeerInterface *peer, Packet *pa
 	// 0 is the default groupId
 	AddNewConnection(peer, packet->playerId, 0);
 }
-// 0x00024400
+// 0x00024940
 void ConnectionGraph::OnConnectionRequestAccepted(RakPeerInterface *peer, Packet *packet)
 {
 	if (autoAddNewConnections==false)
@@ -232,7 +232,7 @@ void ConnectionGraph::SetGroupId(ConnectionGraphGroupID groupId)
 {
 	myGroupId=groupId;
 }
-// 0x00023c30
+// 0x00024170
 void ConnectionGraph::AddNewConnection(RakPeerInterface *peer, PlayerID playerId, ConnectionGraphGroupID groupId)
 {
 	if (autoAddNewConnections==false && subscribedGroups.HasData(groupId)==false)
@@ -258,7 +258,7 @@ void ConnectionGraph::UnsubscribeFromGroup(ConnectionGraphGroupID groupId)
 {
 	subscribedGroups.Remove(groupId);
 }
-// 0x00021330
+// 0x00021870
 void ConnectionGraph::RequestConnectionGraph(RakPeerInterface *peer, PlayerID playerId)
 {
 	RakNet::BitStream outBitstream;
@@ -270,7 +270,7 @@ void ConnectionGraph::RequestConnectionGraph(RakPeerInterface *peer, PlayerID pl
 	printf("ID_CONNECTION_GRAPH_REQUEST from %i to %i\n", peer->GetInternalID().port, playerId.port);
 #endif
 }
-// 0x000230d0
+// 0x00023610
 void ConnectionGraph::OnConnectionGraphRequest(RakPeerInterface *peer, Packet *packet)
 {
 	char password[256];
@@ -297,7 +297,7 @@ void ConnectionGraph::OnConnectionGraphRequest(RakPeerInterface *peer, Packet *p
 	// Add packet->playerId to the participant list if it is not already there
 	AddParticipant(packet->playerId);
 }
-// 0x00023d20
+// 0x00024260
 void ConnectionGraph::OnConnectionGraphReply(RakPeerInterface *peer, Packet *packet)
 {
 	unsigned char password[256];
@@ -340,7 +340,7 @@ void ConnectionGraph::OnConnectionGraphReply(RakPeerInterface *peer, Packet *pac
 	ignoreList.Insert(packet->playerId,packet->playerId);
 	BroadcastGraphUpdate(ignoreList, peer);
 }
-// 0x00023f70
+// 0x000244b0
 void ConnectionGraph::OnConnectionGraphUpdate(RakPeerInterface *peer, Packet *packet)
 {
 	// Only accept from participants
@@ -361,7 +361,7 @@ void ConnectionGraph::OnConnectionGraphUpdate(RakPeerInterface *peer, Packet *pa
 		ignoreList.Insert(packet->playerId,packet->playerId);
 	BroadcastGraphUpdate(ignoreList, peer);
 }
-// 0x00024080
+// 0x000245c0
 void ConnectionGraph::OnNewConnection(RakPeerInterface *peer, Packet *packet)
 {
 	// Only accept from participants
@@ -384,7 +384,7 @@ void ConnectionGraph::OnNewConnection(RakPeerInterface *peer, Packet *packet)
 		ignoreList.Insert(packet->playerId,packet->playerId);
 	AddAndRelayConnection(ignoreList, node1, node2, ping, peer);	
 }
-// 0x00024210
+// 0x00024750
 bool ConnectionGraph::OnConnectionLost(RakPeerInterface *peer, Packet *packet, unsigned char packetId)
 {
 	// Only accept from participants
@@ -405,7 +405,7 @@ bool ConnectionGraph::OnConnectionLost(RakPeerInterface *peer, Packet *packet, u
 	
 	return RemoveAndRelayConnection(ignoreList, packetId, node1, node2, peer);
 }
-// 0x00021f10
+// 0x00022450
 bool ConnectionGraph::DeserializeIgnoreList(DataStructures::OrderedList<PlayerID,PlayerID> &ignoreList, RakNet::BitStream *inBitstream )
 {
 	unsigned short count;
@@ -423,7 +423,7 @@ bool ConnectionGraph::DeserializeIgnoreList(DataStructures::OrderedList<PlayerID
 	}
 	return true;
 }
-// 0x00022af0
+// 0x00023030
 void ConnectionGraph::SerializeWeightedGraph(RakNet::BitStream *out, const DataStructures::WeightedGraph<ConnectionGraph::PlayerIdAndGroupId, unsigned short, false> &g) const
 {
 	unsigned nodeIndex, connectionIndex;
@@ -472,7 +472,7 @@ void ConnectionGraph::SerializeWeightedGraph(RakNet::BitStream *out, const DataS
 		out->SetWriteOffset(oldOffset);
 	}
 }
-// 0x00023410
+// 0x00023950
 bool ConnectionGraph::DeserializeWeightedGraph(RakNet::BitStream *inBitstream, RakPeerInterface *peer)
 {
 	unsigned nodeCount, nodeIndex, connectionIndex;
@@ -517,7 +517,7 @@ bool ConnectionGraph::DeserializeWeightedGraph(RakNet::BitStream *inBitstream, R
 	}
 	return anyConnectionsNew;
 }
-// 0x00022740
+// 0x00022c80
 void ConnectionGraph::RemoveParticipant(PlayerID playerId)
 {
 	unsigned index;
@@ -527,14 +527,14 @@ void ConnectionGraph::RemoveParticipant(PlayerID playerId)
 		participantList.RemoveAtIndex(index);
 }
 
-// 0x00021f90
+// 0x000224d0
 void ConnectionGraph::AddParticipant(PlayerID playerId)
 {
 	if (participantList.HasData(playerId)==false)
 		participantList.Insert(playerId,playerId);
 }
 
-// 0x000235d0
+// 0x00023b10
 void ConnectionGraph::AddAndRelayConnection(DataStructures::OrderedList<PlayerID,PlayerID> &ignoreList, const PlayerIdAndGroupId &conn1, const PlayerIdAndGroupId &conn2, unsigned short ping, RakPeerInterface *peer)
 {
 	if (graph.HasConnection(conn1,conn2))
@@ -566,7 +566,7 @@ void ConnectionGraph::AddAndRelayConnection(DataStructures::OrderedList<PlayerID
 		ignoreList.Insert(conn1.playerId,conn1.playerId);
 	SerializeIgnoreListAndBroadcast(&outBitstream, ignoreList, peer);
 }
-// 0x000237d0
+// 0x00023d10
 bool ConnectionGraph::RemoveAndRelayConnection(DataStructures::OrderedList<PlayerID,PlayerID> &ignoreList, unsigned char packetId, const PlayerID node1, const PlayerID node2, RakPeerInterface *peer)
 {
 	PlayerIdAndGroupId n1, n2;
@@ -590,7 +590,7 @@ bool ConnectionGraph::RemoveAndRelayConnection(DataStructures::OrderedList<Playe
 	return true;
 }
 
-// 0x00022ce0
+// 0x00023220
 void ConnectionGraph::BroadcastGraphUpdate(DataStructures::OrderedList<PlayerID,PlayerID> &ignoreList, RakPeerInterface *peer)
 {
 	RakNet::BitStream outBitstream;
@@ -598,7 +598,7 @@ void ConnectionGraph::BroadcastGraphUpdate(DataStructures::OrderedList<PlayerID,
 	SerializeWeightedGraph(&outBitstream, graph);
 	SerializeIgnoreListAndBroadcast(&outBitstream, ignoreList, peer);
 }
-// 0x00021fc0
+// 0x00022500
 void ConnectionGraph::SerializeIgnoreListAndBroadcast(RakNet::BitStream *outBitstream, DataStructures::OrderedList<PlayerID,PlayerID> &ignoreList, RakPeerInterface *peer)
 {
 	DataStructures::List<PlayerID> sendList;
@@ -625,7 +625,7 @@ void ConnectionGraph::SerializeIgnoreListAndBroadcast(RakNet::BitStream *outBits
 		peer->Send(outBitstream, LOW_PRIORITY, RELIABLE_ORDERED, connectionGraphChannel, sendList[i], false);
 	}
 }
-// 0x00022d90
+// 0x000232d0
 bool ConnectionGraph::IsNewRemoteConnection(const PlayerIdAndGroupId &conn1, const PlayerIdAndGroupId &conn2,RakPeerInterface *peer)
 {
 	if (graph.HasConnection(conn1,conn2)==false &&
@@ -641,7 +641,7 @@ bool ConnectionGraph::IsNewRemoteConnection(const PlayerIdAndGroupId &conn1, con
 	}
 	return false;
 }
-// 0x00021400
+// 0x00021940
 void ConnectionGraph::NotifyUserOfRemoteConnection(const PlayerIdAndGroupId &conn1, const PlayerIdAndGroupId &conn2,unsigned short ping, RakPeerInterface *peer)
 {
 	// Create a packet to tell the user of this event

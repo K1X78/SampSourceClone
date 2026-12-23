@@ -10,22 +10,22 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x0011c6b0
+// 0x000ea688
 extern __declspec(selectany) const float g_objectSelectionMaxDistance = 150.0f;
-// 0x0011c68c
+// 0x000ea664
 extern __declspec(selectany) const char g_objectSelectionLabelFormat[36] = "[id: %d, type: %d]\nDistance: %.2fm\n";
-// 0x00117f28
+// 0x000e5e9c
 extern __declspec(selectany) const int g_objectSelectionRpc = 27;
 typedef char ObjectSelectionRpcOptions[(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9) ? 1 : -1];
 
-// 0x0006d440
+// 0x0006da00
 CObjectSelection::CObjectSelection()
 {
     enabled = 0;
     objectId = 0xffff;
 }
 
-// 0x0006d450
+// 0x0006da10
 WORD CObjectSelection::DefineObject()
 {
     if (!g_pNetGame)
@@ -37,7 +37,7 @@ WORD CObjectSelection::DefineObject()
     return pool->FindInRay(150.0f, &origin, &end);
 }
 
-// 0x0006d4a0
+// 0x0006da60
 void CObjectSelection::DrawLabels()
 {
     if (!g_pNetGame)
@@ -62,7 +62,7 @@ void CObjectSelection::DrawLabels()
     }
 }
 
-// 0x0006d5c0
+// 0x0006db80
 void CObjectSelection::Enable(BOOL on)
 {
     if (enabled)
@@ -91,7 +91,7 @@ void CObjectSelection::Enable(BOOL on)
     enabled = on;
 }
 
-// 0x0006d640
+// 0x0006dc00
 void CObjectSelection::Draw()
 {
     if (!enabled)
@@ -112,7 +112,7 @@ void CObjectSelection::Draw()
     if (id == 0xffff)
         return;
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    if (id > 2100 || !pool->active[id])
+    if (id > 1000 || !pool->active[id])
         return;
     CEntity* object = pool->Get(id);
     if (!object)
@@ -124,12 +124,12 @@ void CObjectSelection::Draw()
     }
 }
 
-// 0x0006d710
+// 0x0006dcd0
 void CObjectSelection::SendNotification()
 {
     CObjectPool* pool = g_pNetGame->pools->objects;
     WORD id = objectId;
-    if (id <= 2100 && pool->active[id])
+    if (id <= 1000 && pool->active[id])
     {
         CObject* object = pool->objects[id];
         if (object)
@@ -148,7 +148,7 @@ void CObjectSelection::SendNotification()
     }
 }
 
-// 0x0006d880
+// 0x0006de40
 BOOL CObjectSelection::MsgProc(UINT message, WPARAM, LPARAM)
 {
     if (enabled && message == WM_LBUTTONUP)

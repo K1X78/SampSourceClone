@@ -159,7 +159,7 @@ void CLabelPool::Draw()
 }
 
 // 0x000015e0
-// 0x00008510 scalar deleting destructor
+// 0x00008820 scalar deleting destructor
 CLabelPool::~CLabelPool()
 {
     for (WORD id = 0; id < 2048; id++)

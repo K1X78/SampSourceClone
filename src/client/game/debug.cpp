@@ -6,60 +6,60 @@
 #include "NetworkTypes.h"
 #include "chatwindow.h"
 #include "game/hooks.h"
-// 0x001518d0
+// 0x001138e8
 DWORD g_debugHeightmapTileEnd = 0x384;
-// 0x001518d4
+// 0x001138ec
 DWORD g_debugSelectedVehicleModel = 0x190;
-// 0x0018dd48
+// 0x0014feb0
 __declspec(selectany) KeyPad* g_debugVehicleKeys;
-// 0x0018dd4c
+// 0x0014feb4
 __declspec(selectany) CCamera* g_debugVehicleCamera;
-// 0x0018de30
+// 0x0014ff98
 __declspec(selectany) DWORD g_debugVehicleSelectionActive;
-// 0x0018de34
+// 0x0014ff9c
 __declspec(selectany) CVehicle* g_debugSelectedVehicle;
-// 0x0018ddec
+// 0x0014ff54
 __declspec(selectany) DWORD g_debugSelectionFlagA;
-// 0x0018ddf0
+// 0x0014ff58
 __declspec(selectany) DWORD g_debugSelectionFlagB;
-// 0x0011e530
+// 0x000ec438
 extern __declspec(selectany) const char g_debugVehicleSelectText[15] = "Vehicle Select";
-// 0x0011c198
+// 0x000ea170
 extern __declspec(selectany) const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
-// 0x0018dc20
+// 0x0014fd8c
 __declspec(selectany) BYTE g_debugFlag;
-// 0x0018dd50
+// 0x0014feb8
 __declspec(selectany) float g_debugHeightmapStartX;
-// 0x0018dde4
+// 0x0014ff4c
 __declspec(selectany) float g_debugHeightmapStartY;
-// 0x0018de18
+// 0x0014ff80
 __declspec(selectany) DWORD g_debugHeightmapStage;
-// 0x0018de28
+// 0x0014ff90
 __declspec(selectany) DWORD g_debugHeightmapFlagCopy;
-// 0x0018de2c
+// 0x0014ff94
 __declspec(selectany) FILE* g_debugHeightmapFile;
-// 0x0011e50c
+// 0x000ec414
 extern __declspec(selectany) const char g_debugHeightmapFilename[] = "c:\\blocks\\SA2_bos.hmap";
-// 0x0018de1c
+// 0x0014ff84
 __declspec(selectany) DWORD g_debugHeightmapFinished;
-// 0x0018de20
+// 0x0014ff88
 __declspec(selectany) DWORD g_debugHeightmapTilePrepared;
-// 0x0018de24
+// 0x0014ff8c
 __declspec(selectany) DWORD g_debugHeightmapWaitFrames;
-// 0x0011e4d8
+// 0x000ec3e0
 extern __declspec(selectany) const char g_debugHeightmapBlockFormat[] = "HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f";
-// 0x0011e524
+// 0x000ec42c
 extern __declspec(selectany) const char g_debugHeightmapFinishedText[] = "Finished HM";
-// 0x0018dde8
+// 0x0014ff50
 __declspec(selectany) DWORD g_gameDebugStage;
 
-// 0x0009d3a0
+// 0x0009d560
 void __stdcall GameSetDebugFlag(BYTE value)
 {
     g_debugFlag = value;
 }
 
-// 0x0009dba0
+// 0x0009dd60
 void GameDebugSelectHeightmapBlock(int index)
 {
     int row = 0;
@@ -70,7 +70,7 @@ void GameDebugSelectHeightmapBlock(int index)
     g_pChat->AddDebugMessage(g_debugHeightmapBlockFormat, index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
 }
 
-// 0x0009dc30
+// 0x0009ddf0
 void GameDebugMoveToHeightmapBlock()
 {
     GameDebugSelectHeightmapBlock((int)g_debugHeightmapFlagCopy);
@@ -79,7 +79,7 @@ void GameDebugMoveToHeightmapBlock()
 }
 
 // Ignores GTA result and returns raw collision-position Z, even on failure.
-// 0x0009dc80
+// 0x0009de40
 float GameDebugGroundHeight(const CVector* position)
 {
     // Cast a ray from the point straight down to z = -100. (x and y are
@@ -95,7 +95,7 @@ float GameDebugGroundHeight(const CVector* position)
     return collision.position.z;
 }
 
-// 0x0009dcd0
+// 0x0009de90
 void GameDebugWriteHeightmap()
 {
     float firstX = g_debugHeightmapStartX;
@@ -124,7 +124,7 @@ void GameDebugWriteHeightmap()
     }
 }
 
-// 0x0009dda0
+// 0x0009df60
 void GameDebugOpenHeightmap()
 {
     g_debugHeightmapFile = fopen(g_debugHeightmapFilename, g_customDownloadWriteMode);
@@ -132,7 +132,7 @@ void GameDebugOpenHeightmap()
     g_debugHeightmapStage = 1;
 }
 
-// 0x0009ddd0
+// 0x0009df90
 void GameDebugProcessHeightmap()
 {
     if (!g_debugHeightmapStage)
@@ -173,7 +173,7 @@ void GameDebugProcessHeightmap()
     --g_debugHeightmapWaitFrames;
 }
 
-// 0x0009dee0
+// 0x0009e0a0
 void GameSetDebugState(DWORD first, DWORD second, DWORD stage)
 {
     g_gameDebugStage = stage;
@@ -181,13 +181,13 @@ void GameSetDebugState(DWORD first, DWORD second, DWORD stage)
     g_debugSelectionFlagB = second;
 }
 
-// 0x0009df00
+// 0x0009e0c0
 void GameClearDebugState()
 {
     g_gameDebugStage = 0;
 }
 
-// 0x0009df10
+// 0x0009e0d0
 void GameRebuildDebugVehicle()
 {
     if (g_debugSelectedVehicle)
@@ -195,7 +195,7 @@ void GameRebuildDebugVehicle()
     g_debugSelectedVehicle = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, 5, 5, 500, 0, FALSE);
 }
 
-// 0x0009df50
+// 0x0009e110
 void GameDrawDebugEntities()
 {
     if (!g_debugVehicleSelectionActive)
@@ -274,7 +274,7 @@ void GameDrawDebugEntities()
     }
 }
 
-// 0x0009e2d0
+// 0x0009e490
 void GameDebugDraw()
 {
     if (g_gameDebugStage && g_gameDebugStage == 10)

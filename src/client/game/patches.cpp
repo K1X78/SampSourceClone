@@ -3,7 +3,7 @@
 #include "game/hooks.h"
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x000aa060
+// 0x000aa470
 void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected)
 {
     DWORD oldProtect;
@@ -18,13 +18,13 @@ void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected)
         VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
     }
 }
-// 0x000aa0b0
+// 0x000aa4c0
 void UnFuck(void* address, SIZE_T size)
 {
     DWORD oldProtect;
     VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
 }
-// 0x000aa300
+// 0x000aa710
 BOOL GameInitializeVersionPatches()
 {
     BYTE* version = (BYTE*)0x747483;
@@ -90,17 +90,13 @@ BOOL GameInitializeVersionPatches()
     *(BYTE*)0x53e94c = 2;
     VirtualProtect((void*)0x731f60, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
     *(DWORD*)0x731f60 = 20000;
-    VirtualProtect((void*)0x72fad6, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x72fad6 = (DWORD)GameFrameNodeNameHook;
-    VirtualProtect((void*)0x6fa996, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x6fa996 = (DWORD)GameDataReadHook;
     return TRUE;
 }
 // 0x002a9278
 __declspec(selectany) DWORD g_gameVehicleControlPatched;
 // 0x002a927c
 __declspec(selectany) DWORD g_gameManualVehicleControl;
-// 0x000aa800
+// 0x000aabe0
 void GameApplyManualVehicleControlPatches()
 {
     if (g_gameVehicleControlPatched)
@@ -129,11 +125,11 @@ void GameApplyManualVehicleControlPatches()
 }
 extern BYTE g_gamePatchStreamBytes[7];
 extern DWORD g_gameCount44OperandSites[7];
-// 0x0018f498
+// 0x00151600
 __declspec(selectany) DWORD g_gameVersionAddressA;
-// 0x0018f49c
+// 0x00151604
 __declspec(selectany) DWORD g_gameVersionAddressB;
-// 0x000aaad0
+// 0x000aaeb0
 void GameApplyInGamePatches()
 {
     DWORD* patch;
@@ -382,7 +378,7 @@ void GameApplyInGamePatches()
     return;
 }
 #include "game/limit_values.inc"
-// 0x001e04b0
+// 0x001a2618
 __declspec(selectany) DWORD g_gameScanList[40000];
 // 0x002075b0
 __declspec(selectany) GamePedModelRecord g_gamePedModels[319];
@@ -390,7 +386,7 @@ __declspec(selectany) GamePedModelRecord g_gamePedModels[319];
 __declspec(selectany) GameModelRecord32 g_gameModelRecords[20000];
 // 0x002a8e70
 __declspec(selectany) BYTE g_gameModelFlags[1024];
-// 0x000aa6a0
+// 0x000aaa80
 void GameRelocateScanList()
 {
     DWORD old;
@@ -439,7 +435,7 @@ void GameRelocateScanList()
     *(DWORD*)0x40936a = (DWORD)(g_gameScanList + 1);
     memset((void*)0xb7d0b8, 0, 0x1c200);
 }
-// 0x000aa5e0
+// 0x000aa9c0
 void GameRelocatePedModels()
 {
     for (int i = 0; i != 319; i++)
@@ -450,7 +446,7 @@ void GameRelocatePedModels()
     UnFuck((void*)0x4c67ad, 4);
     *(DWORD*)0x4c67ad = (DWORD)g_gamePedModels;
 }
-// 0x000aa630
+// 0x000aaa10
 void GameRelocateModelRecords()
 {
     for (int i = 0; i != 20000; i++)
@@ -464,7 +460,7 @@ void GameRelocateModelRecords()
         *(DWORD*)g_gameModelReferenceSites[j] = (DWORD)g_gameModelRecords;
     }
 }
-// 0x000aa980
+// 0x000aad60
 void GameRelocateModelFlags()
 {
     memcpy(g_gameModelFlags, g_gameDefaultModelFlags, 1024);
@@ -483,7 +479,7 @@ void GameRelocateModelFlags()
     UnFuck((void*)0x6a6ffa, 4);
     *(DWORD*)0x6a6ffa = (DWORD)g_gameModelFlags;
 }
-// 0x000aa180
+// 0x000aa590
 void GameIncreasePoolLimits()
 {
     GameWaitUnprotect((BYTE*)0x551024, 7, 0x68);
@@ -491,15 +487,15 @@ void GameIncreasePoolLimits()
     UnFuck((void*)0x55105f, 4);
     *(DWORD*)0x55105f = 20000;
     UnFuck((void*)0x5510cf, 4);
-    *(DWORD*)0x5510cf = 16000;
+    *(DWORD*)0x5510cf = 4000;
     UnFuck((void*)0x550f46, 4);
-    *(DWORD*)0x550f46 = 300000;
+    *(DWORD*)0x550f46 = 100000;
     UnFuck((void*)0x550f82, 4);
-    *(DWORD*)0x550f82 = 210000;
+    *(DWORD*)0x550f82 = 8000;
     UnFuck((void*)0x550fba, 4);
-    *(DWORD*)0x550fba = 50000;
+    *(DWORD*)0x550fba = 5000;
     UnFuck((void*)0x551097, 4);
-    *(DWORD*)0x551097 = 0xc1c;
+    *(DWORD*)0x551097 = 3000;
     UnFuck((void*)0x550ff2, 1);
     *(BYTE*)0x550ff2 = 0xf0;
     UnFuck((void*)0x551283, 1);
@@ -509,12 +505,12 @@ void GameIncreasePoolLimits()
     UnFuck((void*)0x551178, 1);
     *(BYTE*)0x551178 = 1;
     UnFuck((void*)0x54f3a1, 4);
-    *(DWORD*)0x54f3a1 = 20000;
+    *(DWORD*)0x54f3a1 = 6000;
     UnFuck((void*)0x551106, 5);
     memcpy((void*)0x551106, g_gamePoolPatchTwo, 5);
 }
 // Legacy helper name retained from the 0.2x source; API failures are ignored.
-// 0x000a9d10
+// 0x000aa120
 void _patch(DWORD address, BYTE* data, int byteCount)
 {
     DWORD protection[2];
@@ -530,7 +526,7 @@ void _patch(DWORD address, BYTE* data, int byteCount)
     cBytes = (char*)&dwAlloc;                                                                                                                                                      \
     for (int i = 0; i < 4; i++)                                                                                                                                                    \
     arr[i] = cBytes[i]
-// 0x000a9d60
+// 0x000aa170
 void SetIPLs(int iIPLs, int iGtaVersion)
 {
     DWORD dwAlloc = (DWORD)malloc((DWORD)iIPLs + 4);
@@ -557,7 +553,7 @@ void SetIPLs(int iIPLs, int iGtaVersion)
         patch(0x405C3D, bIPLs);
     }
 }
-// 0x000a9e70
+// 0x000aa280
 void SetTimedObjects(int iTimedObjects)
 {
     DWORD dwAlloc = (DWORD)malloc((0x24 * (DWORD)iTimedObjects) + 4);
@@ -591,7 +587,7 @@ void SetTimedObjects(int iTimedObjects)
 }
 #undef patch
 #undef memadd
-// 0x000aa0d0
+// 0x000aa4e0
 void GamePatchCount44(DWORD count)
 {
     UnFuck((void*)0x411458, 4);
@@ -603,7 +599,7 @@ void GamePatchCount44(DWORD count)
         *(DWORD*)(g_gameCount44OperandSites[index] + 2) = count * 44;
     }
 }
-// 0x000aa130
+// 0x000aa540
 void GameSetFontPatchBytes3()
 {
     // GTA SA virtual addresses; native does not call VirtualProtect here.
@@ -623,7 +619,7 @@ void GameSetFontPatchBytes3()
     *(BYTE*)0x71a5b6 = 3;
     *(BYTE*)0x71a3bb = 3;
 }
-// 0x000aaa50
+// 0x000aae30
 void GameApplyDebugInitializationPatches()
 {
     BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;

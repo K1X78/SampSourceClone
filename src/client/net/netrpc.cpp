@@ -98,126 +98,114 @@ void ScrCustomModelDownload(RPCParameters* parameters);
 void Chat(RPCParameters* parameters);
 void RegisterRPCs(RakClientInterface* client);
 extern "C" void __CxxFrameHandler();
-// 0x0013c0b4
+// 0x000fe0b4
 extern DWORD g_localSendMultiplier;
-// 0x001180ec
+// 0x000e6060
 extern __declspec(selectany) const char g_rpcConnectedFormat[] = "Connected to {B9C9BF}%.64s";
-// 0x00118108
+// 0x000e607c
 extern __declspec(selectany) const char g_rpcCouldNotSpawnPlayer[] = "Warning: Couldn't spawn player(%u)";
-// 0x001180c4
+// 0x000e6038
 extern __declspec(selectany) const char g_rpcRejectedVersion[] = "CONNECTION REJECTED: Incorrect Version.";
-// 0x00118098
+// 0x000e600c
 extern __declspec(selectany) const char g_rpcRejectedNickname[] = "CONNECTION REJECTED: Unacceptable NickName";
-// 0x00118060
+// 0x000e5fd4
 extern __declspec(selectany) const char g_rpcNicknameLength[] = "Please choose another nick between and 3-20 characters";
-// 0x00118040
+// 0x000e5fb4
 extern __declspec(selectany) const char g_rpcNicknameCharacters[] = "Please use only a-z, A-Z, 0-9";
-// 0x0011800c
+// 0x000e5f80
 extern __declspec(selectany) const char g_rpcNicknameQuit[] = "Use /quit to exit or press ESC and select Quit Game";
-// 0x00117fe4
+// 0x000e5f58
 extern __declspec(selectany) const char g_rpcRejectedMod[] = "CONNECTION REJECTED: Bad mod version.";
-// 0x00117fac
+// 0x000e5f20
 extern __declspec(selectany) const char g_rpcRejectedSlot[] = "CONNECTION REJECTED: Unable to allocate a player slot.";
 // The original handlers use signed bits/8+1, including an extra byte for aligned data.
 // Read failures are deliberately ignored; uninitialized native output locals stay so.
-// 0x00117fa8
+// 0x000e5f1c
 extern __declspec(selectany) const int g_rpcScrSetIngameTimer = 60;
-// 0x00117fa4
+// 0x000e5f18
 extern __declspec(selectany) const int g_rpcScrWorldPlayerAdd = 32;
-// 0x00117fa0
+// 0x000e5f14
 extern __declspec(selectany) const int g_rpcScrWorldPlayerDeath = 166;
-// 0x00117f9c
+// 0x000e5f10
 extern __declspec(selectany) const int g_rpcScrWorldPlayerRemove = 163;
-// 0x00117f98
+// 0x000e5f0c
 extern __declspec(selectany) const int g_rpcScrWorldVehicleAdd = 164;
-// 0x00117f94
+// 0x000e5f08
 extern __declspec(selectany) const int g_rpcScrWorldVehicleRemove = 165;
-// 0x00117f90
+// 0x000e5f04
 extern __declspec(selectany) const int g_rpcScrSetVehicleParamsEx = 24;
-// 0x00117968
+// 0x000e58f8
 extern __declspec(selectany) const int g_rpcDamageVehicle = 106;
-// 0x00117f8c
+// 0x000e5f00
 extern __declspec(selectany) const int g_rpcScrSetPlayerSkillLevel = 34;
-// 0x00117f88
+// 0x000e5efc
 extern __declspec(selectany) const int g_rpcScrCreate3DTextLabel = 36;
-// 0x00117f84
+// 0x000e5ef8
 extern __declspec(selectany) const int g_rpcScrDestroy3DTextLabel = 58;
-// 0x00117f80
+// 0x000e5ef4
 extern __declspec(selectany) const int g_rpcScrChatBubble = 59;
-// 0x00117f7c
+// 0x000e5ef0
 extern __declspec(selectany) const int g_rpcScrShowDialog = 61;
-// 0x00117f78
+// 0x000e5eec
 extern __declspec(selectany) const int g_rpcScrServerJoin = 137;
-// 0x00117f74
+// 0x000e5ee8
 extern __declspec(selectany) const int g_rpcScrServerQuit = 138;
-// 0x00117f70
+// 0x000e5ee4
 extern __declspec(selectany) const int g_rpcScrInitGame = 139;
-// 0x00117f6c
+// 0x000e5ee0
 extern __declspec(selectany) const int g_rpcScrSetCheckpoint = 107;
-// 0x00117f68
+// 0x000e5edc
 extern __declspec(selectany) const int g_rpcScrDisableCheckpoint = 37;
-// 0x00117f64
+// 0x000e5ed8
 extern __declspec(selectany) const int g_rpcScrSetRaceCheckpoint = 38;
-// 0x00117f60
+// 0x000e5ed4
 extern __declspec(selectany) const int g_rpcScrDisableRaceCheckpoint = 39;
-// 0x00117f5c
+// 0x000e5ed0
 extern __declspec(selectany) const int g_rpcSrvNetStats = 102;
-// 0x00117f58
+// 0x000e5ecc
 extern __declspec(selectany) const int g_rpcScrGamemodeRestart = 40;
-// 0x00117f54
+// 0x000e5ec8
 extern __declspec(selectany) const int g_rpcConnectionRejected = 130;
-// 0x00117f50
+// 0x000e5ec4
 extern __declspec(selectany) const int g_rpcScrClientMessage = 93;
-// 0x00117f4c
+// 0x000e5ec0
 extern __declspec(selectany) const int g_rpcScrSetWorldTime = 94;
-// 0x00117f44
+// 0x000e5eb8
 extern __declspec(selectany) const int g_rpcScrDestroyPickup = 63;
-// 0x00117f40
+// 0x000e5eb4
 extern __declspec(selectany) const int g_rpcScrDestroyWeaponPickup = 151;
-// 0x00117f3c
+// 0x000e5eb0
 extern __declspec(selectany) const int g_rpcScrSetWeather = 152;
-// 0x00117f38
+// 0x000e5eac
 extern __declspec(selectany) const int g_rpcScrSetPlayerTime = 29;
-// 0x00117f34
+// 0x000e5ea8
 extern __declspec(selectany) const int g_rpcScrToggleClock = 30;
-// 0x00117f24
+// 0x000e5e98
 extern __declspec(selectany) const int g_rpcScrCancelEdit = 28;
-// 0x00117f20
+// 0x000e5e94
 extern __declspec(selectany) const int g_rpcScrUpdateCameraTarget = 170;
-// 0x00117f1c
+// 0x000e5e90
 extern __declspec(selectany) const int g_rpcClientCheck = 103;
-// 0x00117f18
+// 0x000e5e8c
 extern __declspec(selectany) const int g_rpcScrCreateActor = 171;
-// 0x00117f14
+// 0x000e5e88
 extern __declspec(selectany) const int g_rpcScrDestroyActor = 172;
-// Custom-model record handler.
-// 0x00117f10
-extern __declspec(selectany) const int g_rpcScrCustomModelRecord = 179;
-// Custom-model reset handler.
-// 0x00117f0c
-extern __declspec(selectany) const int g_rpcScrCustomModelsReset = 180;
-// Custom-model download handler.
-// 0x00117f08
-extern __declspec(selectany) const int g_rpcScrCustomModelDownload = 183;
-// Custom-model completion handler.
-// 0x00117f04
-extern __declspec(selectany) const int g_rpcScrCustomModelsComplete = 185;
 
-// 0x0000e430
+// 0x0000e5a0
 void ScrDisableCheckpoint(RPCParameters* parameters)
 {
     (void)parameters;
     g_pGame->SetCheckpointEnabled(0);
 }
 
-// 0x0000e440
+// 0x0000e5b0
 void ScrDisableRaceCheckpoint(RPCParameters* parameters)
 {
     (void)parameters;
     g_pGame->SetRacingCheckpointEnabled(0);
 }
 
-// 0x0000e450
+// 0x0000e5c0
 void SrvNetStats(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -226,7 +214,7 @@ void SrvNetStats(RPCParameters* parameters)
     stream.Read((char*)g_srvNetStatsHistory, 0x128);
 }
 
-// 0x0000e4e0
+// 0x0000e650
 void ScrGamemodeRestart(RPCParameters* parameters)
 {
     (void)parameters;
@@ -234,14 +222,14 @@ void ScrGamemodeRestart(RPCParameters* parameters)
 }
 
 // Descriptive name; original name and unused parameters are unknown.
-// 0x0000e4f0
+// 0x0000e660
 void GameLoadRequestedModelsAndEndThread()
 {
     g_pGame->LoadRequestedModels();
     _endthread();
 }
 
-// 0x0000e500
+// 0x0000e670
 // RPC ScrWorldVehicleAdd (id 164): the server streams a vehicle in.
 // Payload: a 40-byte VehiclePoolQueueEntry (id, model, position, colours...)
 // followed by 23 bytes of tuning: 14 component slots (component id - 999,
@@ -311,7 +299,7 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
     RakNet::GetTimeNS();
 }
 
-// 0x0000e740
+// 0x0000e8b0
 void EnterEditObject(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -326,7 +314,7 @@ void EnterEditObject(RPCParameters* parameters)
         g_renderObjectSelection->Enable(TRUE);
 }
 
-// 0x0000e800
+// 0x0000e970
 void ScrCancelEdit(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -339,7 +327,7 @@ void ScrCancelEdit(RPCParameters* parameters)
         g_renderObjectSelection->Enable(FALSE);
 }
 
-// 0x0000e8b0
+// 0x0000ea20
 void ScrUpdateCameraTarget(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -351,7 +339,7 @@ void ScrUpdateCameraTarget(RPCParameters* parameters)
         g_pNetGame->updateCameraTarget = (BYTE)enabled;
 }
 
-// 0x0000e910
+// 0x0000ea80
 BYTE ClientCheckChecksum(const void* data, WORD length)
 {
     BYTE result = 0;
@@ -361,7 +349,7 @@ BYTE ClientCheckChecksum(const void* data, WORD length)
     return result;
 }
 
-// 0x0000e940
+// 0x0000eab0
 void ScrCreateActor(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -372,7 +360,7 @@ void ScrCreateActor(RPCParameters* parameters)
         return;
     ActorCreateInfo info;
     memset(&info, 0, sizeof(info));
-    stream.Read((char*)&info, 31);
+    stream.Read((char*)&info, sizeof(info));
     if (GameIsPedModel(info.model))
     {
         pool->Create(&info);
@@ -382,7 +370,7 @@ void ScrCreateActor(RPCParameters* parameters)
     }
 }
 
-// 0x0000ea40
+// 0x0000eba0
 void ScrCustomModelsReset(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -396,7 +384,7 @@ void ScrCustomModelsReset(RPCParameters* parameters)
     }
 }
 
-// 0x0000ead0
+// 0x0000ec30
 void ScrCustomModelsComplete(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -406,7 +394,7 @@ void ScrCustomModelsComplete(RPCParameters* parameters)
         g_customModels->RequestStop();
 }
 
-// 0x0000eb60
+// 0x0000ecc0
 void UnRegisterRPCs(RakClientInterface* client)
 {
     client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetIngameTimer));
@@ -455,13 +443,9 @@ void UnRegisterRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcClientCheck));
     client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateActor));
     client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyActor));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelRecord));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelsReset));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelDownload));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelsComplete));
 }
 
-// 0x0000edc0
+// 0x0000eef0
 void ScrSetWorldTime(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -472,7 +456,7 @@ void ScrSetWorldTime(RPCParameters* parameters)
     g_pNetGame->settings->worldHour = hour;
 }
 
-// 0x0000ee60
+// 0x0000ef90
 void ScrClientMessage(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -490,7 +474,7 @@ void ScrClientMessage(RPCParameters* parameters)
     g_pChat->AddMessage(color, text);
 }
 
-// 0x0000ef50
+// 0x0000f080
 void ScrCreatePickup(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -505,7 +489,7 @@ void ScrCreatePickup(RPCParameters* parameters)
         pool->Create(&pickup, id);
 }
 
-// 0x0000f010
+// 0x0000f140
 void ScrDestroyPickup(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -518,7 +502,7 @@ void ScrDestroyPickup(RPCParameters* parameters)
         pool->Delete(id);
 }
 
-// 0x0000f0b0
+// 0x0000f1e0
 void ScrDestroyWeaponPickup(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -529,7 +513,7 @@ void ScrDestroyWeaponPickup(RPCParameters* parameters)
     g_pNetGame->GetPickupPool()->DeleteWeapon(owner);
 }
 
-// 0x0000f150
+// 0x0000f280
 void ScmEvent(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -545,7 +529,7 @@ void ScmEvent(RPCParameters* parameters)
     GameProcessIncomingEvent(player, eventType, (WORD)vehicle, param2, param3);
 }
 
-// 0x0000f240
+// 0x0000f370
 void ScrSetWeather(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -557,7 +541,7 @@ void ScrSetWeather(RPCParameters* parameters)
     g_pGame->SetWorldWeather(weather);
 }
 
-// 0x0000f2f0
+// 0x0000f420
 void ScrSetPlayerTime(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -571,7 +555,7 @@ void ScrSetPlayerTime(RPCParameters* parameters)
     g_pNetGame->settings->worldMinute = minute;
 }
 
-// 0x0000f3d0
+// 0x0000f500
 void ScrToggleClock(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -590,7 +574,7 @@ void ScrToggleClock(RPCParameters* parameters)
     }
 }
 
-// 0x0000f4b0
+// 0x0000f5e0
 void ScrSetPlayerSkillLevel(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -614,13 +598,13 @@ void ScrSetPlayerSkillLevel(RPCParameters* parameters)
         else if (player < 1004 && pool->connected[player])
         {
             CRemotePlayer* remote = PLAYER_POOL_GET_PLAYER_AT(pool, player);
-            if (remote && remote->GetPed() && remote->GetState())
+            if (remote && remote->IsActive() && remote->GetPed())
                 remote->GetPed()->SetWeaponSkill(skill, value);
         }
     }
 }
 
-// 0x0000f5e0
+// 0x0000f720
 void ScrCreate3DTextLabel(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -650,7 +634,7 @@ void ScrCreate3DTextLabel(RPCParameters* parameters)
     }
 }
 
-// 0x0000f790
+// 0x0000f8d0
 void ScrDestroy3DTextLabel(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -665,7 +649,7 @@ void ScrDestroy3DTextLabel(RPCParameters* parameters)
         pool->Delete(id);
 }
 
-// 0x0000f850
+// 0x0000f990
 void ScrChatBubble(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -697,7 +681,7 @@ void ScrChatBubble(RPCParameters* parameters)
     }
 }
 
-// 0x0000f9c0
+// 0x0000faf0
 void ScrShowDialog(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -723,7 +707,7 @@ void ScrShowDialog(RPCParameters* parameters)
         g_renderDialog->Show(id, type, title, text, button1, button2, TRUE);
 }
 
-// 0x0000fbb0
+// 0x0000fce0
 void ScrServerJoin(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -750,7 +734,7 @@ void ScrServerJoin(RPCParameters* parameters)
     }
 }
 
-// 0x0000fd40
+// 0x0000fe70
 void ScrServerQuit(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -764,7 +748,7 @@ void ScrServerQuit(RPCParameters* parameters)
     pool->Delete(player, reason);
 }
 
-// 0x0000fe00
+// 0x0000ff30
 void ScrSetIngameTimer(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -775,7 +759,7 @@ void ScrSetIngameTimer(RPCParameters* parameters)
     g_pGame->SetTimer(timer);
 }
 
-// 0x0000fea0
+// 0x0000ffd0
 void RequestClass(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -783,19 +767,19 @@ void RequestClass(RPCParameters* parameters)
     RakNet::BitStream stream(input, bitCount / 8 + 1, false);
     BYTE outcome = 0;
     CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
-    BYTE info[50];
+    LocalSpawnInfo info;
     stream.Read(outcome);
-    stream.Read((char*)info, 50);
+    stream.Read((char*)&info, sizeof(info));
     if (outcome)
     {
-        local->SetSpawnInfo(info);
+        local->SetSpawnInfo(&info);
         local->PrepareForClassSelection_Outcome(TRUE);
     }
     else
         local->PrepareForClassSelection_Outcome(FALSE);
 }
 
-// 0x0000ff70
+// 0x000100a0
 void RequestSpawn(RPCParameters* parameters)
 {
     BYTE outcome = 0;
@@ -810,7 +794,7 @@ void RequestSpawn(RPCParameters* parameters)
         local->m_state.waitingForSpawnReply = 0;
 }
 
-// 0x00010040
+// 0x00010170
 void ScrSetCheckpoint(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -832,7 +816,7 @@ void ScrSetCheckpoint(RPCParameters* parameters)
     g_pGame->SetCheckpointEnabled(1);
 }
 
-// 0x00010150
+// 0x00010280
 void ScrSetRaceCheckpoint(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -860,7 +844,7 @@ void ScrSetRaceCheckpoint(RPCParameters* parameters)
     g_pGame->SetRacingCheckpointEnabled(1);
 }
 
-// 0x000102b0
+// 0x000103e0
 void UpdateScoresPingsIps(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -890,7 +874,7 @@ void UpdateScoresPingsIps(RPCParameters* parameters)
     }
 }
 
-// 0x00010410
+// 0x00010540
 void ConnectionRejected(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -914,7 +898,7 @@ void ConnectionRejected(RPCParameters* parameters)
     g_pNetGame->GetRakClient()->Disconnect(500, 0);
 }
 
-// 0x00010530
+// 0x00010660
 void ScrInitGame(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -988,7 +972,7 @@ void ScrInitGame(RPCParameters* parameters)
     players->GetLocalPlayer()->PrepareForClassSelection();
 }
 
-// 0x000109d0
+// 0x00010b00
 void ScrWorldPlayerAdd(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1000,14 +984,12 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     BYTE style = 4;
     BYTE team = 0;
     int model = 0;
-    int customModel = 0;
     float rotation = 0;
     DWORD color = 0;
     WORD skills[11];
     stream.Read(id);
     stream.Read(team);
     stream.Read(model);
-    stream.Read(customModel);
     stream.Read(position.x);
     stream.Read(position.y);
     stream.Read(position.z);
@@ -1018,7 +1000,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     if (!pool || id >= 1004 || !pool->connected[id] || !pool->players[id] || !pool->players[id]->remote)
         return;
     CRemotePlayer* remote = pool->players[id]->remote;
-    BOOL local1 = remote->Spawn(team, model, customModel, &position, rotation, color, style);
+    BOOL local1 = remote->Spawn(team, model, 0, &position, rotation, color, style);
     if (!local1)
     {
         if (g_pChat)
@@ -1039,7 +1021,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     }
 }
 
-// 0x00010c20
+// 0x00010d40
 void ScrWorldPlayerDeath(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1052,7 +1034,7 @@ void ScrWorldPlayerDeath(RPCParameters* parameters)
         pool->players[player]->remote->Kill();
 }
 
-// 0x00010ce0
+// 0x00010e00
 void ScrWorldPlayerRemove(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1069,7 +1051,7 @@ void ScrWorldPlayerRemove(RPCParameters* parameters)
     }
 }
 
-// 0x00010dc0
+// 0x00010ee0
 void ScrWorldVehicleRemove(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1130,7 +1112,7 @@ void ScrWorldVehicleRemove(RPCParameters* parameters)
     }
 }
 
-// 0x00011090
+// 0x000111c0
 void DamageVehicle(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1163,7 +1145,7 @@ struct VehicleParamsEx
     BYTE window3 : 8;
 };
 
-// 0x000111c0
+// 0x000112f0
 void ScrSetVehicleParamsEx(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1257,7 +1239,7 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
     }
 }
 
-// 0x000114a0
+// 0x000115d0
 void EnterVehicle(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1281,7 +1263,7 @@ void EnterVehicle(RPCParameters* parameters)
     }
 }
 
-// 0x000115c0
+// 0x000116f0
 void ExitVehicle(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1300,7 +1282,7 @@ void ExitVehicle(RPCParameters* parameters)
     }
 }
 
-// 0x000116b0
+// 0x000117e0
 void EditAttachedObject(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1313,7 +1295,7 @@ void EditAttachedObject(RPCParameters* parameters)
     g_deviceObjectEdit->EnterEditAttachedObject(index);
 }
 
-// 0x00011770
+// 0x000118a0
 void EditObject(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1333,7 +1315,7 @@ void EditObject(RPCParameters* parameters)
         g_deviceObjectEdit->EnterEditObject(id, FALSE);
 }
 
-// 0x00011860
+// 0x00011990
 void SendClientCheckResponse(BYTE type, DWORD argument, BYTE result)
 {
     RakNet::BitStream stream;
@@ -1343,7 +1325,7 @@ void SendClientCheckResponse(BYTE type, DWORD argument, BYTE result)
     g_pNetGame->GetRakClient()->RPC(const_cast<int*>(&g_rpcClientCheck), &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
-// 0x00011930
+// 0x00011a60
 void ClientCheck(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1443,11 +1425,11 @@ void ClientCheck(RPCParameters* parameters)
     }
     else if (type == 0x48)
     {
-        SendClientCheckResponse(0x48, RakNet::GetTime(), 0);
+        SendClientCheckResponse(0x48, (RakNet::GetTime() & 0x0fffffff) | 0x30000000, 0);
     }
 }
 
-// 0x00011cd0
+// 0x00011e00
 void ScrDestroyActor(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1461,7 +1443,7 @@ void ScrDestroyActor(RPCParameters* parameters)
     pool->Delete(id);
 }
 
-// 0x00011d80
+// 0x00011eb0
 void ScrCustomModelRecord(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1494,7 +1476,7 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     g_customModels->SetExpectedRecordCount(count);
 }
 
-// 0x00011f80
+// 0x000120b0
 void ScrCustomModelDownload(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1546,7 +1528,7 @@ void ScrCustomModelDownload(RPCParameters* parameters)
     }
 }
 
-// 0x000121c0
+// 0x000122f0
 void Chat(RPCParameters* parameters)
 {
     char* input = (char*)parameters->input;
@@ -1571,7 +1553,7 @@ void Chat(RPCParameters* parameters)
         pool->players[player]->remote->Chat(text);
 }
 
-// 0x00012310
+// 0x00012450
 void RegisterRPCs(RakClientInterface* client)
 {
     client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSkillLevel), ScrSetPlayerSkillLevel);
@@ -1620,8 +1602,4 @@ void RegisterRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcClientCheck), ClientCheck);
     client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateActor), ScrCreateActor);
     client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyActor), ScrDestroyActor);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelRecord), ScrCustomModelRecord);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelsReset), ScrCustomModelsReset);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelDownload), ScrCustomModelDownload);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelsComplete), ScrCustomModelsComplete);
 }

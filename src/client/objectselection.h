@@ -8,7 +8,7 @@ public:
     DWORD enabled;
     WORD objectId;
     WORD DefineObject();
-    // 0x0000e420
+    // 0x0000e590
     DWORD IsEnabled() { return enabled; }
     void DrawLabels();
     void SendNotification();

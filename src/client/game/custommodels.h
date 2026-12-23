@@ -53,18 +53,18 @@ public:
     void ProcessDelayedReleases();
     // First matching type-2 record, skipping null records; raw DFF hash at +46.
     DWORD GetObjectDffHash(int model);
-    // 0x0000cf90
+    // 0x0000d420
     DWORD CountEnabledActiveWorkers();
     DWORD CountEnabledPausedWorkers();
 
-    // 0x00008200
+    // 0x00008510
     DWORD GetActiveVirtualWorld() { return m_nActiveVirtualWorld; }
     // Unchanged worlds retain both completion/stop flags.
-    // 0x00017820
+    // 0x00017d10
     void SetActiveVirtualWorld(DWORD world);
-    // 0x00008210
+    // 0x00008520
     BYTE GetStopFlag() { return m_bStop; }
-    // 0x0000e400
+    // 0x0000e570
     void RequestStop()
     {
         m_bStop = 1;
@@ -185,7 +185,6 @@ BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy);
 void __cdecl CustomModelDownloadThread(void* worker);
 const char* CustomModelGetProxy();
 extern char g_customProxy[261];
-extern const char g_customUserAgent[];
 extern const char g_customLogUrlsOption[];
 extern const char g_customUrlLogFormat[];
 extern const char g_customNoFreeWorkerError[];

@@ -11,19 +11,19 @@ DWORD GetCachedActivePlayerCount();
 #include "net/localplayer.h"
 #include "net/playerinfo.h"
 #include "net/remoteplayer.h"
-// 0x0013c428: quit reason names (no code reads them)
+// 0x000fe440: quit reason names (no code reads them)
 char g_playerQuitReasons[3][32] = { "Timeout", "Leaving", "Kicked" };
-// 0x00156b84
+// 0x00118a64
 __declspec(selectany) DWORD g_playerPoolProcessCount;
-// 0x0011817c
+// 0x000e60f0
 extern __declspec(selectany) const char g_playerPoolRemoteException[] = "s001";
-// 0x00118174
+// 0x000e60e8
 extern __declspec(selectany) const char g_playerPoolLocalException[] = "s002";
-// 0x00156ac0
+// 0x001189a0
 __declspec(selectany) DWORD g_cachedActivePlayerCount;
-// 0x00156ac4
+// 0x001189a4
 __declspec(selectany) DWORD g_activePlayerCountCountdown;
-// 0x00003ff0
+// 0x00004120
 DWORD GetCachedActivePlayerCount()
 {
     CPlayerPool* pool = g_pNetGame->GetPlayerPool();
@@ -54,14 +54,14 @@ DWORD GetCachedActivePlayerCount()
     return count;
 }
 
-// 0x00013630
+// 0x00013730
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
     if (player <= 1004)
         players[player] = info;
 }
 
-// 0x00013650
+// 0x00013750
 void CPlayerPool::UpdateLargestId()
 {
     int largest = 0;
@@ -71,7 +71,7 @@ void CPlayerPool::UpdateLargestId()
     largestId = largest;
 }
 
-// 0x000136c0
+// 0x000137c0
 BOOL CPlayerPool::Process()
 {
     ++g_playerPoolProcessCount;
@@ -100,7 +100,7 @@ BOOL CPlayerPool::Process()
     return TRUE;
 }
 
-// 0x000137c0
+// 0x000138c0
 WORD CPlayerPool::Find(void* ped)
 {
     for (WORD player = 0; player <= largestId; ++player)
@@ -116,7 +116,7 @@ WORD CPlayerPool::Find(void* ped)
     return 0xffff;
 }
 
-// 0x00013840
+// 0x00013960
 void CPlayerPool::ProcessPosesAndAccessories()
 {
     CLocalPlayer* local = this->GetLocalPlayer();
@@ -143,7 +143,7 @@ void CPlayerPool::ProcessPosesAndAccessories()
     }
 }
 
-// 0x000138c0
+// 0x000139f0
 int CPlayerPool::GetCount(BOOL includeFlagged)
 {
     int count = 0;
@@ -162,7 +162,7 @@ int CPlayerPool::GetCount(BOOL includeFlagged)
     return count;
 }
 
-// 0x000139f0
+// 0x00013b10
 void CPlayerPool::Deactivate()
 {
     local->m_state.active = 0;
@@ -178,7 +178,7 @@ void CPlayerPool::Deactivate()
     }
 }
 
-// 0x00013a40
+// 0x00013b70
 CObject* CPlayerPool::FindAccessory(void* backend)
 {
     CLocalPlayer* local = this->GetLocalPlayer();
@@ -211,7 +211,7 @@ CObject* CPlayerPool::FindAccessory(void* backend)
     return 0;
 }
 
-// 0x00013b50
+// 0x00013c90
 void CPlayerPool::ForceCollision()
 {
     int highest = largestId;
@@ -229,7 +229,7 @@ void CPlayerPool::ForceCollision()
     }
 }
 
-// 0x00013bd0
+// 0x00013d10
 void CPlayerPool::RestoreCollision()
 {
     int highest = largestId;
@@ -249,7 +249,7 @@ void CPlayerPool::RestoreCollision()
     }
 }
 
-// 0x00013c50
+// 0x00013d90
 WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
 {
     struct RayPoint
@@ -292,8 +292,8 @@ WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, cons
     return selected;
 }
 
-// 0x00013e10
-// 0x00013f20 scalar deleting destructor
+// 0x00013f60
+// 0x00014070 scalar deleting destructor
 CPlayerInfo::~CPlayerInfo()
 {
     if (remote)
@@ -303,7 +303,7 @@ CPlayerInfo::~CPlayerInfo()
     }
 }
 
-// 0x00013e80
+// 0x00013fd0
 CPlayerPool::CPlayerPool()
 {
     for (WORD id = 0; id < 1004; id++)
@@ -319,7 +319,7 @@ CPlayerPool::CPlayerPool()
     largestId = 0;
 }
 
-// 0x00013f40
+// 0x00014090
 BOOL CPlayerPool::Delete(WORD id, BYTE reason)
 {
     (void)reason;
@@ -334,8 +334,8 @@ BOOL CPlayerPool::Delete(WORD id, BYTE reason)
     return TRUE;
 }
 
-// 0x00013fd0
-// 0x00008470 scalar deleting destructor
+// 0x00014120
+// 0x00008780 scalar deleting destructor
 CPlayerPool::~CPlayerPool()
 {
     if (local)
@@ -345,7 +345,7 @@ CPlayerPool::~CPlayerPool()
         Delete(id, 0);
 }
 
-// 0x00014060
+// 0x000141b0
 CPlayerInfo::CPlayerInfo(const char* text, DWORD isNpc)
 {
     npc = isNpc;
@@ -355,7 +355,7 @@ CPlayerInfo::CPlayerInfo(const char* text, DWORD isNpc)
     remote = new CRemotePlayer;
 }
 
-// 0x00014100
+// 0x00014250
 BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
 {
     CPlayerInfo* info = new CPlayerInfo(name, npc);

@@ -11,7 +11,7 @@
 #pragma warning( push )
 #endif
 
-// 0x00034cd0
+// 0x00035210
 RakNetCommandParser::RakNetCommandParser()
 {
 	RegisterCommand(4, "Initialize","( unsigned short maxConnections, unsigned short localPort, int _threadSleepTimer, const char *forceHostAddress );");
@@ -53,8 +53,8 @@ RakNetCommandParser::RakNetCommandParser()
 	RegisterCommand(3,"ApplyNetworkSimulator","( double maxSendBPS, unsigned short minExtraPing, unsigned short extraPingVariance);");
 	RegisterCommand(0,"IsNetworkSimulatorActive","( void );");
 }
-// 0x00034ff0
-// 0x000360b0
+// 0x00035530
+// 0x000365f0
 RakNetCommandParser::~RakNetCommandParser()
 {
 }

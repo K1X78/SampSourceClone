@@ -16,6 +16,7 @@
 #include "gui.h"
 #include "label.h"
 #include "net/localplayer.h"
+#include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,106 +36,103 @@ __declspec(selectany) CMatrix* g_gameVehicleMatrix;
 // 0x002a92a0
 __declspec(selectany) void* g_pedCommandTaskSnapshot;
 #include "game/entity.h"
-// 0x0011f258
+// 0x000ed14c
 extern __declspec(selectany) const float g_pedFloorRayLength = 1.75f;
-// 0x0018f4a4
+// 0x0015160c
 __declspec(selectany) DWORD g_pedVehicleEntryFlag;
 #include "net/vehiclepool.h"
 #include <stdlib.h>
 // 0x002a92a4
 __declspec(selectany) DWORD g_pedDrunkVehicleTick;
-// 0x00117668
+// 0x000e55f8
 extern __declspec(selectany) const float g_pedDrunkSpeedThreshold = 0.05f;
-// 0x0011f15c
+// 0x000ed050
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedDetachParachute = {0x682, "ifffi"}
 ;
-// 0x0011f148
+// 0x000ed03c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedDestroyParachute = {0x9a2, "i"}
 ;
-// 0x0011f238
+// 0x000ed12c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedDropStuff = {0x70a, "iifffiissi"}
 ;
-// 0x0011efcc
+// 0x000ecec0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedWarpFromVehicle = {0x362, "ifff"}
 ;
-// 0x0011f320
+// 0x000ed210
 extern __declspec(selectany) const char g_pedNullAnimation[5] = "NULL";
-// 0x0011ef54
+// 0x000ece48
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedGetCurrentWeaponCommand = {0x470, "iv"}
 ;
-// 0x0011ef40
+// 0x000ece34
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedSetArmedWeaponCommand = {0x1b9, "ii"}
 ;
-// 0x0011f0d0
+// 0x000ecfc4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedWeaponDroppableCommand = {0x87e, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ef90
+// 0x000ece84
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedCanBeDecapitatedCommand = {0x446, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011e604
+// 0x000ec50c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f1c0
+// 0x000ed0b4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedFightingStyleCommand = {0x7fe, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f198
+// 0x000ed08c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedCellphoneCommand = {0x729, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011eef0
+// 0x000ecdf8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedDeleteArrowCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ef18
-extern __declspec(selectany) const Scripting::OpcodeInfo g_pedSpawnInfoCommand = {0x16c, {0x66, 0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
-;
-// 0x0011f1ac
+// 0x000ed0a0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedHandsUpCommand = {0x5c4, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ef7c
+// 0x000ece70
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedImmunitiesCommand = {0x2ab, {0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f01c
+// 0x000ecf10
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedRotationCommand = {0x173, {0x69, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f1d4
+// 0x000ed0c8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedParachuteCleanupCommand = {0x108, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ee8c
+// 0x000ecd94
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedCreateArrowCommand = {0x187, {0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ef04
+// 0x000ece0c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedArrowColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f184
+// 0x000ed078
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedArrowModeCommand = {0x18b, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ae68
+// 0x000e8dd8
 extern __declspec(selectany) const double g_pedParachuteZero = 0.0;
-// 0x0011f1e8
+// 0x000ed0dc
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedStopUrinationEffectCommand = {0x650, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f008
+// 0x000ecefc
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedExitVehicleCommand = {0x5cd, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f0a8
+// 0x000ecf9c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedApplyAnimationCommand = {0x812, {0x69, 0x73, 0x73, 0x66, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f0bc
+// 0x000ecfb0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedIsPerformingAnimationCommand = {0x611, {0x69, 0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011e324
+// 0x000ec2fc
 extern __declspec(selectany) const char g_pedBlockedAnimationLibrary[4] = {0x53, 0x45, 0x58, 0x0}
 ;
-// 0x00154db0
+// 0x00116dd8
 extern char g_pedDanceLibraries[4][16] = { "WOP", "GFUNK", "RUNNINGMAN", "STRIP" };
-// 0x00154df0
+// 0x00116e18
 extern char g_pedDanceNames[4][16] = { "DANCE_LOOP", "DANCE_LOOP", "DANCE_LOOP", "STR_Loop_B" };
-// 0x00154e30
+// 0x00116e58
 char g_pedDanceMoveTables[3][16][16] = {
     { "DANCE_G1", "DANCE_G2", "DANCE_G3", "DANCE_G4", "DANCE_G5", "DANCE_G6", "DANCE_G7", "DANCE_G8", "DANCE_G9", "DANCE_G10", "DANCE_G11", "DANCE_G12", "DANCE_G13", "DANCE_G14", "DANCE_G15", "DANCE_G16" },
     { "DANCE_B1", "DANCE_B2", "DANCE_B3", "DANCE_B4", "DANCE_B5", "DANCE_B6", "DANCE_B7", "DANCE_B8", "DANCE_B9", "DANCE_B10", "DANCE_B11", "DANCE_B12", "DANCE_B13", "DANCE_B14", "DANCE_B15", "DANCE_B16" },
     { "strip_A", "strip_B", "strip_C", "strip_D", "strip_E", "strip_F", "strip_G", "STR_A2B", "STR_B2A", "STR_B2C", "STR_C1", "STR_C2", "STR_C2B", "STR_A2B", "STR_B2C", "STR_C2" }
 };
-// 0x00155130
+// 0x00117158
 static DWORD g_pedSecondaryPose[12][5] = {
     {0x00000007, 0x3d440e17, 0xbd80895d, 0x3f147b03, 0x3f4f8f69}, {0x00000009, 0xbf24ab2e, 0xbd978a2b, 0xbf3f8cfc, 0xbe140a28},
     {0x0000000e, 0x00000000, 0x00000000, 0x3dee03b4, 0x3f7e43ee}, {0x00000013, 0x397fda40, 0x00000000, 0x3e2d883c, 0x3f7c4c16},
@@ -143,12 +141,12 @@ static DWORD g_pedSecondaryPose[12][5] = {
     {0x0000000f, 0x3f25b888, 0x3db5097d, 0xbf3d89be, 0xbe21c865}, {0x00000010, 0x3e368944, 0xbf13e76d, 0xbd8b06c4, 0x3f4b2a39},
     {0x00000011, 0x00000000, 0x00000000, 0xbf1228dd, 0x3f522cba}, {0x00000012, 0xbf768134, 0xbd170a3d, 0xbc68101f, 0x3e88a99b},
 };
-// 0x00155220: a pose no code applies
+// 0x00117248: a pose no code applies
 static DWORD g_pedUnusedPose[6][5] = {
     {0x00000001, 0xbf050df1, 0xbf050df1, 0xbef579af, 0x3ef579af}, {0x00000002, 0x3b600086, 0x3ba80065, 0xbc84039b, 0x3f7ff63c},
     {0x00000003, 0x3c2400fc, 0x3d5a0275, 0x3d307076, 0x3f7f62e9}, {0x00000004, 0xbcf40c41, 0xbc940789, 0x3e05186e, 0x3f7dabf3},
 };
-// 0x00155298
+// 0x001172c0
 static DWORD g_pedDancePose[9][5] = {
     {0x00000009, 0xbf2b14fd, 0x3e38cda7, 0xbf38b8e1, 0xbc4c0bdd}, {0x0000000a, 0x3d2bd2b7, 0x3f07455a, 0x3d9ce0fc, 0x3f583090},
     {0x0000000b, 0xbdcc5543, 0x3f0e6245, 0x3e959429, 0x3f4586fd}, {0x0000000c, 0xbf05aa93, 0xbec5dfa8, 0xbee184a1, 0x3f1ea37b},
@@ -156,157 +154,157 @@ static DWORD g_pedDancePose[9][5] = {
     {0x00000010, 0x3c69ff0d, 0xbf01e00d, 0x3de86163, 0x3f5aa876}, {0x00000011, 0x3e027aea, 0xbf0cee39, 0x3ea91eeb, 0x3f418bc6},
     {0x00000012, 0x3f1470da, 0x3eede311, 0xbe784a0e, 0x3f1fb0a3},
 };
-// 0x00117a39
+// 0x000e59c9
 extern __declspec(selectany) const char g_pedEmptyDanceAnimation[1] = {0x0}
 ;
-// 0x0011eec8
+// 0x000ecdd0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedSelectInteriorCommand = {0x4bb, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f0f8
+// 0x000ecfec
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedLinkInteriorCommand = {0x860, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f058
+// 0x000ecf4c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedRefreshInteriorCommand = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ef2c
+// 0x000ece20
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedControllableCommand = {0x1b4, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f044
+// 0x000ecf38
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedFreezeCommand = {0x4d7, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f080
+// 0x000ecf74
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedKillCommand = {0x321, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f06c
+// 0x000ecf60
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedWarpPassengerCommand = {0x430, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011eff4
+// 0x000ecee8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedEnterPassengerCommand = {0x5ca, {0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011efe0
+// 0x000eced4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedEnterDriverCommand = {0x5cb, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f1fc
+// 0x000ed0f0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedCreateUrinationEffectCommand = {0x66a, {0x73, 0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f210
+// 0x000ed104
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedStartUrinationEffectCommand = {0x64c, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011eacc
+// 0x000ec9d4
 extern __declspec(selectany) const char g_pedUrinationLibrary[9] = {0x50, 0x41, 0x55, 0x4c, 0x4e, 0x4d, 0x41, 0x43, 0x0}
 ;
-// 0x0011f378
+// 0x000ed268
 extern __declspec(selectany) const char g_pedUrinationAnimation[10] = {0x50, 0x49, 0x53, 0x53, 0x5f, 0x4c, 0x4f, 0x4f, 0x50, 0x0}
 ;
-// 0x0011f354
+// 0x000ed244
 extern __declspec(selectany) const char g_pedUrinationEffect[10] = {0x50, 0x45, 0x54, 0x52, 0x4f, 0x4c, 0x43, 0x41, 0x4e, 0x0}
 ;
-// 0x0011f360
+// 0x000ed250
 extern __declspec(selectany) const double g_pedUrinationOffsetY = 0.57999998331069946;
-// 0x0011f368
+// 0x000ed258
 extern __declspec(selectany) const double g_pedUrinationOffsetZ = -0.079999998211860657;
-// 0x0011f370
+// 0x000ed260
 extern __declspec(selectany) const double g_pedUrinationDirectionY = 0.0099999997764825821;
-// 0x0011ef68
+// 0x000ece5c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedWarpDriverCommand = {0x36a, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011eedc
+// 0x000ecde4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedTrainCameraCommand = {0x158, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011ead8
+// 0x000ec9e0
 extern __declspec(selectany) const char g_pedSmokeLibrary[6] = {0x47, 0x41, 0x4e, 0x47, 0x53, 0x0}
 ;
-// 0x0011f348
+// 0x000ed238
 extern __declspec(selectany) const char g_pedSmokeAnimation[12] = {0x73, 0x6d, 0x6b, 0x63, 0x69, 0x67, 0x5f, 0x70, 0x72, 0x74, 0x6c, 0x0}
 ;
-// 0x0011eae0
+// 0x000ec9e8
 extern __declspec(selectany) const char g_pedDrinkLibrary[4] = {0x42, 0x41, 0x52, 0x0}
 ;
-// 0x0011f338
+// 0x000ed228
 extern __declspec(selectany) const char g_pedDrinkAnimationM[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x4d, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0}
 ;
-// 0x0011f328
+// 0x000ed218
 extern __declspec(selectany) const char g_pedDrinkAnimationF[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x46, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0}
 ;
-// 0x0011f224
+// 0x000ed118
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedDrunkShakeCommand = {0x52c, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011eea0
+// 0x000ecda8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedCreatePlayerCommand = {0x53, "vfffv"}
 ;
-// 0x0011eeb4
+// 0x000ecdbc
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedGetPlayerHandleCommand = {0x1f5, "vv"}
 ;
-// 0x0011f0e4
+// 0x000ecfd8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedSetMoneyCommand = {0x3fe, "ii"}
 ;
-// 0x0011f388
+// 0x000ed278
 extern __declspec(selectany) const float g_pedSpawnLift = 0.15f;
 #include "game/custommodels.h"
 #include "game/object.h"
 #include "net/playerpool.h"
 #include "net/vehiclepool.h"
-// 0x0011f094
+// 0x000ecf88
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorWalkStyleCommand = {0x245, "is"}
 ;
-// 0x0011f030
+// 0x000ecf24
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorDrivebyCommand = {0x713, "iiiffffiii"}
 ;
-// 0x0011efa4
+// 0x000ece98
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorCreateObjectCommand = {0x107, "ifffv"}
 ;
-// 0x0011f120
+// 0x000ed014
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorAttachCommand = {0x69b, "iiffffff"}
 ;
-// 0x0011f134
+// 0x000ed028
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorObjectFlagCommand = {0x750, "ii"}
 ;
-// 0x0011f170
+// 0x000ed064
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorObjectScalarCommand = {0x8d2, "if"}
 ;
-// 0x0011f10c
+// 0x000ed000
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorObjectAnimationCommand = {0x75a, "issfii"}
 ;
-// 0x0011efb8
+// 0x000eceac
 extern __declspec(selectany) const Scripting::OpcodeInfo g_pedBehaviorEffectCommand = {0x18c, "fffi"}
 ;
-// 0x0011f314
+// 0x000ed204
 extern __declspec(selectany) const char g_pedParachuteOpen[10] = "PARA_OPEN";
-// 0x0011f2b4
+// 0x000ed1a4
 extern __declspec(selectany) const char g_pedParachuteSteerLeft[12] = "PARA_STEERL";
-// 0x0011f294
+// 0x000ed184
 extern __declspec(selectany) const char g_pedParachuteLandWater[16] = "PARA_LAND_WATER";
-// 0x0011f268
+// 0x000ed158
 extern __declspec(selectany) const char g_pedParachuteOpenObject[12] = "PARA_OPEN_O";
-// 0x0011f2f8
+// 0x000ed1e8
 extern __declspec(selectany) const char g_pedParachuteDecelObject[13] = "PARA_DECEL_O";
-// 0x0011f2dc
+// 0x000ed1cc
 extern __declspec(selectany) const char g_pedParachuteFloatObject[13] = "PARA_FLOAT_O";
-// 0x0011f2c0
+// 0x000ed1b0
 extern __declspec(selectany) const char g_pedParachuteSteerRightObject[14] = "PARA_STEERR_O";
-// 0x0011f2a4
+// 0x000ed194
 extern __declspec(selectany) const char g_pedParachuteSteerLeftObject[14] = "PARA_STEERL_O";
-// 0x0011f280
+// 0x000ed170
 extern __declspec(selectany) const char g_pedParachuteLandWaterObject[18] = "PARA_LAND_WATER_O";
-// 0x0011a928
+// 0x000e8898
 extern __declspec(selectany) const double g_pedParachuteOne = 1.0;
-// 0x0011f278
+// 0x000ed168
 extern __declspec(selectany) const double g_pedParachuteOpeningSpeed = 1000.0;
-// 0x0011f260
+// 0x000ed150
 extern __declspec(selectany) const double g_pedDrivebyDistance = 300.0;
-// 0x0011f3a8
+// 0x000ed298
 extern __declspec(selectany) const double g_pedStuffOffset1X = 0.05000000074505806;
-// 0x0011f3b0
+// 0x000ed2a0
 extern __declspec(selectany) const double g_pedStuffOffset1Y = 0.029999999329447746;
-// 0x0011f3b8
+// 0x000ed2a8
 extern __declspec(selectany) const double g_pedStuffOffset1Z = -0.30000001192092896;
-// 0x0011f3a0
+// 0x000ed290
 extern __declspec(selectany) const double g_pedStuffOffset2Z = -0.05000000074505806;
-// 0x0011f390
+// 0x000ed280
 extern __declspec(selectany) const double g_pedStuffOffset3X = 0.03999999910593033;
-// 0x0011c988
+// 0x000ea960
 extern __declspec(selectany) const double g_pedStuffOffset3Y = 0.10000000149011612;
-// 0x0011f398
+// 0x000ed288
 extern __declspec(selectany) const double g_pedStuffOffset3Z = -0.019999999552965164;
 // Raw quaternion DWORDs from the native animation-frame tables.
 struct PedPoseQuaternion
@@ -315,20 +313,20 @@ struct PedPoseQuaternion
 };
 // 0x002a9280
 __declspec(selectany) char g_pedShoppingName[32];
-// 0x0018f664
+// 0x001517cc
 __declspec(selectany) CPed* g_pedFiringContext;
-// 0x0018f668
+// 0x001517d0
 __declspec(selectany) PedBulletData* g_pedFiringData;
-// 0x0011c6d4
+// 0x000ea6ac
 extern __declspec(selectany) const char g_pedBoneIdFormat[3] = "%d";
 
-// 0x000ab670
+// 0x000aba50
 PedBulletData* CPed::GetBulletData()
 {
     return m_bHasBulletData ? &m_bulletData : 0;
 }
 
-// 0x000ab690
+// 0x000aba70
 CPed::CPed()
 {
     m_nHandle = 1;
@@ -363,14 +361,14 @@ CPed::CPed()
     m_aimMarkerObject = 0;
 }
 
-// 0x000ab7d0
+// 0x000abbb0
 void CPed::ResetPointers()
 {
     m_pGamePed = (GtaPed*)GamePoolPedGetAt(m_nHandle);
     m_pGameEntity = m_pGamePed;
 }
 
-// 0x000ab7f0
+// 0x000abbd0
 void CPed::SetInitialState()
 {
     // GTA SA virtual address: 0x0060cd20, backend ECX, one callee-popped argument.
@@ -384,7 +382,7 @@ void CPed::SetInitialState()
     // clang-format on
 }
 
-// 0x000ab810
+// 0x000abbf0
 BYTE CPed::GetAim()
 {
     KeyPad* keys = KeyStuff::GetInternalKeys();
@@ -397,19 +395,19 @@ BYTE CPed::GetAim()
     return 0;
 }
 
-// 0x000ab840
+// 0x000abc20
 CameraAim* CPed::GetCameraAim()
 {
     return AimStuff::GetInternalAim();
 }
 
-// 0x000ab850
+// 0x000abc30
 void CPed::SetAim(const CameraAim* aim)
 {
     AimStuff::SetAim(m_nPlayerNumber, aim);
 }
 
-// 0x000ab870
+// 0x000abc50
 BYTE CPed::GetCurrentWeapon()
 {
     if (!m_pGamePed)
@@ -421,7 +419,7 @@ BYTE CPed::GetCurrentWeapon()
     return (BYTE)weapon;
 }
 
-// 0x000ab8b0
+// 0x000abc90
 DWORD CPed::GetVehicleRef()
 {
     if (!m_pGamePed)
@@ -430,7 +428,7 @@ DWORD CPed::GetVehicleRef()
     return GamePoolVehicleGetIndex(vehicle);
 }
 
-// 0x000ab8d0
+// 0x000abcb0
 void CPed::DeleteArrow()
 {
     if (m_arrow)
@@ -440,20 +438,20 @@ void CPed::DeleteArrow()
     m_arrow = 0;
 }
 
-// 0x000ab900
+// 0x000abce0
 BOOL CPed::IsOnScreen()
 {
     return m_pGamePed ? GameIsBackendOnScreen(m_pGamePed) : FALSE;
 }
 
-// 0x000ab920
+// 0x000abd00
 void CPed::SetImmunities(DWORD bullet, DWORD fire, DWORD explosion, DWORD collision, DWORD melee)
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
         Scripting::ProcessCommand(&g_pedImmunitiesCommand, m_nHandle, bullet, fire, explosion, collision, melee);
 }
 
-// 0x000ab970
+// 0x000abd50
 float CPed::GetHealth()
 {
     if (!m_pGamePed)
@@ -461,14 +459,14 @@ float CPed::GetHealth()
     return m_pGamePed->health;
 }
 
-// 0x000ab990
+// 0x000abd70
 void CPed::SetHealth(float health)
 {
     if (m_pGamePed)
         m_pGamePed->health = health;
 }
 
-// 0x000ab9b0
+// 0x000abd90
 float CPed::GetArmour()
 {
     if (!m_pGamePed)
@@ -476,14 +474,14 @@ float CPed::GetArmour()
     return m_pGamePed->armour;
 }
 
-// 0x000ab9d0
+// 0x000abdb0
 void CPed::SetArmour(float armour)
 {
     if (m_pGamePed)
         m_pGamePed->armour = armour;
 }
 
-// 0x000ab9f0
+// 0x000abdd0
 DWORD CPed::GetFlags()
 {
     if (!m_pGamePed)
@@ -491,14 +489,14 @@ DWORD CPed::GetFlags()
     return m_pGamePed->pedFlags;
 }
 
-// 0x000aba10
+// 0x000abdf0
 void CPed::SetFlags(DWORD flags)
 {
     if (m_pGamePed)
         m_pGamePed->pedFlags = flags;
 }
 
-// 0x000aba30
+// 0x000abe10
 BOOL CPed::IsDead()
 {
     if (!m_pGamePed)
@@ -508,20 +506,20 @@ BOOL CPed::IsDead()
     return TRUE;
 }
 
-// 0x000aba60
+// 0x000abe40
 BYTE CPed::GetState()
 {
     return *((BYTE*)m_pGamePed + 0x530);
 }
 
-// 0x000aba70
+// 0x000abe50
 void CPed::SetState(BYTE state)
 {
     if (m_pGamePed)
         m_pGamePed->state = state;
 }
 
-// 0x000aba90
+// 0x000abe70
 BOOL CPed::IsInVehicle()
 {
     if (!m_pGamePed)
@@ -529,7 +527,7 @@ BOOL CPed::IsInVehicle()
     return (m_pGamePed->pedFlags >> 8) & 1;
 }
 
-// 0x000abab0
+// 0x000abe90
 float CPed::GetRotation()
 {
     if (!m_pGamePed)
@@ -546,7 +544,7 @@ float CPed::GetRotation()
     return rotation;
 }
 
-// 0x000abb30
+// 0x000abf10
 void CPed::ForceRotation(float rotation)
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
@@ -556,7 +554,7 @@ void CPed::ForceRotation(float rotation)
     }
 }
 
-// 0x000abb80
+// 0x000abf60
 void CPed::SetRotation(float rotation)
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
@@ -567,7 +565,7 @@ void CPed::SetRotation(float rotation)
     }
 }
 
-// 0x000abbe0
+// 0x000abfc0
 BOOL CPed::IsPassenger()
 {
     GtaPed* ped = m_pGamePed;
@@ -577,13 +575,13 @@ BOOL CPed::IsPassenger()
     return FALSE;
 }
 
-// 0x000abc20
+// 0x000ac000
 void* CPed::GetVehicle()
 {
     return m_pGamePed->vehicle;
 }
 
-// 0x000abc30
+// 0x000ac010
 void CPed::ClearWeapons()
 {
     void* ped = m_pGamePed;
@@ -601,7 +599,7 @@ void CPed::ClearWeapons()
     *g_clientCrashPedContext = 0;
 }
 
-// 0x000abc80
+// 0x000ac060
 void CPed::SetArmedWeapon(DWORD weapon, BYTE direct)
 {
     if (!m_pGamePed)
@@ -635,7 +633,7 @@ void CPed::SetArmedWeapon(DWORD weapon, BYTE direct)
     *g_clientCrashPedContext = 0;
 }
 
-// 0x000abd30
+// 0x000ac110
 void CPed::RemoveWeaponWhenEnteringVehicle()
 {
     void* ped = m_pGamePed;
@@ -652,7 +650,7 @@ void CPed::RemoveWeaponWhenEnteringVehicle()
     }
 }
 
-// 0x000abd60
+// 0x000ac140
 void* CPed::GetCurrentWeaponSlot()
 {
     if (m_pGamePed)
@@ -660,7 +658,7 @@ void* CPed::GetCurrentWeaponSlot()
     return 0;
 }
 
-// 0x000abd80
+// 0x000ac160
 BOOL CPed::CurrentWeaponHasAmmo()
 {
     GtaPed* ped = m_pGamePed;
@@ -675,7 +673,7 @@ BOOL CPed::CurrentWeaponHasAmmo()
     return FALSE;
 }
 
-// 0x000abdc0
+// 0x000ac1a0
 float CPed::GetDistanceToEntity(CEntity* entity)
 {
     CMatrix matrix, other;
@@ -687,7 +685,7 @@ float CPed::GetDistanceToEntity(CEntity* entity)
     return (float)sqrt(x * x + y * y + z * z);
 }
 
-// 0x000abe20
+// 0x000ac200
 int CPed::GetVehicleSeatIndex()
 {
     GtaPed* ped = m_pGamePed;
@@ -718,7 +716,7 @@ int CPed::GetVehicleSeatIndex()
     return -1;
 }
 
-// 0x000abeb0
+// 0x000ac290
 void CPed::PutIntoVehicle(int vehicle, int seat)
 {
     if (!m_pGamePed || !GamePoolVehicleGetAt(vehicle) || !GamePoolPedGetAt(m_nHandle))
@@ -757,7 +755,7 @@ void CPed::PutIntoVehicle(int vehicle, int seat)
     }
 }
 
-// 0x000ac030
+// 0x000ac410
 void CPed::EnterVehicle(int vehicle, BOOL passenger)
 {
     if (!m_pGamePed)
@@ -779,7 +777,7 @@ void CPed::EnterVehicle(int vehicle, BOOL passenger)
         Scripting::ProcessCommand(&g_pedEnterDriverCommand, m_nHandle, vehicle, 3000);
 }
 
-// 0x000ac100
+// 0x000ac4e0
 void CPed::ExitVehicle()
 {
     if (!m_pGamePed)
@@ -799,14 +797,14 @@ void CPed::ExitVehicle()
     Scripting::ProcessCommand(&g_pedExitVehicleCommand, m_nHandle, GetVehicleRef());
 }
 
-// 0x000ac190
+// 0x000ac570
 void CPed::WarpFromVehicle(float x, float y, float z)
 {
     if (GamePoolPedGetAt(m_nHandle) && m_pGamePed && (m_pGamePed->pedFlags & GTA_PED_IN_VEHICLE))
         Scripting::ProcessCommand(&g_pedWarpFromVehicle, m_nHandle, (double)x, (double)y, (double)z);
 }
 
-// 0x000ac1f0
+// 0x000ac5d0
 int CPed::GetVehicleTransitionTaskState()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
@@ -825,7 +823,7 @@ int CPed::GetVehicleTransitionTaskState()
     return 0;
 }
 
-// 0x000ac260
+// 0x000ac640
 BOOL CPed::HasTaskType704()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
@@ -839,7 +837,7 @@ BOOL CPed::HasTaskType704()
     return FALSE;
 }
 
-// 0x000ac2b0
+// 0x000ac690
 BOOL CPed::IsDucking()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
@@ -847,7 +845,7 @@ BOOL CPed::IsDucking()
     return (m_pGamePed->pedFlags >> 26) & 1;
 }
 
-// 0x000ac2e0
+// 0x000ac6c0
 void CPed::ClearTasksIfOnFoot()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
@@ -871,7 +869,7 @@ void CPed::ClearTasksIfOnFoot()
     }
 }
 
-// 0x000ac340
+// 0x000ac720
 void CPed::ClearDuckingFlag()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
@@ -879,13 +877,20 @@ void CPed::ClearDuckingFlag()
     m_pGamePed->pedFlags &= ~GTA_PED_DUCKING;
 }
 
-// 0x000ac370
+// 0x000ac750
 void CPed::SetSpawnInfo(const CVector* position, float rotation)
 {
-    Scripting::ProcessCommand(&g_pedSpawnInfoCommand, (double)position->x, (double)position->y, (double)position->z, (double)rotation, 0);
+    // GTA's hospital restart table: this is its only entry.
+    *(WORD*)0xa4326c = 0;
+    CVector* restart = (CVector*)0xa43318;
+    restart->x = position->x;
+    restart->y = position->y;
+    restart->z = position->z;
+    *(float*)0xa432e8 = rotation;
+    *(DWORD*)0xa432c0 = 0;
 }
 
-// 0x000ac3b0
+// 0x000ac790
 void CPed::SetControllable(BOOL enabled)
 {
     if (!GamePoolPedGetAt(m_nHandle))
@@ -907,7 +912,7 @@ void CPed::SetControllable(BOOL enabled)
     }
 }
 
-// 0x000ac470
+// 0x000ac850
 BYTE CPed::GetDeathInfo(WORD* killer)
 {
     if (g_pNetGame)
@@ -992,7 +997,7 @@ BYTE CPed::GetDeathInfo(WORD* killer)
     return 0xff;
 }
 
-// 0x000ac630
+// 0x000aca10
 void* CPed::GetFloor()
 {
     if (!m_pGamePed || (m_pGamePed->pedFlags & GTA_PED_IN_VEHICLE) || !GamePoolPedGetAt(m_nHandle))
@@ -1010,7 +1015,7 @@ void* CPed::GetFloor()
     return entity;
 }
 
-// 0x000ac6e0
+// 0x000acac0
 void* CPed::GetCurrentWeaponInfo()
 {
     void* fireOffset;
@@ -1028,14 +1033,14 @@ void* CPed::GetCurrentWeaponInfo()
     return fireOffset;
 }
 
-// 0x000ac730
+// 0x000acb10
 void CPed::HandsUp()
 {
     if (m_pGamePed && !(m_pGamePed->pedFlags & GTA_PED_IN_VEHICLE) && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
         Scripting::ProcessCommand(&g_pedHandsUpCommand, m_nHandle, -2);
 }
 
-// 0x000ac780
+// 0x000acb60
 BOOL CPed::DoesHandsUp()
 {
     if (m_pGamePed && !(m_pGamePed->pedFlags & GTA_PED_IN_VEHICLE) && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
@@ -1052,7 +1057,7 @@ BOOL CPed::DoesHandsUp()
     return FALSE;
 }
 
-// 0x000ac7e0
+// 0x000acbc0
 void CPed::HoldObject(DWORD object)
 {
     if (m_pGamePed && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
@@ -1070,7 +1075,7 @@ void CPed::HoldObject(DWORD object)
     }
 }
 
-// 0x000ac830
+// 0x000acc10
 BOOL CPed::HasTaskType211()
 {
     GtaPed* ped = m_pGamePed;
@@ -1081,7 +1086,7 @@ BOOL CPed::HasTaskType211()
     return task ? GameGetTaskType(task) == 211 : FALSE;
 }
 
-// 0x000ac870
+// 0x000acc50
 BOOL CPed::HasTaskType1016()
 {
     GtaPed* ped = m_pGamePed;
@@ -1092,7 +1097,7 @@ BOOL CPed::HasTaskType1016()
     return task ? GameGetTaskType(task) == 1016 : FALSE;
 }
 
-// 0x000ac8b0
+// 0x000acc90
 BOOL CPed::HasTaskType208()
 {
     GtaPed* ped = m_pGamePed;
@@ -1103,7 +1108,7 @@ BOOL CPed::HasTaskType208()
     return task ? GameGetTaskType(task) == 208 : FALSE;
 }
 
-// 0x000ac8f0
+// 0x000accd0
 BOOL CPed::HasTaskType268()
 {
     GtaPed* ped = m_pGamePed;
@@ -1116,7 +1121,7 @@ BOOL CPed::HasTaskType268()
     return FALSE;
 }
 
-// 0x000ac930
+// 0x000acd10
 void CPed::EnableJetpack()
 {
     if (m_pGamePed)
@@ -1131,7 +1136,7 @@ void CPed::EnableJetpack()
     }
 }
 
-// 0x000ac980
+// 0x000acd60
 void CPed::DisableJetpack()
 {
     if (m_pGamePed && !(m_pGamePed->pedFlags & GTA_PED_IN_VEHICLE))
@@ -1155,7 +1160,7 @@ void CPed::DisableJetpack()
     }
 }
 
-// 0x000ac9e0
+// 0x000acdc0
 BOOL CPed::HasJetpack()
 {
     if (!m_pGamePed || ((m_pGamePed->pedFlags & GTA_PED_IN_VEHICLE) >> 8))
@@ -1170,7 +1175,7 @@ BOOL CPed::HasJetpack()
     return FALSE;
 }
 
-// 0x000aca20
+// 0x000ace00
 BOOL CPed::HasAimTarget()
 {
     if (!m_pGamePed)
@@ -1180,20 +1185,20 @@ BOOL CPed::HasAimTarget()
     return TRUE;
 }
 
-// 0x000aca50
+// 0x000ace30
 // Not called.
 BOOL CPed::UnusedQuery()
 {
     return FALSE;
 }
 
-// 0x000aca60
+// 0x000ace40
 BOOL CPed::HasDanceStyle()
 {
     return m_secondaryPose != 0;
 }
 
-// 0x000aca70
+// 0x000ace50
 void CPed::SetSecondaryPoseState(DWORD state)
 {
     m_secondaryPose = state;
@@ -1211,7 +1216,7 @@ void CPed::SetSecondaryPoseState(DWORD state)
     }
 }
 
-// 0x000acab0
+// 0x000ace90
 void CPed::ProcessSecondaryPoseWeapon()
 {
     if (!m_secondaryPose || !m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -1222,20 +1227,20 @@ void CPed::ProcessSecondaryPoseWeapon()
         SetArmedWeapon(0, 0);
 }
 
-// 0x000acb10
+// 0x000acef0
 BOOL CPed::HasDanceState()
 {
     return m_dancePose != 0;
 }
 
-// 0x000acb20
+// 0x000acf00
 void CPed::SetDancePoseState(DWORD state)
 {
     m_dancePose = state;
     m_bBlockSprintKey = state != 0;
 }
 
-// 0x000acb40
+// 0x000acf20
 void CPed::ProcessDancePoseWeapon()
 {
     if (!m_dancePose)
@@ -1250,7 +1255,7 @@ void CPed::ProcessDancePoseWeapon()
         SetArmedWeapon(0, 0);
 }
 
-// 0x000acbb0
+// 0x000acf90
 BOOL CPed::EnablePassengerDrivebyMode()
 {
     GtaPed* ped = m_pGamePed;
@@ -1267,7 +1272,7 @@ BOOL CPed::EnablePassengerDrivebyMode()
     return TRUE;
 }
 
-// 0x000acc50
+// 0x000ad030
 BOOL CPed::HasTaskType1022()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -1278,7 +1283,7 @@ BOOL CPed::HasTaskType1022()
     return FALSE;
 }
 
-// 0x000acca0
+// 0x000ad080
 void CPed::StopTaskType1022()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -1299,7 +1304,7 @@ void CPed::StopTaskType1022()
     m_pGamePed->intelligence->primaryTasks[GTA_TASK_PRIMARY] = 0;
 }
 
-// 0x000acd10
+// 0x000ad0f0
 void CPed::ExtinguishFires()
 {
     if (m_pGamePed)
@@ -1336,7 +1341,7 @@ void CPed::ExtinguishFires()
     }
 }
 
-// 0x000acd70
+// 0x000ad150
 WORD CPed::GetCurrentWeaponTotalAmmo()
 {
     GtaPed* ped = m_pGamePed;
@@ -1357,7 +1362,7 @@ WORD CPed::GetCurrentWeaponTotalAmmo()
     return 0;
 }
 
-// 0x000acdb0
+// 0x000ad190
 void* CPed::GetWeaponSlot(DWORD weapon)
 {
     if (m_pGamePed)
@@ -1371,21 +1376,21 @@ void* CPed::GetWeaponSlot(DWORD weapon)
     return 0;
 }
 
-// 0x000acdf0
+// 0x000ad1d0
 void CPed::SetWalkStyle(const char* name)
 {
     if (m_pGamePed)
         Scripting::ProcessCommand(&g_pedBehaviorWalkStyleCommand, m_nHandle, name);
 }
 
-// 0x000ace20
+// 0x000ad200
 void CPed::SetMoney(int amount)
 {
     Scripting::ProcessCommand(&g_pedSetMoneyCommand, m_nHandle, 0);
     Scripting::ProcessCommand(&g_pedSetMoneyCommand, m_nHandle, amount);
 }
 
-// 0x000ace50
+// 0x000ad230
 void CPed::ApplyAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time)
 {
     int attempts = 0;
@@ -1407,7 +1412,7 @@ void CPed::ApplyAnimation(const char* name, const char* library, float speed, DW
     Scripting::ProcessCommand(&g_pedApplyAnimationCommand, m_nHandle, name, library, (double)speed, loop, lockX, lockY, freeze, time);
 }
 
-// 0x000acf20
+// 0x000ad300
 BOOL CPed::IsPerformingAnimation(const char* name)
 {
     if (m_pGamePed)
@@ -1418,7 +1423,7 @@ BOOL CPed::IsPerformingAnimation(const char* name)
     return FALSE;
 }
 
-// 0x000acf60
+// 0x000ad340
 void CPed::LinkToInterior(BYTE interior, BOOL refresh)
 {
     if (!m_pGamePed)
@@ -1438,7 +1443,7 @@ void CPed::LinkToInterior(BYTE interior, BOOL refresh)
         Scripting::ProcessCommand(&g_pedLinkInteriorCommand, m_nHandle, (DWORD)interior);
 }
 
-// 0x000ad000
+// 0x000ad3e0
 void CPed::DestroyParachute()
 {
     if (m_parachuteObject)
@@ -1449,7 +1454,7 @@ void CPed::DestroyParachute()
     }
 }
 
-// 0x000ad060
+// 0x000ad440
 void CPed::CheckParachuteWeapon()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !DoesExist() || !m_parachuteObject)
@@ -1461,7 +1466,7 @@ void CPed::CheckParachuteWeapon()
     m_parachuteObject = 0;
 }
 
-// 0x000ad0f0
+// 0x000ad4d0
 BOOL CPed::OpenParachute()
 {
     if (m_parachuteObject)
@@ -1484,7 +1489,7 @@ BOOL CPed::OpenParachute()
     return TRUE;
 }
 
-// 0x000ad240
+// 0x000ad620
 void CPed::ProcessParachuteEvent(const char* name)
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -1535,13 +1540,13 @@ void CPed::ProcessParachuteEvent(const char* name)
     }
 }
 
-// 0x000ad480
+// 0x000ad860
 BOOL CPed::IsOnGround()
 {
     return m_pGamePed && (*((BYTE*)m_pGamePed + 0x46c) & 3) ? TRUE : FALSE;
 }
 
-// 0x000ad4a0
+// 0x000ad880
 void CPed::ResetDamageEntity()
 {
     if (m_pGamePed)
@@ -1551,7 +1556,7 @@ void CPed::ResetDamageEntity()
     }
 }
 
-// 0x000ad4d0
+// 0x000ad8b0
 void CPed::RemoveWeaponModel(int weapon)
 {
     if (m_pGamePed)
@@ -1572,7 +1577,7 @@ void CPed::RemoveWeaponModel(int weapon)
     }
 }
 
-// 0x000ad510
+// 0x000ad8f0
 float CPed::GetAimZ()
 {
     if (m_pGamePed)
@@ -1591,10 +1596,10 @@ float CPed::GetAimZ()
     return 0.0f;
 }
 
-// 0x000ad550
+// 0x000ad930
 void CPed::SetAimZ(float value)
 {
-    if (value > 100.0f || value < -100.0f)
+    if (_isnan(value) || value > 100.0f || value < -100.0f)
         return;
     if (!m_pGamePed)
         return;
@@ -1608,19 +1613,19 @@ void CPed::SetAimZ(float value)
     // clang-format on
 }
 
-// 0x000ad5a0
+// 0x000ad9a0
 void* CPed::GetContactEntity()
 {
     return m_pGamePed->standingOnEntity;
 }
 
-// 0x000ad5b0
+// 0x000ad9b0
 void* CPed::GetContactVehicle()
 {
     return m_pGamePed->contactEntity;
 }
 
-// 0x000ad5c0
+// 0x000ad9c0
 DWORD CPed::GetModelTable28()
 {
     if (!m_pGamePed)
@@ -1628,7 +1633,7 @@ DWORD CPed::GetModelTable28()
     return GameReadPedModelTable28(m_pGamePed->model);
 }
 
-// 0x000ad5e0
+// 0x000ad9e0
 DWORD CPed::GetModelTable24()
 {
     if (!m_pGamePed)
@@ -1636,7 +1641,7 @@ DWORD CPed::GetModelTable24()
     return GameReadPedModelTable24(m_pGamePed->model);
 }
 
-// 0x000ad600
+// 0x000ada00
 BOOL CPed::PerformingCustomAnimation()
 {
     if (!m_pGamePed)
@@ -1649,7 +1654,7 @@ BOOL CPed::PerformingCustomAnimation()
     return FALSE;
 }
 
-// 0x000ad640
+// 0x000ada40
 BOOL CPed::HasTaskType401()
 {
     GtaPed* ped = m_pGamePed;
@@ -1680,7 +1685,7 @@ BOOL CPed::HasTaskType401()
     return TRUE;
 }
 
-// 0x000ad6d0
+// 0x000adad0
 void CPed::StartDancing(int style)
 {
     if (style < 0 || style > 3)
@@ -1691,7 +1696,7 @@ void CPed::StartDancing(int style)
         ApplyAnimation(g_pedDanceNames[style], g_pedDanceLibraries[style], 16.0f, 1, 0, 0, 0, -1);
 }
 
-// 0x000ad720
+// 0x000adb20
 void CPed::StopDancing()
 {
     CMatrix matrix;
@@ -1700,13 +1705,13 @@ void CPed::StopDancing()
     Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
 }
 
-// 0x000ad760
+// 0x000adb60
 BOOL CPed::DoesDancing()
 {
     return m_bDancing != 0;
 }
 
-// 0x000ad770
+// 0x000adb70
 const char* CPed::GetAnimationForDance(int move)
 {
     if (!m_bDancing)
@@ -1723,7 +1728,7 @@ const char* CPed::GetAnimationForDance(int move)
     return g_pedEmptyDanceAnimation;
 }
 
-// 0x000ad800
+// 0x000adc00
 void CPed::DropStuff()
 {
     if (m_stuffObject)
@@ -1737,13 +1742,13 @@ void CPed::DropStuff()
     m_stuffType = 0;
 }
 
-// 0x000ad890
+// 0x000adc90
 DWORD CPed::GetStuff()
 {
     return m_stuffType;
 }
 
-// 0x000ad8a0
+// 0x000adca0
 BOOL CPed::ApplyStuff()
 {
     if (!m_stuffType)
@@ -1784,7 +1789,7 @@ BOOL CPed::ApplyStuff()
     return FALSE;
 }
 
-// 0x000ad9f0
+// 0x000addf0
 void CPed::ProcessDrunk()
 {
     float delta = 0.0f;
@@ -1839,25 +1844,25 @@ void CPed::ProcessDrunk()
     }
 }
 
-// 0x000adba0
+// 0x000adfa0
 DWORD CPed::GetDrunkLevel()
 {
     return m_drunkLevel;
 }
 
-// 0x000adbb0
+// 0x000adfb0
 void CPed::SetDrunkLevel(DWORD level)
 {
     m_drunkLevel = level;
 }
 
-// 0x000adbc0
+// 0x000adfc0
 // Not called.
 void CPed::UnusedStub(DWORD, DWORD, DWORD)
 {
 }
 
-// 0x000adbd0
+// 0x000adfd0
 void CPed::ApplyCommandTask(const char* name, int p1, int p2, int p3, const CVector* p4, int p5, float p6, int p7, int p8, int p9)
 {
     void* ped = m_pGamePed;
@@ -1884,7 +1889,7 @@ void CPed::ApplyCommandTask(const char* name, int p1, int p2, int p3, const CVec
     }
 }
 
-// 0x000adc20
+// 0x000ae020
 void CPed::DestroyCommandTask()
 {
     if (m_pGamePed)
@@ -1908,7 +1913,7 @@ void CPed::DestroyCommandTask()
     }
 }
 
-// 0x000adc70
+// 0x000ae070
 void CPed::EnableCellphone(BOOL enabled)
 {
     if (m_pGamePed)
@@ -1918,13 +1923,13 @@ void CPed::EnableCellphone(BOOL enabled)
     }
 }
 
-// 0x000adca0
+// 0x000ae0a0
 BOOL CPed::UsingCellphone()
 {
     return m_bUsingCellphone;
 }
 
-// 0x000adcb0
+// 0x000ae0b0
 DWORD CPed::GetBackendByte72D()
 {
     if (!m_pGamePed)
@@ -1932,14 +1937,14 @@ DWORD CPed::GetBackendByte72D()
     return m_pGamePed->fightingStyle;
 }
 
-// 0x000adcd0
+// 0x000ae0d0
 void CPed::SetFightingStyle(int style)
 {
     if (m_pGamePed)
         Scripting::ProcessCommand(&g_pedFightingStyleCommand, m_nHandle, style, 6);
 }
 
-// 0x000add00
+// 0x000ae100
 void CPed::StartUrinating()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle) || m_bUrinating)
@@ -1952,7 +1957,7 @@ void CPed::StartUrinating()
     m_bUrinating = 1;
 }
 
-// 0x000adde0
+// 0x000ae1e0
 void CPed::StopUrinating()
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle) && m_bUrinating)
@@ -1970,13 +1975,13 @@ void CPed::StopUrinating()
     }
 }
 
-// 0x000ade60
+// 0x000ae260
 BOOL CPed::DoesUrinating()
 {
     return m_bUrinating;
 }
 
-// 0x000ade70
+// 0x000ae270
 void CPed::ProcessVehicleHorn()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -1992,7 +1997,7 @@ void CPed::ProcessVehicleHorn()
         vehicle->hornState = keys->keys1[18] != 0;
 }
 
-// 0x000adee0
+// 0x000ae2e0
 const char* CPed::GetLoadedShoppingDataSubsection()
 {
     if (!m_pGamePed)
@@ -2001,7 +2006,7 @@ const char* CPed::GetLoadedShoppingDataSubsection()
     return GamePoolPedGetAt(m_nHandle) ? (const char*)0xa9a7d8 : 0;
 }
 
-// 0x000adf00
+// 0x000ae300
 void CPed::LoadShoppingDataSubsection(const char* name)
 {
     if (strlen(name) <= 8)
@@ -2014,7 +2019,7 @@ void CPed::LoadShoppingDataSubsection(const char* name)
     }
 }
 
-// 0x000adf30
+// 0x000ae330
 const char* CPed::GetBackendShoppingName()
 {
     if (!m_pGamePed)
@@ -2033,7 +2038,7 @@ const char* CPed::GetBackendShoppingName()
     return name;
 }
 
-// 0x000adf80
+// 0x000ae380
 void CPed::SetBackendShoppingName(const char* name)
 {
     if (!m_pGamePed)
@@ -2067,7 +2072,7 @@ void CPed::SetBackendShoppingName(const char* name)
     }
 }
 
-// 0x000ae050
+// 0x000ae450
 void CPed::SetWeaponSkill(int skill, WORD value)
 {
     if (!m_nPlayerNumber)
@@ -2076,7 +2081,7 @@ void CPed::SetWeaponSkill(int skill, WORD value)
         AimStuff::SetPlayerSkill(m_nPlayerNumber, skill, value);
 }
 
-// 0x000ae080
+// 0x000ae480
 DWORD CPed::GetBonePosition(int bone, CVector* position)
 {
     // GTA SA virtual addresses: excluded vtable0x00863c40, callee0x005e4280.
@@ -2099,7 +2104,7 @@ DWORD CPed::GetBonePosition(int bone, CVector* position)
     return result;
 }
 
-// 0x000ae0d0
+// 0x000ae4d0
 DWORD CPed::CallBackend5E01C0(DWORD first, DWORD second)
 {
     if (!m_pGamePed)
@@ -2123,14 +2128,14 @@ DWORD CPed::CallBackend5E01C0(DWORD first, DWORD second)
     return result;
 }
 
-// 0x000ae120
+// 0x000ae520
 void CPed::ResetLocalControlWord()
 {
     // GTA SA virtual address: local control word.
     *(WORD*)0xb7cedc = 0;
 }
 
-// 0x000ae130
+// 0x000ae530
 void CPed::UpdateClumpAnimations(float timeStep, DWORD onScreen)
 {
     if (!m_pGamePed)
@@ -2140,7 +2145,7 @@ void CPed::UpdateClumpAnimations(float timeStep, DWORD onScreen)
         GameRwUpdateClumpAnimations(clump, timeStep, onScreen);
 }
 
-// 0x000ae160
+// 0x000ae560
 void CPed::ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD third)
 {
     if (!m_pGamePed || m_pGamePed->vtable == GTA_VTABLE_DELETED)
@@ -2178,13 +2183,13 @@ void CPed::ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD third)
     }
 }
 
-// 0x000ae1d0
+// 0x000ae5d0
 BYTE* CPed::GetControlFlags()
 {
     return m_nPlayerNumber ? GameGetPlayerControlFlags(m_nPlayerNumber) : 0;
 }
 
-// 0x000ae1f0
+// 0x000ae5f0
 DWORD CPed::PackAnimationTask(const void* task)
 {
     const GtaNamedAnimationTask* data = (const GtaNamedAnimationTask*)task;
@@ -2212,7 +2217,7 @@ DWORD CPed::PackAnimationTask(const void* task)
     return (int)(short)index | ((((((((((direction << 1) | freeze) << 1) | lockY) << 1) | lockX) << 1) | loop) << 8 | speed) << 16);
 }
 
-// 0x000ae2a0
+// 0x000ae6a0
 DWORD CPed::PackQueuedAnimation()
 {
     DWORD key = GameGetAnimationGroupKey(g_hookQueuedAnimationGroup, g_hookQueuedAnimationId);
@@ -2221,7 +2226,7 @@ DWORD CPed::PackQueuedAnimation()
     return (DWORD)(int)index | ((0xffff8000u | (DWORD)speed) << 16);
 }
 
-// 0x000ae2e0
+// 0x000ae6e0
 void* CPed::FindAnimationTask()
 {
     void* task = m_pGamePed->intelligence->primaryTasks[GTA_TASK_PRIMARY];
@@ -2244,7 +2249,7 @@ void* CPed::FindAnimationTask()
     return 0;
 }
 
-// 0x000ae390
+// 0x000ae790
 DWORD CPed::GetPackedAnimation()
 {
     if (!m_pGamePed)
@@ -2257,7 +2262,7 @@ DWORD CPed::GetPackedAnimation()
     return task ? PackAnimationTask(task) : PackQueuedAnimation();
 }
 
-// 0x000ae3d0
+// 0x000ae7d0
 void CPed::ApplyPackedAnimation(DWORD packed)
 {
     if (!m_pGamePed || m_pGamePed->vtable == GTA_VTABLE_DELETED || !m_pGamePed->rwObject)
@@ -2301,7 +2306,7 @@ void CPed::ApplyPackedAnimation(DWORD packed)
         ProcessParachuteEvent(name);
 }
 
-// 0x000ae560
+// 0x000ae960
 int CPed::GetBoneId(int bone)
 {
     void* ped = m_pGamePed;
@@ -2318,7 +2323,7 @@ int CPed::GetBoneId(int bone)
     return id;
 }
 
-// 0x000ae590
+// 0x000ae990
 DWORD CPed::GetBoneHierarchyFlags()
 {
     if (!m_pGamePed)
@@ -2344,7 +2349,7 @@ DWORD CPed::GetBoneHierarchyFlags()
     return flags;
 }
 
-// 0x000ae5e0
+// 0x000ae9e0
 int CPed::GetBoneCount()
 {
     if (!m_pGamePed)
@@ -2370,7 +2375,7 @@ int CPed::GetBoneCount()
     return count;
 }
 
-// 0x000ae630
+// 0x000aea30
 CMatrix* CPed::GetBoneMatrices()
 {
     if (!m_pGamePed)
@@ -2396,7 +2401,7 @@ CMatrix* CPed::GetBoneMatrices()
     return matrices;
 }
 
-// 0x000ae680
+// 0x000aea80
 void CPed::GetBoneMatrixById(CMatrix* out, int bone)
 {
     // GTA SA virtual address: excluded vtable 0x00863c40.
@@ -2443,7 +2448,7 @@ void CPed::GetBoneMatrixById(CMatrix* out, int bone)
     memcpy(out, matrices, sizeof(CMatrix));
 }
 
-// 0x000ae710
+// 0x000aeb10
 void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
 {
     if (!m_pGamePed || m_pGamePed->vtable == GTA_VTABLE_DELETED)
@@ -2494,7 +2499,7 @@ void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
     // clang-format on
 }
 
-// 0x000ae7b0
+// 0x000aebb0
 inline void* CPed::GetBoneQuaternion(int bone)
 {
     if (!m_pGamePed)
@@ -2521,7 +2526,7 @@ inline void* CPed::GetBoneQuaternion(int bone)
     return (BYTE*)animation + sizeof(RtAnimInterpolator) + animation->keyFrameSize * bone;
 }
 
-// 0x000ae810
+// 0x000aec10
 __forceinline void CPed::GetBoneMatrix(CMatrix* out, int bone)
 {
     bone = bone;  // keeps the parameter in memory for the assembly below, as samp.dll does
@@ -2539,7 +2544,7 @@ __forceinline void CPed::GetBoneMatrix(CMatrix* out, int bone)
     GetBoneMatrixById(out, id);
 }
 
-// 0x000ae850
+// 0x000aec50
 void CPed::SetBoneMatrix(const CMatrix* matrix, int bone)
 {
     DWORD ped = (DWORD)m_pGamePed;
@@ -2556,7 +2561,7 @@ void CPed::SetBoneMatrix(const CMatrix* matrix, int bone)
     SetBoneMatrixById(matrix, id);
 }
 
-// 0x000ae890
+// 0x000aec90
 void CPed::UpdateBoneMatrices()
 {
     void* ped = m_pGamePed;
@@ -2573,7 +2578,7 @@ void CPed::UpdateBoneMatrices()
     }
 }
 
-// 0x000ae8b0
+// 0x000aecb0
 void CPed::ApplySecondaryPose()
 {
     for (int i = 0; i < 12; i++)
@@ -2596,7 +2601,7 @@ void CPed::ApplySecondaryPose()
     }
 }
 
-// 0x000ae960
+// 0x000aed60
 float CPed::GetArmBoneDistance()
 {
     CMatrix first, second;
@@ -2607,7 +2612,7 @@ float CPed::GetArmBoneDistance()
     return GameDistanceBetweenPoints(first.position.x, first.position.y, first.position.z, second.position.x, second.position.y, second.position.z);
 }
 
-// 0x000aea30
+// 0x000aee30
 BOOL CPed::HasAccessory()
 {
     for (int i = 0; i < 10; ++i)
@@ -2616,7 +2621,7 @@ BOOL CPed::HasAccessory()
     return FALSE;
 }
 
-// 0x000aea50
+// 0x000aee50
 void CPed::DeleteAccessory(int index)
 {
     if (index < 0 || index >= 10 || m_accessoryOccupied[index] != 1)
@@ -2630,7 +2635,7 @@ void CPed::DeleteAccessory(int index)
     m_accessoryOccupied[index] = 0;
 }
 
-// 0x000aeab0
+// 0x000aeeb0
 BOOL CPed::GetAccessoryState(int index)
 {
     if (index < 0 || index >= 10)
@@ -2638,7 +2643,7 @@ BOOL CPed::GetAccessoryState(int index)
     return m_accessoryOccupied[index] == 1;
 }
 
-// 0x000aeae0
+// 0x000aeee0
 void CPed::GetAimOffsetMatrix(CMatrix* matrix)
 {
     GetBoneMatrix(matrix, 2);
@@ -2649,7 +2654,7 @@ void CPed::GetAimOffsetMatrix(CMatrix* matrix)
     matrix->position.z = matrix->position.z + 0.08f;
 }
 
-// 0x000aeb60
+// 0x000aef60
 void* CPed::GetAimedPed()
 {
     GtaPed* ped = m_pGamePed;
@@ -2663,7 +2668,7 @@ void* CPed::GetAimedPed()
     return ped->aimedPed;
 }
 
-// 0x000aeb90
+// 0x000aef90
 void CPed::DrawBoneIds()
 {
     int bone = 0;
@@ -2684,7 +2689,7 @@ void CPed::DrawBoneIds()
     g_deviceLabel->End();
 }
 
-// 0x000aec20
+// 0x000af020
 void CPed::DrawMappedBoneIds()
 {
     int bone = 1;
@@ -2705,7 +2710,7 @@ void CPed::DrawMappedBoneIds()
     g_deviceLabel->End();
 }
 
-// 0x000aecf0
+// 0x000af0f0
 void CPed::DrawAnimationFrameIds()
 {
     int bone = 0;
@@ -2732,14 +2737,14 @@ void CPed::DrawAnimationFrameIds()
     g_deviceLabel->End();
 }
 
-// 0x000aedf0
+// 0x000af1f0
 void CPed::UpdateAndDrawBoneIds()
 {
     UpdateBoneMatrices();
     DrawBoneIds();
 }
 
-// 0x000aee20
+// 0x000af220
 float CPed::GetRootPoseFactor()
 {
     void* quaternion = GetBoneQuaternion(0);
@@ -2752,7 +2757,7 @@ float CPed::GetRootPoseFactor()
     return 1.0f - axis.z;
 }
 
-// 0x000aee80
+// 0x000af280
 void CPed::SetBulletData(PedBulletData* data)
 {
     if (!data)
@@ -2773,7 +2778,7 @@ void CPed::SetBulletData(PedBulletData* data)
     }
 }
 
-// 0x000aef40
+// 0x000af340
 void CPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
 {
     KeyPad* keys = KeyStuff::GetPlayerKeys(m_nPlayerNumber);
@@ -3053,7 +3058,7 @@ void CPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
 }
 
 #define IN_VEHICLE(ped) (((ped)->pedFlags & GTA_PED_IN_VEHICLE) >> 8)
-// 0x000af1d0
+// 0x000af5d0
 WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
 {
     DWORD bits = 0;
@@ -3121,7 +3126,7 @@ WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
     return (WORD)bits;
 }
 
-// 0x000af330
+// 0x000af730
 void CPed::CreateArrow(DWORD color)
 {
     if (m_arrow)
@@ -3134,7 +3139,7 @@ void CPed::CreateArrow(DWORD color)
     Scripting::ProcessCommand(&g_pedArrowModeCommand, m_arrow, 2);
 }
 
-// 0x000af390
+// 0x000af790
 void CPed::GiveWeapon(int weapon, int ammo)
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -3169,7 +3174,7 @@ void CPed::GiveWeapon(int weapon, int ammo)
     *g_clientCrashPedContext = 0;
 }
 
-// 0x000af490
+// 0x000af890
 void* CPed::GetAimHit(CVector* position)
 {
     void* entity = 0;
@@ -3206,7 +3211,7 @@ void* CPed::GetAimHit(CVector* position)
     return entity;
 }
 
-// 0x000af5c0
+// 0x000af9c0
 BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weaponOffsetOut)
 {
     int bone = 24;
@@ -3254,7 +3259,7 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
     return TRUE;
 }
 
-// 0x000af670
+// 0x000afa70
 BOOL CPed::FireWeapon()
 {
     BYTE savedMode;
@@ -3302,7 +3307,7 @@ BOOL CPed::FireWeapon()
     return TRUE;
 }
 
-// 0x000af870
+// 0x000afc70
 void CPed::GetCameraAimRay(CVector* origin, CVector* target)
 {
     CVector source = {0, 0, 0}, destination = {0, 0, 0};
@@ -3386,7 +3391,7 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
     }
 }
 
-// 0x000afa60
+// 0x000afe60
 void CPed::EnableGoggles()
 {
     if (m_pGamePed && (m_pGamePed->gogglesState || m_bGogglesOn))
@@ -3399,7 +3404,7 @@ void CPed::EnableGoggles()
     m_bGogglesOn = 1;
 }
 
-// 0x000afb10
+// 0x000aff10
 void CPed::ClearAimTarget()
 {
     if (!m_pGamePed)
@@ -3418,7 +3423,7 @@ void CPed::ClearAimTarget()
     // clang-format on
 }
 
-// 0x000afb50
+// 0x000aff50
 void CPed::SetModelIndex(int model)
 {
     void* ped = m_pGamePed;
@@ -3446,7 +3451,7 @@ void CPed::SetModelIndex(int model)
     }
 }
 
-// 0x000afbd0
+// 0x000affd0
 void CPed::Kill()
 {
     if (!m_nHandle || !m_pGamePed)
@@ -3463,7 +3468,7 @@ void CPed::Kill()
     *g_clientCrashPedContext = 0;
 }
 
-// 0x000afc80
+// 0x000b0080
 void CPed::SetWeaponAmmo(BYTE weapon, WORD ammo)
 {
     if (m_pGamePed)
@@ -3474,7 +3479,7 @@ void CPed::SetWeaponAmmo(BYTE weapon, WORD ammo)
     }
 }
 
-// 0x000afcb0
+// 0x000b00b0
 void CPed::ProcessDancing()
 {
     if (!m_bDancing || !m_pGamePed || !CEntity::DoesExist() || m_nPlayerNumber)
@@ -3527,7 +3532,7 @@ void CPed::ProcessDancing()
         ApplyAnimation(animation, g_pedDanceLibraries[m_danceStyle], 4.0f, 0, 0, 0, 0, 0);
 }
 
-// 0x000afed0
+// 0x000b02d0
 void CPed::GiveStuff(int type)
 {
     if (m_stuffObject)
@@ -3580,7 +3585,7 @@ void CPed::GiveStuff(int type)
     }
 }
 
-// 0x000b0180
+// 0x000b0580
 void CPed::ProcessAccessories()
 {
     bool bonesUpdated = false;
@@ -3646,7 +3651,7 @@ void CPed::ProcessAccessories()
     }
 }
 
-// 0x000b0360
+// 0x000b0760
 void CPed::ApplyDancePose()
 {
     for (int i = 0; i < 9; i++)
@@ -3720,7 +3725,7 @@ void CPed::ApplyDancePose()
     }
 }
 
-// 0x000b06b0
+// 0x000b0ab0
 void CPed::DeleteAllAccessories()
 {
     for (int i = 0; i < 10; i++)
@@ -3739,7 +3744,7 @@ void CPed::DeleteAllAccessories()
     }
 }
 
-// 0x000b0710
+// 0x000b0b10
 void CPed::AddAccessory(int index, const PedAccessoryState* info)
 {
     // GTA SA virtual address: excluded backend vtable0x00863c40.
@@ -3764,7 +3769,7 @@ void CPed::AddAccessory(int index, const PedAccessoryState* info)
     m_accessoryOccupied[index] = 1;
 }
 
-// 0x000b08e0
+// 0x000b0ce0
 CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
 {
     DWORD handle = 0, scriptPlayer = (BYTE)player;
@@ -3824,7 +3829,7 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     memset(&m_bulletData, 0, sizeof(m_bulletData));
 }
 
-// 0x000b0ba0
+// 0x000b0fa0
 void CPed::Destroy()
 {
     DWORD ped = (DWORD)m_pGamePed;
@@ -3865,7 +3870,7 @@ void CPed::Destroy()
     m_nHandle = 0;
 }
 
-// 0x000b0ce0
+// 0x000b10e0
 void* CPed::GetCameraAimHit(CVector* position)
 {
     void* entity = 0;
@@ -3887,7 +3892,7 @@ void* CPed::GetCameraAimHit(CVector* position)
     return entity;
 }
 
-// 0x000b0d90
+// 0x000b1190
 void CPed::ProcessAimMarker()
 {
     CVector position;
@@ -3911,7 +3916,7 @@ void CPed::ProcessAimMarker()
     }
 }
 
-// 0x000b0e70
+// 0x000b1270
 void CPed::ProcessAnimationPose()
 {
     if (m_dancePose)
@@ -3920,14 +3925,14 @@ void CPed::ProcessAnimationPose()
         ApplySecondaryPose();
 }
 
-// 0x000b0ea0
-// 0x000b0fd0 scalar deleting destructor
+// 0x000b12a0
+// 0x000b13d0 scalar deleting destructor
 CPed::~CPed()
 {
     Destroy();
 }
 
-// 0x000b0ef0
+// 0x000b12f0
 void CPed::ProcessCameraAimMarker()
 {
     CVector position;

@@ -9,33 +9,33 @@ class CRecordArray
 public:
     TYPE* m_pRecords;
     DWORD m_nRecords;
-    // 0x0006a410
+    // 0x0006a9d0
     CRecordArray()
     {
         m_pRecords = 0;
         m_nRecords = 0;
     }
-    // 0x0006aa00
+    // 0x0006afc0
     ~CRecordArray() { FreeRecords(); }
-    // 0x0006a420
+    // 0x0006a9e0
     TYPE GetRecord(DWORD index)
     {
         if (index >= m_nRecords)
             return 0;
         return m_pRecords[index];
     }
-    // 0x0006a440
+    // 0x0006aa00
     DWORD GetRecordCount() { return m_nRecords; }
     bool ResizeRecords(DWORD count);
     void TrimRecords();
-    // 0x0006a640
+    // 0x0006ac00
     void FreeRecords() { ResizeRecords(0); }
     int AddRecord(TYPE record);
     bool RemoveRecord(DWORD index);
     bool SetRecord(DWORD index, TYPE record);
 };
 
-// 0x0006a450
+// 0x0006aa10
 template <typename TYPE>
 bool CRecordArray<TYPE>::ResizeRecords(DWORD count)
 {
@@ -64,7 +64,7 @@ bool CRecordArray<TYPE>::ResizeRecords(DWORD count)
     return true;
 }
 
-// 0x0006a4c0
+// 0x0006aa80
 template <typename TYPE>
 void CRecordArray<TYPE>::TrimRecords()
 {
@@ -80,7 +80,7 @@ void CRecordArray<TYPE>::TrimRecords()
         ResizeRecords(last + 1);
 }
 
-// 0x0006a650
+// 0x0006ac10
 template <typename TYPE>
 int CRecordArray<TYPE>::AddRecord(TYPE record)
 {
@@ -99,7 +99,7 @@ int CRecordArray<TYPE>::AddRecord(TYPE record)
     return (int)count;
 }
 
-// 0x0006a6b0
+// 0x0006ac70
 template <typename TYPE>
 bool CRecordArray<TYPE>::RemoveRecord(DWORD index)
 {

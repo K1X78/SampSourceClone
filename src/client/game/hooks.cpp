@@ -20,250 +20,257 @@
 #include "net/vehiclepool.h"
 #include "NetworkTypes.h"
 #include "game/modelfile.h"
-// 0x00151950
+// 0x00113968
 extern char g_gameEightByteName[9] = "SAMP03";
-// 0x0015195c
+// 0x00113974
 BYTE* g_aimInternalCameraMode = (BYTE*)0x00B6F1A8;
-// 0x00151960
+// 0x00113978
 BYTE* g_clientCrashPedContext = (BYTE*)0x00B7CD74;
-// 0x00151964
+// 0x0011397c
 WORD* g_hookCameraModeWord = (WORD*)0x00B6F858;
-// 0x00151968: no code reads it
+// 0x00113980: no code reads it
 DWORD* g_hookUnusedSharedWord = (DWORD*)0x00B6B990;
-// 0x0015196c
+// 0x00113984
 extern float g_gameFarClipDistance = 1.4e+03f;
-// 0x00151970
+// 0x00113988
 WORD g_hookFaultPlayerId = 0xFFFF;
-// 0x00151974
+// 0x0011398c
 BYTE g_gameHookJumpProcess[6] = { 0xFF, 0x25, 0xD1, 0xBE, 0x53, 0x0 };
-// 0x0015197c
+// 0x00113994
 BYTE g_gameHookJumpEnterCarAsDriver[7] = { 0xFF, 0x25, 0xBB, 0x19, 0x69, 0x0, 0x90 };
-// 0x00151984
+// 0x0011399c
 BYTE g_gameHookJumpLeaveCar[7] = { 0xFF, 0x25, 0xBA, 0xB8, 0x63, 0x0, 0x90 };
-// 0x0015198c
+// 0x001139a4
 BYTE g_gameHookJumpRadarColor[7] = { 0xFF, 0x25, 0x79, 0x4A, 0x58, 0x0, 0x90 };
-// 0x00151994
+// 0x001139ac
 BYTE g_gameHookJumpCheat[7] = { 0xFF, 0x25, 0xAA, 0x85, 0x43, 0x0, 0x90 };
-// 0x0015199c
+// 0x001139b4
 BYTE g_gameHookJumpGatedCall[6] = { 0xFF, 0x25, 0x33, 0x14, 0x42, 0x0 };
-// 0x001519a4
+// 0x001139bc
 BYTE g_gameHookJumpFarClip[9] = { 0xFF, 0x25, 0x61, 0x36, 0x53, 0x0, 0x90, 0x90, 0x90 };
-// 0x001519b0
+// 0x001139c8
 BYTE g_gameHookJumpQuit[7] = { 0xFF, 0x25, 0xF1, 0xC8, 0x53, 0x0, 0x90 };
-// 0x001519b8
+// 0x001139d0
 BYTE g_gameHookJumpPedDamage[6] = { 0xFF, 0x25, 0xBC, 0x5A, 0x4B, 0x0 };
-// 0x001519c0
+// 0x001139d8
 BYTE g_gameHookJumpUnused502274[10] = { 0xFF, 0x25, 0x74, 0x22, 0x50, 0x0, 0x90, 0x90, 0x90, 0x90 };
-// 0x001519cc
+// 0x001139e4
 BYTE g_gameHookJumpVirtualCall[6] = { 0xFF, 0x25, 0x61, 0x38, 0x4C, 0x0 };
-// 0x001519d4
+// 0x001139ec
 BYTE g_gameHookJumpTextGet[9] = { 0xFF, 0x25, 0x43, 0x0, 0x6A, 0x0, 0x90, 0x90, 0x90 };
-// 0x001519e0
+// 0x001139f8
 BYTE g_gameHookJumpPedSay[7] = { 0xFF, 0x25, 0xD8, 0xFF, 0x5E, 0x0, 0x90 };
-// 0x001519e8
+// 0x00113a00
 BYTE g_gameHookJumpProjectileObject[6] = { 0xFF, 0x25, 0x1B, 0x8B, 0x73, 0x0 };
-// 0x001519f0
+// 0x00113a08
 BYTE g_gameHookJumpDetonatorProjectiles[6] = { 0xFF, 0x25, 0x5B, 0x88, 0x73, 0x0 };
-// 0x001519f8
+// 0x00113a10
 BYTE g_gameHookJumpTaskNullCheck[7] = { 0xFF, 0x25, 0x36, 0xA0, 0x63, 0x0, 0x90 };
-// 0x00151a00
+// 0x00113a18
 BYTE g_gameHookJumpUnused5EAB77[7] = { 0xFF, 0x25, 0x77, 0xAB, 0x5E, 0x0, 0x90 };
-// 0x00151a08
+// 0x00113a20
 BYTE g_gameHookJumpVehicleRemap[8] = { 0xFF, 0x25, 0x39, 0x88, 0x4C, 0x0, 0x90, 0x90 };
-// 0x00151a10
+// 0x00113a28
 BYTE g_gameHookJumpAddAnimation[10] = { 0xFF, 0x25, 0x34, 0x39, 0x4D, 0x0, 0x90, 0x90, 0x90, 0x90 };
-// 0x00151a1c
+// 0x00113a34
 BYTE g_gameHookJumpBlendAnimation[7] = { 0xFF, 0x25, 0x9, 0x46, 0x4D, 0x0, 0x90 };
-// 0x00151a24
+// 0x00113a3c
 BYTE g_gameHookJumpBlendHierarchy[7] = { 0xFF, 0x25, 0xE5, 0x42, 0x4D, 0x0, 0x90 };
-// 0x00151a2c
+// 0x00113a44
 BYTE g_gameHookJumpAddAnimationAndSync[6] = { 0xFF, 0x25, 0x29, 0x3B, 0x4D, 0x0 };
-// 0x00151a34
+// 0x00113a4c
 BYTE g_gameHookJumpRasterDestroy[6] = { 0xFF, 0x25, 0x21, 0xC7, 0x59, 0x0 };
-// 0x00151a3c
+// 0x00113a54
 BYTE g_gameHookJumpLoadObjectInstance[7] = { 0xFF, 0x25, 0x84, 0x80, 0x53, 0x0, 0x90 };
-// 0x00151a44
+// 0x00113a5c
 BYTE g_gameHookJumpAddEntityToRenderList[9] = { 0xFF, 0x25, 0xA6, 0x34, 0x55, 0x0, 0x90, 0x90, 0x90 };
-// 0x00151a50
+// 0x00113a68
 BYTE g_gameHookJumpDamageAffectsPed[6] = { 0xFF, 0x25, 0x33, 0x34, 0x4B, 0x0 };
-// 0x00151a58
+// 0x00113a70
 BYTE g_gameHookJumpUnused6D84C6[8] = { 0xFF, 0x25, 0xC6, 0x84, 0x6D, 0x0, 0x90, 0x90 };
-// 0x00151a60
+// 0x00113a78
 BYTE g_gameCustomModelHookJump[6] = { 0xFF, 0x25, 0xD7, 0x87, 0x40, 0x0 };
-// 0x00151a68
+// 0x00113a80
 BYTE g_gameHookJumpVerticalLine[6] = { 0xFF, 0x25, 0xDB, 0x74, 0x56, 0x0 };
-// 0x00151a6e
-BYTE g_hookHudAspectFix = 0x1;
-// 0x00151a70
+// 0x00113a88
+float* g_gameRadarHeight = (float*)0x866b74;
+// 0x00113a8c
+float* g_gameRadarWidth = (float*)0x866b78;
+// 0x00113a90
 BYTE g_hookPedRestoreA[6] = { 0xD9, 0x96, 0x5C, 0x5, 0x0, 0x0 };
-// 0x00151a78: no code reads it
+// 0x00113a98: no code reads it
 BYTE g_hookPedUnusedRestoreA[6] = { 0xD9, 0x9E, 0x5C, 0x5, 0x0, 0x0 };
-// 0x00151a80: no code reads it
+// 0x00113aa0: no code reads it
 BYTE g_hookPedUnusedRestoreB[6] = { 0xD9, 0x9E, 0x5C, 0x5, 0x0, 0x0 };
-// 0x00151a88
+// 0x00113aa8
 BYTE g_hookPedRestoreB[6] = { 0xD9, 0x96, 0x5C, 0x5, 0x0, 0x0 };
-// 0x00151a90
+// 0x00113ab0
 BYTE g_hookPedRemoteRestore[5] = { 0xE8, 0x17, 0x88, 0xFF, 0xFF };
-// 0x00151a98: no code reads it
+// 0x00113ab8: no code reads it
 BYTE g_hookPedUnusedRemoteRestore[5] = { 0xE8, 0x9F, 0x37, 0xFF, 0xFF };
-// 0x00151aa0
+// 0x00113ac0
 DWORD g_hookExitTaskArgument = 0xFFFFFFFF;
-// 0x00151aa4
+// 0x00113ac4
 DWORD g_hookAnimationContinueA = 0x4D3AAA;
-// 0x00151aa8
+// 0x00113ac8
 DWORD g_hookAnimationContinueB = 0x4D4617;
-// 0x00151aac
+// 0x00113acc
 DWORD g_hookBlendHierarchyContinue = 0x4D4417;
-// 0x00151ab0
+// 0x00113ad0
 DWORD g_hookAnimationSyncContinue = 0x4D3B30;
-// 0x00151ab4
+// 0x00113ad4
 WORD g_hookFoundAnimation = 0xFFFF;
-// 0x00151ab8
+// 0x00113ad8
 DWORD g_hookKeepBuffer = 0x1;
-// 0x00151abc
+// 0x00113adc
 DWORD g_hookAllocateFunction = 0x7FB270;
-// 0x00151ac0: no code reads it
+// 0x00113ae0: no code reads it
 WORD g_hookUnusedCapture151AC0 = 0xFFFF;
-// 0x00151ac4
+// 0x00113ae4
 WORD g_hookLightsVehicleId = 0xFFFF;
-// 0x00151ac8
+// 0x00113ae8
 BYTE g_hookRenderRestore[3] = { 0xFF, 0x52, 0x20 };
-// 0x00151acc
+// 0x00113aec
 BYTE g_hookObjectRestore[5] = { 0xE8, 0x3C, 0xFF, 0xFF, 0xFF };
-// 0x00151ad4
+// 0x00113af4
 DWORD g_hookVisibilityCameraPosition[3] = { 0x0, 0x0, 0x41700000 };
-// 0x00151ae0
+// 0x00113b00
 BYTE g_hookVisibilityRestoreA[22] = { 0x8B, 0xCE, 0xE8, 0x79, 0x1, 0xFE, 0xFF, 0x84, 0xC0, 0x74, 0xB5, 0x8B, 0xCE, 0xE8, 0xE, 0xB7, 0x1C, 0x0, 0x84, 0xC0, 0x75, 0xAA };
-// 0x00151af8
+// 0x00113b18
 WORD g_hookVisibilityRestoreB = 0x4774;
-// 0x00151afc
+// 0x00113b1c
 WORD g_hookDamagePlayerId = 0xFFFF;
-// 0x00151b00: no code reads it
+// 0x00113b20: no code reads it
 WORD g_hookUnusedPlayerId = 0xFFFF;
-// 0x00151b04: no code reads it
+// 0x00113b24: no code reads it
 float g_hookUnusedStep = 0.02f;
-// 0x00151b08: no code reads it
+// 0x00113b28: no code reads it
 float g_hookUnusedRate = 60.0f;
-// 0x00151b0c
+// 0x00113b2c
 WORD g_hookSirenVehicleId = 0xFFFF;
-// 0x0018f624
+DWORD* g_hookUnusedPoolPointer = (DWORD*)0x00B744A4;
+// 0x0015178c
 __declspec(selectany) CPlayerPool* g_hookDamagePlayerPool;
-// 0x0018f628
+// 0x00151790
 __declspec(selectany) DWORD g_hookVehicleDamageAttacker;
-// 0x0018f62c
+// 0x00151794
 __declspec(selectany) DWORD g_hookVehicleDamageReceiver;
-// 0x0018f630
+// 0x00151798
 __declspec(selectany) DWORD g_hookVehicleDamageWord;
-// 0x0018f634
+// 0x0015179c
 __declspec(selectany) DWORD g_hookVehicleDamageBlocked;
-// 0x0018f638
+// 0x001517a0
 __declspec(selectany) DWORD g_hookVehicleDamageReturn;
-// 0x0018f644
+// 0x001517ac
 __declspec(selectany) GtaEntity* g_hookBulletHitEntity;
-// 0x0018e590
+// 0x001506f8
 __declspec(selectany) PedBulletData g_hookBulletHitData;
-// 0x0018e828
+// 0x00150990
 __declspec(selectany) CMatrix g_hookBulletInverseMatrix;
-// 0x0018ea60
+// 0x00150bc8
 __declspec(selectany) CMatrix g_hookBulletOrthoMatrix;
-// 0x0018f66c
+// 0x001517d4
 __declspec(selectany) DWORD g_hookShotArguments[8];
-// 0x0018eb7c
+// 0x00150ce4
 __declspec(selectany) CVector g_hookAdjustedShotPoint;
-// 0x0018f648
+// 0x001517b0
 __declspec(selectany) DWORD g_hookShotLineResult;
 // 0x002ac9cc
 __declspec(selectany) DWORD g_gameLoopAddress;
-// 0x0018f56c
+// 0x001516d4
 __declspec(selectany) DWORD g_gameHookFarClipReturn;
-// 0x0018f4c8
+// 0x00151630
 __declspec(selectany) DWORD g_hookRadarIndex;
-// 0x0018f4cc
+// 0x00151634
 __declspec(selectany) DWORD g_hookCheatFunction;
-// 0x0018f4b0
+// 0x00151618
 __declspec(selectany) GtaPed* g_hookCameraPed;
-// 0x0018f540
+// 0x001516a8
 __declspec(selectany) DWORD g_hookRenderEsi;
-// 0x0018f544
+// 0x001516ac
 __declspec(selectany) DWORD g_hookRenderEbx;
-// 0x0018f568
+// 0x001516d0
 __declspec(selectany) DWORD g_hookFreedBuffer;
-// 0x0018f560
+// 0x001516c8
 __declspec(selectany) DWORD g_hookCachedBuffer;
-// 0x0018f570
+// 0x001516d8
 __declspec(selectany) DWORD g_hookSavedEsi;
-// 0x0018f5c4
+// 0x0015172c
 __declspec(selectany) DWORD g_hookRenderReturn;
-// 0x0018f5d4
+// 0x0015173c
 __declspec(selectany) DWORD g_hookSavedFontA;
-// 0x0018f5d8
+// 0x00151740
 __declspec(selectany) DWORD g_hookSavedFontB;
-// 0x0018f504
+// 0x0015166c
 __declspec(selectany) DWORD g_hookHudScaleX;
-// 0x0018f508
+// 0x00151670
 __declspec(selectany) DWORD g_hookHudScaleY;
-// 0x0018f50c
+// 0x00151674
 __declspec(selectany) float g_hookHudWidth;
-// 0x0018f510
+// 0x00151678
 __declspec(selectany) float g_hookHudHeight;
-// 0x0011eb68
+// 0x000eca70
 extern __declspec(selectany) const float g_hookHudScaleNumerator = 0.00221999991f;
 // 0x002aca6c
 __declspec(selectany) DWORD g_hookFogEnabled;
 // 0x002aca70
 __declspec(selectany) DWORD g_hookDisableFog;
-// 0x0018e560
+// 0x001506c8
 __declspec(selectany) GtaPed* g_hookCollisionPed;
-// 0x0018e8e0
+// 0x00150a48
 __declspec(selectany) CMatrix g_hookSavedMatrix;
-// 0x0018eab4
+// 0x00150c1c
 __declspec(selectany) CVector g_hookSavedSpeed;
-// 0x0018f52c
+// 0x00151694
 __declspec(selectany) DWORD g_hookHornArgument;
-// 0x0018f530
+// 0x00151698
 __declspec(selectany) DWORD g_hookHornThis;
-// 0x0018eb24
+// 0x00150c8c
 __declspec(selectany) GtaVehicle* g_hookHornVehicle;
-// 0x0018f534
+// 0x0015169c
 __declspec(selectany) BYTE g_hookHornStatus;
-// 0x0018f4c4
+// 0x0015162c
 __declspec(selectany) DWORD g_hookAnimationReturn;
-// 0x0018e584
+// 0x001506ec
 __declspec(selectany) DWORD g_hookAnimationClump;
-// 0x0018f548
+// 0x001516b0
 __declspec(selectany) DWORD g_hookAnimationGroup;
-// 0x0018f54c
+// 0x001516b4
 __declspec(selectany) DWORD g_hookAnimationId;
-// 0x0018f550
+// 0x001516b8
 __declspec(selectany) DWORD g_hookAnimationBlend;
-// 0x0018eb90
+// 0x00150cf8
 __declspec(selectany) GtaPed* g_hookAnimationPed;
-// 0x0018eb88
+// 0x00150cf0
 __declspec(selectany) DWORD g_hookAnimationLocalClump;
-// 0x0018f4ec
+// 0x00151654
 __declspec(selectany) DWORD g_hookAnimationType;
-// 0x0018f4f0
+// 0x00151658
 __declspec(selectany) DWORD g_hookQueuedAnimationGroup;
-// 0x0018f4f4
+// 0x0015165c
 __declspec(selectany) DWORD g_hookQueuedAnimationId;
-// 0x0018f4f8
+// 0x00151660
 __declspec(selectany) DWORD g_hookQueuedAnimationBlend;
-// 0x0018f5cc
+// 0x00151734
 __declspec(selectany) GtaEntity* g_hookRenderObject;
-// 0x0018f5b4
+// 0x0015171c
 __declspec(selectany) GtaMarker* g_hookMarker;
-// 0x0018f5b8
+// 0x00151720
 __declspec(selectany) DWORD g_hookMarkerArgument;
-// 0x0018f5bc
+// 0x00151724
 __declspec(selectany) DWORD g_hookSuppressAllMarkers;
-// 0x0018f514
+// 0x0015167c
+__declspec(selectany) BYTE g_hookHudPrepared;
+// 0x0015167d
 __declspec(selectany) BYTE g_hookCameraHudPrepared;
-// 0x0018f6a8
+// 0x00151810
 __declspec(selectany) DWORD g_hookAudioSavedState;
-// 0x0018f6ac
+// 0x00151814
 __declspec(selectany) DWORD g_hookAudioArgument0;
-// 0x0018f6b0
+// 0x00151818
 __declspec(selectany) DWORD g_hookAudioArgument1;
+// 0x00151824
+__declspec(selectany) DWORD g_hookVerticalLineReturn;
 using AimStuff::ApplyLocalAim;
 using AimStuff::ApplyLocalCamera;
 using AimStuff::ApplyLocalSkills;
@@ -280,55 +287,55 @@ using KeyStuff::GetInternalKeys;
 using KeyStuff::UpdateKeys;
 // Raw entry ABI: weapon ECX=ped; ped control ECX=this, [ESP+4]=ped;
 // vehicle ECX=vehicle. Vehicle control preserves PUSHAD registers.
-// 0x0018f4ac
+// 0x00151614
 __declspec(selectany) BYTE g_hookSavedPlayer;
-// 0x0018f4b4
+// 0x0015161c
 __declspec(selectany) BYTE g_hookPlayerIndex;
-// 0x0018f4c0
+// 0x00151628
 __declspec(selectany) DWORD g_hookPedControlThis;
-// 0x0018f51c
+// 0x00151684
 __declspec(selectany) DWORD g_hookWeaponResult;
-// 0x0018f520
+// 0x00151688
 __declspec(selectany) DWORD g_hookRestoreSkills;
-// 0x0018f524
+// 0x0015168c
 __declspec(selectany) DWORD g_hookLocalPedControl;
-// 0x0018f528
+// 0x00151690
 __declspec(selectany) DWORD g_hookRestoreKeys;
-// 0x0018ea58
+// 0x00150bc0
 __declspec(selectany) BYTE g_hookSavedCameraMode;
-// 0x0018e5c8
+// 0x00150730
 __declspec(selectany) WORD g_hookSavedCameraModeWord;
-// 0x0018e810
+// 0x00150978
 __declspec(selectany) DWORD g_hookVehicleProcess;
-// 0x0018e8d0
+// 0x00150a38
 __declspec(selectany) GtaVehicle* g_hookControlVehicle;
-// 0x0018ea54
+// 0x00150bbc
 __declspec(selectany) DWORD g_hookVehicleVtable;
-// 0x0018e934
+// 0x00150a9c
 __declspec(selectany) KeyPad* g_hookVehicleKeys;
-// 0x0018e938
+// 0x00150aa0
 __declspec(selectany) BYTE g_hookVehicleStatus;
-// 0x0018eb20
+// 0x00150c88
 __declspec(selectany) DWORD g_hookVehicleLean;
-// 0x0018e8cc
+// 0x00150a34
 __declspec(selectany) DWORD g_hookVehicleLeanTarget;
-// 0x0018f690
+// 0x001517f8
 __declspec(selectany) GtaVehicle* g_hookContactThis;
-// 0x0018f694
+// 0x001517fc
 __declspec(selectany) GtaVehicle* g_hookContactOther;
-// 0x0018f698
+// 0x00151800
 __declspec(selectany) DWORD g_hookContactReturn;
-// 0x0018f69c
+// 0x00151804
 __declspec(selectany) DWORD g_hookSirenVehicle;
-// 0x0018f6a0
+// 0x00151808
 __declspec(selectany) BYTE g_hookSirenResult;
-// 0x0018f6a4
+// 0x0015180c
 __declspec(selectany) DWORD g_hookSirenOnce;
-// 0x0018f63c
+// 0x001517a4
 __declspec(selectany) DWORD g_hookPedQueryThis;
-// 0x0018f640
+// 0x001517a8
 __declspec(selectany) DWORD g_hookPedQueryPed;
-// 0x0018e81c
+// 0x00150984
 __declspec(selectany) CVehicle* g_hookEnterVehicle;
 // Observed first four DWORDs only, not a complete native allocation layout.
 struct GameDamageResponsePrefix
@@ -337,188 +344,188 @@ struct GameDamageResponsePrefix
     float damage;
     DWORD bodyPart, weapon;
 };
-// 0x0018e7f8
+// 0x00150960
 __declspec(selectany) DWORD g_hookPickupBackend;
-// 0x0018e5cc
+// 0x00150734
 __declspec(selectany) char* g_hookMenuTextResult;
-// 0x0018f5a8
+// 0x00151710
 __declspec(selectany) CVector g_hookPassengerCameraPosition;
-// 0x0018e580
+// 0x001506e8
 __declspec(selectany) GtaVehicle* g_hookTrailerBackend;
-// 0x0018e7fc
+// 0x00150964
 __declspec(selectany) CVehiclePool* g_hookTrailerPool;
-// 0x0018e7f0
+// 0x00150958
 __declspec(selectany) WORD g_hookTrailerId;
-// 0x0018f5e0
+// 0x00151748
 __declspec(selectany) CVehicle* g_hookTrailerVehicle;
-// 0x0018f600
+// 0x00151768
 __declspec(selectany) DWORD g_hookObjectSavedStack;
-// 0x0018f5f8
+// 0x00151760
 __declspec(selectany) GtaEntity* g_hookObjectBackend;
-// 0x0018f604
+// 0x0015176c
 __declspec(selectany) DWORD g_hookObjectResult;
-// 0x0018f5fc
+// 0x00151764
 __declspec(selectany) CObject* g_hookObjectRotationWrapper;
-// 0x0018f614
+// 0x0015177c
 __declspec(selectany) CObjectPool* g_hookObjectDrawPool;
-// 0x0018f618
+// 0x00151780
 __declspec(selectany) GtaEntity* g_hookObjectDrawBackend;
-// 0x0018f578
+// 0x001516e0
 __declspec(selectany) CObject* g_hookObjectDrawWrapper;
-// 0x0018f580
+// 0x001516e8
 __declspec(selectany) DWORD g_hookMaterialReturn;
-// 0x0018f574
+// 0x001516dc
 __declspec(selectany) GtaEntity* g_hookMaterialBackend;
-// 0x0018f57c
+// 0x001516e4
 __declspec(selectany) CPlayerPool* g_hookMaterialPlayerPool;
-// 0x0018f5a4
+// 0x0015170c
 __declspec(selectany) DWORD g_hookSurfingIndex;
-// 0x0018e7f4
+// 0x0015095c
 __declspec(selectany) CRemotePlayer* g_hookSurfingRemote;
-// 0x0018eac0
+// 0x00150c28
 __declspec(selectany) GameEntityCollisionShape g_hookCollisionFirst;
-// 0x0018e56c
+// 0x001506d4
 __declspec(selectany) GameEntityCollisionShape g_hookCollisionSecond;
-// 0x0018f68c
+// 0x001517f4
 __declspec(selectany) BYTE g_hookCollisionResult;
-// 0x0011e508
+// 0x000ec410
 extern __declspec(selectany) const float g_hookCollisionBoundHigh = 3000.0f;
-// 0x0018f4d0
+// 0x00151638
 __declspec(selectany) DWORD g_hookGatedCallEnabled;
-// 0x0018eb2c
+// 0x00150c94
 __declspec(selectany) DWORD g_hookRandomReturn;
-// 0x0018e8b8
+// 0x00150a20
 __declspec(selectany) DWORD g_hookRecordedReturn;
-// 0x0018f5c8
+// 0x00151730
 __declspec(selectany) DWORD g_hookRecordedObject;
-// 0x0018e540
+// 0x001506a8
 __declspec(selectany) DWORD g_hookCameraCallThis;
-// 0x0018e544
+// 0x001506ac
 __declspec(selectany) DWORD g_hookSpeechForceAudible;
-// 0x0018e564
+// 0x001506cc
 __declspec(selectany) DWORD g_hookFireOrigin;
-// 0x0018e588
+// 0x001506f0
 __declspec(selectany) DWORD g_hookSavedGunConstant;
-// 0x0018e58c
+// 0x001506f4
 __declspec(selectany) DWORD g_hookVirtualCallResult;
-// 0x0018e5c4
+// 0x0015072c
 __declspec(selectany) DWORD g_hookOpenDoorIndex;
-// 0x0018e5d8
+// 0x00150740
 __declspec(selectany) DWORD g_hookOpenDoorRatio;
-// 0x0018e800
+// 0x00150968
 __declspec(selectany) CVector g_hookAimRayTarget;
-// 0x0018e814
+// 0x0015097c
 __declspec(selectany) DWORD g_hookFireEnd;
-// 0x0018e818
+// 0x00150980
 __declspec(selectany) DWORD g_hookCameraCallArgument4;
-// 0x0018e86c
+// 0x001509d4
 __declspec(selectany) DWORD g_hookFireFlagA;
-// 0x0018e874
+// 0x001509dc
 __declspec(selectany) DWORD g_hookCameraCallArgument2;
-// 0x0018e8c8
+// 0x00150a30
 __declspec(selectany) DWORD g_hookSpeechId;
-// 0x0018e8d4
+// 0x00150a3c
 __declspec(selectany) DWORD g_hookFireVictim;
-// 0x0018e924
+// 0x00150a8c
 __declspec(selectany) DWORD g_hookCameraCallArgument5;
-// 0x0018e928
+// 0x00150a90
 __declspec(selectany) DWORD g_hookSpeechFrontend;
-// 0x0018ea40
+// 0x00150ba8
 __declspec(selectany) CVector g_hookAimRayOrigin;
-// 0x0018eaa0
+// 0x00150c08
 __declspec(selectany) DWORD g_hookCameraCallArgument1;
-// 0x0018eaa4
+// 0x00150c0c
 __declspec(selectany) DWORD g_hookSpeechProbability;
-// 0x0018eaa8
+// 0x00150c10
 __declspec(selectany) DWORD g_hookOpenDoorReturn;
-// 0x0018eab0
+// 0x00150c18
 __declspec(selectany) DWORD g_hookRemapVehicle;
-// 0x0018eb1c
+// 0x00150c84
 __declspec(selectany) DWORD g_hookAnimationHierarchy;
-// 0x0018eb70
+// 0x00150cd8
 __declspec(selectany) DWORD g_hookCameraCallArgument3;
-// 0x0018eb78
+// 0x00150ce0
 __declspec(selectany) DWORD g_hookOpenDoorComponent;
-// 0x0018eb8c
+// 0x00150cf4
 __declspec(selectany) DWORD g_hookVirtualCallThis;
-// 0x0018f33c
+// 0x001514a4
 __declspec(selectany) DWORD g_hookSpeechOverrideSilence;
-// 0x0018f340
+// 0x001514a8
 __declspec(selectany) DWORD g_hookSpeechDelay;
-// 0x0018f34c
+// 0x001514b4
 __declspec(selectany) DWORD g_hookFireTarget;
-// 0x0018f350
+// 0x001514b8
 __declspec(selectany) DWORD g_hookRemapIndex;
-// 0x0018f354
+// 0x001514bc
 __declspec(selectany) DWORD g_hookOpenDoorPlaySound;
-// 0x0018f360
+// 0x001514c8
 __declspec(selectany) DWORD g_hookCameraCallArgument0;
-// 0x0018f368
+// 0x001514d0
 __declspec(selectany) DWORD g_hookFireFlagB;
-// 0x0018f37c
+// 0x001514e4
 __declspec(selectany) DWORD g_hookGunTaskResult;
-// 0x0018f558
+// 0x001516c0
 __declspec(selectany) DWORD g_hookAnimationSyncSource;
-// 0x0018f55c
+// 0x001516c4
 __declspec(selectany) DWORD g_hookAnimationKey;
-// 0x0018f594
+// 0x001516fc
 __declspec(selectany) void* g_hookOpenDoorPed;
-// 0x0018f598
+// 0x00151700
 __declspec(selectany) GtaVehicle* g_hookLightsVehicle;
-// 0x0018f59c
+// 0x00151704
 __declspec(selectany) CVehiclePool* g_hookLightsVehiclePool;
-// 0x0018f5a0
+// 0x00151708
 __declspec(selectany) CVehicle* g_hookLightsClientVehicle;
-// 0x0018f5e4
+// 0x0015174c
 __declspec(selectany) DWORD g_hookFirePed;
-// 0x0018f658
+// 0x001517c0
 __declspec(selectany) DWORD g_hookTargetingPed;
-// 0x0018f65c
+// 0x001517c4
 __declspec(selectany) CVector* g_hookAimCoords;
-// 0x0018f660
+// 0x001517c8
 __declspec(selectany) DWORD g_hookAimCoordsCamera;
 // Additional native control/camera/patch callbacks and their shared aggregates.
-// 0x0018e878
+// 0x001509e0
 __declspec(selectany) CMatrix g_hookAimOffsetMatrix;
-// 0x0018ead8
+// 0x00150c40
 __declspec(selectany) CMatrix g_hookMountedMatrix;
-// 0x0018e548
+// 0x001506b0
 __declspec(selectany) DWORD g_hookAbortPriority;
-// 0x0018e54c
+// 0x001506b4
 __declspec(selectany) DWORD g_hookAimCameraOrientation;
-// 0x0018e7e4
+// 0x0015094c
 __declspec(selectany) DWORD g_hookVisibilitySavedCamera[3];
-// 0x0018e80c
+// 0x00150974
 __declspec(selectany) DWORD g_hookAimCamera;
-// 0x0018e92c
+// 0x00150a94
 __declspec(selectany) DWORD g_hookAimCameraSpeed;
-// 0x0018eaac
+// 0x00150c14
 __declspec(selectany) DWORD g_hookConvertBuffer;
-// 0x0018eb74
+// 0x00150cdc
 __declspec(selectany) CameraAim* g_hookAimCameraAim;
-// 0x0018f338
+// 0x001514a0
 __declspec(selectany) DWORD g_hookAimCameraSpeedTarget;
-// 0x0018f344
+// 0x001514ac
 __declspec(selectany) DWORD g_hookConvertArgument;
-// 0x0018f348
+// 0x001514b0
 __declspec(selectany) DWORD g_hookVisibilityDistance;
-// 0x0018f358
+// 0x001514c0
 __declspec(selectany) DWORD g_hookAimCameraTarget;
-// 0x0018f35c
+// 0x001514c4
 __declspec(selectany) DWORD g_hookAimCameraReturn;
-// 0x0018f364
+// 0x001514cc
 __declspec(selectany) DWORD g_hookAbortEvent;
-// 0x0018f380
+// 0x001514e8
 __declspec(selectany) GtaVehicle* g_hookAimCameraVehicle;
-// 0x0018f48c
+// 0x001515f4
 __declspec(selectany) DWORD g_hookPlayerOnFootTask;
-// 0x0018f490
+// 0x001515f8
 __declspec(selectany) DWORD g_hookConvertModel;
-// 0x0018f608
+// 0x00151770
 __declspec(selectany) DWORD g_hookVisibilityEntity;
-// 0x0018f60c
+// 0x00151774
 __declspec(selectany) DWORD g_hookVisibilityArgument;
-// 0x0018f610
+// 0x00151778
 __declspec(selectany) DWORD g_hookVisibilityResult;
 // 0x002aca50
 __declspec(selectany) DWORD g_clientPreviousRenderState;
@@ -528,45 +535,45 @@ __declspec(selectany) DWORD g_clientRenderCaller;
 __declspec(selectany) DWORD g_clientRenderState;
 // 0x002aca5c
 __declspec(selectany) DWORD g_clientRenderValue;
-// 0x0018f4a8
+// 0x00151610
 __declspec(selectany) DWORD g_hookIgnoreNextExit;
-// 0x0018e550
+// 0x001506b8
 __declspec(selectany) DWORD g_hookExitTask;
-// 0x0018e5d4
+// 0x0015073c
 __declspec(selectany) CVehiclePool* g_hookEventVehiclePool;
-// 0x0018e568
+// 0x001506d0
 __declspec(selectany) WORD g_hookEventVehicleId;
-// 0x0018e868
+// 0x001509d0
 __declspec(selectany) CVehicle* g_hookExitVehicle;
-// 0x0018eb18
+// 0x00150c80
 __declspec(selectany) CLocalPlayer* g_hookEventLocalPlayer;
-// 0x0018eb30
+// 0x00150c98
 __declspec(selectany) CMatrix g_hookExitMatrix;
-// 0x0011c65c
+// 0x000ea634
 extern __declspec(selectany) const float g_hookTrainExitOffset = 2.5f;
-// 0x0018e5bc
+// 0x00150724
 __declspec(selectany) DWORD g_hookQuitDeadline;
-// 0x0018f538
+// 0x001516a0
 __declspec(selectany) void* g_hookDamageResponse;
-// 0x0018f53c
+// 0x001516a4
 __declspec(selectany) GtaPed* g_hookDamagePed;
-// 0x0018e8c0
+// 0x00150a28
 __declspec(selectany) DWORD g_hookPedSavedHealth;
-// 0x0018f378
+// 0x001514e0
 __declspec(selectany) CPlayerPool* g_hookFaultPlayerPool;
-// 0x0018e824
+// 0x0015098c
 __declspec(selectany) CRemotePlayer* g_hookFaultRemotePlayer;
-// 0x0018f564
+// 0x001516cc
 __declspec(selectany) void* g_devicePlateTexture;
-// 0x0018f388
+// 0x001514f0
 __declspec(selectany) char g_gameFrameNodeError[256];
-// 0x0018f6b4
+// 0x0015181c
 __declspec(selectany) bool g_gameCustomStreamRead;
-// 0x0018f6b8
+// 0x00151820
 __declspec(selectany) void* g_gameStreamBuffer;
 
 // Yield before entering the original game update routine.
-// 0x000a2200
+// 0x000a23e0
 __declspec(naked) void GameUpdateYieldHook()
 {
     // clang-format off
@@ -579,7 +586,7 @@ __declspec(naked) void GameUpdateYieldHook()
 
 // The comparison and repeated division retain x87 precision until the final
 // float store. A rounded float ratio changes the native 16:10 boundary.
-// 0x000a2210
+// 0x000a23f0
 // Not called.
 __declspec(naked) void GameDiscardFrameHook()
 {
@@ -589,32 +596,47 @@ __declspec(naked) void GameDiscardFrameHook()
     // clang-format on
 }
 
-// 0x000a2220
+// 0x000a2400
 void GamePrepareHudDraw()
 {
+    if (!g_hookHudAspectFix)
+        return;
     g_hookHudScaleX = *(DWORD*)0x859520;
     g_hookHudScaleY = *(DWORD*)0x859524;
-    BYTE enabled = g_hookHudAspectFix;
     g_hookHudWidth = (float)g_pGame->GetScreenWidth();
     g_hookHudHeight = (float)g_pGame->GetScreenHeight();
-    if (enabled)
+    if (g_pGame->GetScreenWidth() > 0 && g_pGame->GetScreenHeight() > 0)
     {
         if (g_hookHudWidth / g_hookHudHeight >= 1.6f)
         {
+            *g_gameRadarHeight = 82.0f;
+            *g_gameRadarWidth = 96.0f;
             *(float*)0x859524 = 0.00242f;
             *(float*)0x859520 = g_hookHudScaleNumerator / (g_hookHudWidth / g_hookHudHeight);
+            g_hookHudPrepared = 1;
+        }
+        else
+        {
+            *g_gameRadarHeight = 76.0f;
+            *g_gameRadarWidth = 94.0f;
         }
     }
 }
 
-// 0x000a22a0
+// 0x000a24c0
 void GameRestoreHudDraw()
 {
-    *(DWORD*)0x859520 = g_hookHudScaleX;
-    *(DWORD*)0x859524 = g_hookHudScaleY;
+    if (g_hookHudPrepared == 1)
+    {
+        *(DWORD*)0x859520 = g_hookHudScaleX;
+        *(DWORD*)0x859524 = g_hookHudScaleY;
+        *g_gameRadarHeight = 76.0f;
+        *g_gameRadarWidth = 94.0f;
+        g_hookHudPrepared = 0;
+    }
 }
 
-// 0x000a22c0
+// 0x000a2500
 __declspec(naked) void GameRadarDrawHook()
 {
     __asm pushad
@@ -633,7 +655,7 @@ __declspec(naked) void GameRadarDrawHook()
 }
 
 // Raw GTA entry ABIs: preserve live registers and native CALL/JMP/RET behavior.
-// 0x000a22f0
+// 0x000a2550
 __declspec(naked) void GameCrosshairDrawHook()
 {
     _asm pushad
@@ -649,15 +671,14 @@ __declspec(naked) void GameCrosshairDrawHook()
     _asm pushad
     if (g_hookCameraHudPrepared)
     {
-        *(DWORD*)0x859520 = g_hookHudScaleX;
-        *(DWORD*)0x859524 = g_hookHudScaleY;
+        GameRestoreHudDraw();
         g_hookCameraHudPrepared = 0;
     }
     _asm popad
     _asm ret
 }
 
-// 0x000a2370
+// 0x000a2600
 __declspec(naked) void GamePlayerPosesHook()
 {
     _asm mov edx, 0x563430
@@ -669,7 +690,7 @@ __declspec(naked) void GamePlayerPosesHook()
     _asm ret
 }
 
-// 0x000a23a0
+// 0x000a2630
 __declspec(naked) void GameCameraProcessHook()
 {
     _asm pushad
@@ -680,7 +701,7 @@ __declspec(naked) void GameCameraProcessHook()
     _asm jmp eax
 }
 
-// 0x000a23d0
+// 0x000a2660
 void GameProcessHook()
 {
     if (g_pGame)
@@ -738,7 +759,7 @@ void GameProcessHook()
     }
 }
 
-// 0x000a2530
+// 0x000a27c0
 void GameRunPedControlBackend()
 {
     __try
@@ -773,7 +794,7 @@ void GameRunPedControlBackend()
     }
 }
 
-// 0x000a2630
+// 0x000a28c0
 __declspec(naked) void GameDisablePedControlCalls()
 {
     memset((void*)0x6884c4, 0x90, 6);
@@ -781,7 +802,7 @@ __declspec(naked) void GameDisablePedControlCalls()
     _asm ret
 }
 
-// 0x000a2650
+// 0x000a28e0
 __declspec(naked) void GameRestorePedControlCalls()
 {
     memcpy((void*)0x6884c4, g_hookPedRestoreA, 6);
@@ -789,7 +810,7 @@ __declspec(naked) void GameRestorePedControlCalls()
     _asm ret
 }
 
-// 0x000a2690
+// 0x000a2920
 void GameDisablePedRemoteCall()
 {
     // GTA SA virtual address: five-byte call site; page remains writable.
@@ -797,7 +818,7 @@ void GameDisablePedRemoteCall()
     memset((void*)0x5e92f4, 0x90, 5);
 }
 
-// 0x000a26b0
+// 0x000a2940
 void GameRestorePedRemoteCall()
 {
     // Native restore does not call VirtualProtect or flush the instruction cache.
@@ -805,7 +826,7 @@ void GameRestorePedRemoteCall()
 }
 
 // Raw entry: ECX=GTA ped; the body runs between PUSHAD and POPAD.
-// 0x000a26d0
+// 0x000a2960
 __declspec(naked) void GamePlayerPedProcessControlHook()
 {
     _asm mov g_hookCameraPed, ecx
@@ -891,7 +912,7 @@ __declspec(naked) void GamePlayerPedProcessControlHook()
     _asm ret
 }
 
-// 0x000a29d0
+// 0x000a2c60
 __declspec(naked) void GameCivilianPedProcessControlHook()
 {
     _asm mov g_hookCameraPed, ecx
@@ -927,7 +948,7 @@ __declspec(naked) void GameCivilianPedProcessControlHook()
     _asm ret
 }
 
-// 0x000a2ab0
+// 0x000a2d40
 __declspec(naked) void GameWeaponSkillHook()
 {
     _asm mov g_hookCameraPed, ecx
@@ -957,7 +978,7 @@ __declspec(naked) void GameWeaponSkillHook()
     _asm ret
 }
 
-// 0x000a2b50
+// 0x000a2de0
 __declspec(naked) void GameUseGunSetPedPositionHook()
 {
     _asm mov g_hookPedControlThis, ecx
@@ -1006,7 +1027,7 @@ __declspec(naked) void GameUseGunSetPedPositionHook()
     _asm ret 4
 }
 
-// 0x000a2cd0
+// 0x000a2f60
 __declspec(naked) void GameUseGunProcessPedHook()
 {
     // clang-format off
@@ -1033,7 +1054,7 @@ __declspec(naked) void GameUseGunProcessPedHook()
     // clang-format on
 }
 
-// 0x000a2d30
+// 0x000a2fc0
 __declspec(naked) void GamePlayerOnFootAbortHook()
 {
     _asm mov g_hookPlayerOnFootTask, ecx
@@ -1069,7 +1090,7 @@ __declspec(naked) void GamePlayerOnFootAbortHook()
     _asm ret 0xc
 }
 
-// 0x000a2de0
+// 0x000a3070
 __declspec(naked) void GamePlayerOnFootProcessPedHook()
 {
     _asm mov eax, [esp + 4]
@@ -1100,7 +1121,7 @@ __declspec(naked) void GamePlayerOnFootProcessPedHook()
 // Only bikes have the lean angles.
 #define CONTROL_VEHICLE ((GtaBike*)g_hookControlVehicle)
 
-// 0x000a2e70
+// 0x000a3100
 __declspec(naked) void GameVehicleProcessControlHook()
 {
     // clang-format off
@@ -1290,7 +1311,7 @@ __declspec(naked) void GameVehicleProcessControlHook()
 
 // Original thiscall consumes one stack argument and restores only the status
 // byte it saved, leaving the GTA callee's other results intact.
-// 0x000a33c0
+// 0x000a3650
 __declspec(naked) void GameVehicleAudioHook()
 {
     _asm mov g_hookHornThis, ecx
@@ -1311,7 +1332,7 @@ __declspec(naked) void GameVehicleAudioHook()
     _asm ret 4
 }
 
-// 0x000a3430
+// 0x000a36c0
 BOOL GameNotifyEnterVehicle()
 {
     if (g_pNetGame)
@@ -1347,7 +1368,7 @@ BOOL GameNotifyEnterVehicle()
 }
 
 // Raw GTA task ABI: continuation jumps and original constructor stack words.
-// 0x000a3580
+// 0x000a3820
 __declspec(naked) void GameEnterCarAsDriverHook()
 {
     _asm mov eax, [esp]
@@ -1377,7 +1398,7 @@ __declspec(naked) void GameEnterCarAsDriverHook()
     _asm jmp ebx
 }
 
-// 0x000a35e0
+// 0x000a3880
 __declspec(naked) void GameLeaveCarHook()
 {
     _asm mov ebp, esp
@@ -1421,7 +1442,7 @@ __declspec(naked) void GameLeaveCarHook()
     _asm jmp edx
 }
 
-// 0x000a3780
+// 0x000a3a20
 __declspec(naked) void GameGatedCallHook()
 {
     _asm pushad
@@ -1437,7 +1458,7 @@ __declspec(naked) void GameGatedCallHook()
 }
 
 // The original argument remains on the caller's stack; Get consumes its copy.
-// 0x000a37a0
+// 0x000a3a40
 __declspec(naked) void GameRadarColorHook()
 {
     _asm mov eax, [esp + 4]
@@ -1446,7 +1467,7 @@ __declspec(naked) void GameRadarColorHook()
     _asm ret
 }
 
-// 0x000a37c0
+// 0x000a3a60
 __declspec(naked) void GameCheatHook()
 {
     // clang-format off
@@ -1461,7 +1482,7 @@ __declspec(naked) void GameCheatHook()
     // clang-format on
 }
 
-// 0x000a37e0
+// 0x000a3a80
 __declspec(naked) void GameFarClipHook()
 {
     // clang-format off
@@ -1476,7 +1497,7 @@ __declspec(naked) void GameFarClipHook()
 }
 
 // Native does not return. Preserve its unsigned deadline comparison/wrap behavior.
-// 0x000a3800
+// 0x000a3aa0
 __declspec(naked) void GameQuitHook()
 {
     g_hookQuitDeadline = GetTickCount() + 2000;
@@ -1486,7 +1507,7 @@ __declspec(naked) void GameQuitHook()
     ExitProcess(0);
 }
 
-// 0x000a3840
+// 0x000a3ae0
 WORD GameResolveDamagePlayer(void* entity)
 {
     if (!entity)
@@ -1519,7 +1540,7 @@ WORD GameResolveDamagePlayer(void* entity)
     return result;
 }
 
-// 0x000a38e0
+// 0x000a3b80
 WORD GameResolveDamageActor(void* entity)
 {
     if (!entity)
@@ -1528,7 +1549,7 @@ WORD GameResolveDamageActor(void* entity)
     return actors->Find(entity);
 }
 
-// 0x000a3910
+// 0x000a3bb0
 #pragma inline_depth(0)
 BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
 {
@@ -1588,7 +1609,7 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
 }
 #pragma inline_depth()
 
-// 0x000a3a70
+// 0x000a3d10
 __declspec(naked) void GamePedDamageHook()
 {
     _asm mov eax, fs:[0]
@@ -1613,11 +1634,11 @@ __declspec(naked) void GamePedDamageHook()
 
 // clang-format off
 // Intentional native one-RET callback, not a replacement for an unknown body.
-// 0x000a3ac0
+// 0x000a3d60
 __declspec(naked) void GameEmptyHook() { __asm ret }
 
 // clang-format on
-// 0x000a3ad0
+// 0x000a3d70
 __declspec(naked) void GameLocalWeaponStateHook()
 {
     _asm mov ebx, [esp + 8]
@@ -1634,7 +1655,7 @@ __declspec(naked) void GameLocalWeaponStateHook()
 }
 
 // Preserve the sign bit while replacing the remaining float bits by 1.0f.
-// 0x000a3b00
+// 0x000a3da0
 __declspec(naked) void GameTrainSpeedHook()
 {
     // clang-format off
@@ -1647,7 +1668,7 @@ __declspec(naked) void GameTrainSpeedHook()
 }
 
 // The non-null branch continues after GTA's original PUSH EDI prologue.
-// 0x000a3b20
+// 0x000a3dc0
 __declspec(naked) void GameAnimationNullCheckHook()
 {
     // clang-format off
@@ -1663,7 +1684,7 @@ __declspec(naked) void GameAnimationNullCheckHook()
     // clang-format on
 }
 
-// 0x000a3b40
+// 0x000a3de0
 __declspec(naked) void GameMouseDeviceHook()
 {
     // clang-format off
@@ -1680,7 +1701,7 @@ __declspec(naked) void GameMouseDeviceHook()
     // clang-format on
 }
 
-// 0x000a3b60
+// 0x000a3e00
 __declspec(naked) void GameVirtualCallHook()
 {
     // clang-format off
@@ -1701,7 +1722,7 @@ __declspec(naked) void GameVirtualCallHook()
     // clang-format on
 }
 
-// 0x000a3b90
+// 0x000a3e30
 __declspec(naked) void GamePedRenderHook()
 {
     _asm pushad
@@ -1718,7 +1739,7 @@ __declspec(naked) void GamePedRenderHook()
     _asm ret
 }
 
-// 0x000a3bc0
+// 0x000a3e60
 __declspec(naked) void GamePedSayHook()
 {
     // clang-format off
@@ -1748,7 +1769,7 @@ __declspec(naked) void GamePedSayHook()
     // clang-format on
 }
 
-// 0x000a3c60
+// 0x000a3f00
 __declspec(naked) void GameGangZoneDrawHook()
 {
     _asm pushad
@@ -1758,7 +1779,7 @@ __declspec(naked) void GameGangZoneDrawHook()
     _asm ret
 }
 
-// 0x000a3c80
+// 0x000a3f20
 __declspec(naked) void GameCJWalkHook()
 {
     _asm pushad
@@ -1774,7 +1795,7 @@ __declspec(naked) void GameCJWalkHook()
     _asm ret
 }
 
-// 0x000a3ca0
+// 0x000a3f40
 __declspec(naked) void GamePickupHook()
 {
     _asm mov g_hookPickupBackend, esi
@@ -1788,7 +1809,7 @@ __declspec(naked) void GamePickupHook()
     _asm ret
 }
 
-// 0x000a3ce0
+// 0x000a3f80
 __declspec(naked) void GameProjectileObjectHook()
 {
     _asm mov g_hookRenderEsi, esi
@@ -1814,7 +1835,7 @@ __declspec(naked) void GameProjectileObjectHook()
 }
 
 // EBP is an incoming GTA frame pointer, not a compiler-owned C++ frame.
-// 0x000a3d20
+// 0x000a3fc0
 __declspec(naked) void GameDetonatorProjectilesHook()
 {
     // clang-format off
@@ -1832,7 +1853,7 @@ __declspec(naked) void GameDetonatorProjectilesHook()
     // clang-format on
 }
 
-// 0x000a3d50
+// 0x000a3ff0
 __declspec(naked) void GameTaskNullCheckHook()
 {
     // clang-format off
@@ -1851,7 +1872,7 @@ __declspec(naked) void GameTaskNullCheckHook()
     // clang-format on
 }
 
-// 0x000a3d70
+// 0x000a4010
 __declspec(naked) void GameScriptNullCheckHook()
 {
     // clang-format off
@@ -1868,7 +1889,7 @@ __declspec(naked) void GameScriptNullCheckHook()
     // clang-format on
 }
 
-// 0x000a3d90
+// 0x000a4030
 __declspec(naked) void GameTextGetHook()
 {
     _asm sub esp, 0x20
@@ -1893,7 +1914,7 @@ __declspec(naked) void GameTextGetHook()
     _asm jmp eax
 }
 
-// 0x000a3e40
+// 0x000a40e0
 __declspec(naked) void GameRandomHook()
 {
     // clang-format off
@@ -1906,7 +1927,7 @@ __declspec(naked) void GameRandomHook()
     // clang-format on
 }
 
-// 0x000a3e50
+// 0x000a40f0
 __declspec(naked) void GamePedProcessCollisionHook()
 {
     // clang-format off
@@ -1925,7 +1946,7 @@ __declspec(naked) void GamePedProcessCollisionHook()
     // clang-format on
 }
 
-// 0x000a3e70
+// 0x000a4110
 __declspec(naked) void GameVehicleRemapHook()
 {
     // clang-format off
@@ -1952,7 +1973,7 @@ __declspec(naked) void GameVehicleRemapHook()
 }
 
 // Raw installed callback: EAX returns the preview-ped backing storage.
-// 0x000a3ec0
+// 0x000a4160
 __declspec(naked) void GamePreviewPedHook()
 {
     // clang-format off
@@ -1963,14 +1984,14 @@ __declspec(naked) void GamePreviewPedHook()
     // clang-format on
 }
 
-// 0x000a3ed0
+// 0x000a4170
 void GameSetEightByteName(const char* name)
 {
     memset(g_gameEightByteName, 0, 8);
     strcpy(g_gameEightByteName, name);
 }
 
-// 0x000a3f00
+// 0x000a41a0
 bool GameCopyEightByteName(void* output)
 {
     memset(output, 0, 8);
@@ -1978,7 +1999,7 @@ bool GameCopyEightByteName(void* output)
     return true;
 }
 
-// 0x000a3f30
+// 0x000a41d0
 __declspec(naked) void GameAddAnimationHook()
 {
     _asm mov edx, [esp]
@@ -2007,7 +2028,7 @@ __declspec(naked) void GameAddAnimationHook()
     _asm jmp g_hookAnimationContinueA
 }
 
-// 0x000a3fe0
+// 0x000a4280
 __declspec(naked) void GameBlendAnimationHook()
 {
     _asm mov edx, [esp]
@@ -2039,7 +2060,7 @@ __declspec(naked) void GameBlendAnimationHook()
     _asm jmp g_hookAnimationContinueB
 }
 
-// 0x000a40a0
+// 0x000a4340
 __declspec(naked) void GameBlendHierarchyHook()
 {
     _asm mov edx, [esp]
@@ -2064,7 +2085,7 @@ __declspec(naked) void GameBlendHierarchyHook()
     _asm jmp g_hookBlendHierarchyContinue
 }
 
-// 0x000a4110
+// 0x000a43b0
 __declspec(naked) void GameAddAnimationAndSyncHook()
 {
     _asm mov edx, [esp + 4]
@@ -2082,7 +2103,7 @@ __declspec(naked) void GameAddAnimationAndSyncHook()
     _asm jmp g_hookAnimationSyncContinue
 }
 
-// 0x000a4170
+// 0x000a4410
 __declspec(naked) void GameRecordReturnHook()
 {
     // clang-format off
@@ -2097,7 +2118,7 @@ __declspec(naked) void GameRecordReturnHook()
     // clang-format on
 }
 
-// 0x000a4190
+// 0x000a4430
 __declspec(naked) void GameRasterDestroyHook()
 {
     _asm mov eax, [esp + 4]
@@ -2117,7 +2138,7 @@ __declspec(naked) void GameRasterDestroyHook()
     _asm jmp edx
 }
 
-// 0x000a41d0
+// 0x000a4470
 void* GameGetVehiclePlateTexture()
 {
     if (g_hookCachedBuffer)
@@ -2137,7 +2158,7 @@ void* GameGetVehiclePlateTexture()
 }
 
 // Native leaves the cache published during the hooked raster-destroy call.
-// 0x000a4200
+// 0x000a44a0
 void GameReleaseCachedRasterBuffer()
 {
     DWORD target = 0x7fb060;
@@ -2157,7 +2178,7 @@ void GameReleaseCachedRasterBuffer()
     g_hookCachedBuffer = 0;
 }
 
-// 0x000a4240
+// 0x000a44e0
 void* GameAllocateHookBuffer()
 {
     if (g_gameVersion == 1)
@@ -2180,7 +2201,7 @@ void* GameAllocateHookBuffer()
 }
 
 // Preserve the native sticky allocator selection and four POP EBX operations.
-// 0x000a4280
+// 0x000a4520
 __declspec(naked) void GameRasterCreateHook()
 {
     if (!g_hookCachedBuffer)
@@ -2204,11 +2225,11 @@ __declspec(naked) void GameRasterCreateHook()
 }
 
 // clang-format off
-// 0x000a42c0
+// 0x000a4560
 __declspec(naked) void GameLicensePlateHook() { __asm { mov g_hookSavedEsi,esi
         ret } }
 
-// 0x000a42d0
+// 0x000a4570
 __declspec(naked) void GameObjectRenderHook()
 {
     _asm mov eax, [esp]
@@ -2252,7 +2273,7 @@ __declspec(naked) void GameObjectRenderHook()
     _asm ret
 }
 
-// 0x000a43d0
+// 0x000a4670
 __declspec(naked) void GameOpenDoorHook()
 {
     _asm mov eax, [esp]
@@ -2278,7 +2299,7 @@ __declspec(naked) void GameOpenDoorHook()
     _asm jmp eax
 }
 
-// 0x000a4450
+// 0x000a46f0
 __declspec(naked) void GameVehicleLightsHook()
 {
     _asm mov g_hookLightsVehicle, esi
@@ -2304,7 +2325,7 @@ __declspec(naked) void GameVehicleLightsHook()
     _asm jmp eax
 }
 
-// 0x000a4510
+// 0x000a47b0
 __declspec(naked) void GameAimWeaponCameraHook()
 {
     _asm mov g_hookAimCamera, ecx
@@ -2351,7 +2372,7 @@ __declspec(naked) void GameAimWeaponCameraHook()
     _asm ret 0x10
 }
 
-// 0x000a4680
+// 0x000a4920
 __declspec(naked) void GameStreamingConvertHook()
 {
     // clang-format off
@@ -2371,7 +2392,7 @@ __declspec(naked) void GameStreamingConvertHook()
 }
 
 // Moves players who stand on a vehicle or object along with it.
-// 0x000a46b0
+// 0x000a4950
 __declspec(naked) void GameWorldProcessHook()
 {
     _asm mov edx, 0x5647f0
@@ -2395,7 +2416,7 @@ __declspec(naked) void GameWorldProcessHook()
     _asm ret
 }
 
-// 0x000a4770
+// 0x000a4a10
 __declspec(naked) void GamePlayerCenterHook()
 {
     if (g_pGame && g_pGame->GetPlayerPed() && g_pGame->GetPlayerPed()->IsInVehicle() && g_pGame->GetPlayerPed()->IsPassenger())
@@ -2407,7 +2428,7 @@ __declspec(naked) void GamePlayerCenterHook()
     _asm jmp edx
 }
 
-// 0x000a47d0
+// 0x000a4a70
 __declspec(naked) void GameLoadObjectInstanceHook()
 {
     _asm mov eax, [esp + 4]
@@ -2427,7 +2448,7 @@ __declspec(naked) void GameLoadObjectInstanceHook()
 }
 
 // clang-format on
-// 0x000a4850
+// 0x000a4af0
 __declspec(naked) void GameObjectCreateRwObjectHook()
 {
     _asm mov eax, [esp]
@@ -2444,7 +2465,7 @@ __declspec(naked) void GameObjectCreateRwObjectHook()
     _asm ret
 }
 
-// 0x000a48a0
+// 0x000a4b40
 __declspec(naked) void GameRecordObjectHook()
 {
     // clang-format off
@@ -2460,7 +2481,7 @@ __declspec(naked) void GameRecordObjectHook()
     // clang-format on
 }
 
-// 0x000a48c0
+// 0x000a4b60
 __declspec(naked) void GameObjectDeleteRwObjectHook()
 {
     _asm mov eax, [esp]
@@ -2484,7 +2505,7 @@ __declspec(naked) void GameObjectDeleteRwObjectHook()
     _asm jmp eax
 }
 
-// 0x000a4960
+// 0x000a4c00
 __declspec(naked) void GameFontRenderHook()
 {
     __asm pushad
@@ -2508,7 +2529,7 @@ __declspec(naked) void GameFontRenderHook()
     __asm ret
 }
 
-// 0x000a49d0
+// 0x000a4c70
 __declspec(naked) void GameBreakTowLinkHook()
 {
     _asm mov g_hookTrailerBackend, ecx
@@ -2532,7 +2553,7 @@ __declspec(naked) void GameBreakTowLinkHook()
     _asm jmp eax
 }
 
-// 0x000a4aa0
+// 0x000a4d40
 __declspec(naked) void GameCameraCallHook()
 {
     // clang-format off
@@ -2568,7 +2589,7 @@ __declspec(naked) void GameCameraCallHook()
     // clang-format on
 }
 
-// 0x000a4b20
+// 0x000a4dc0
 __declspec(naked) void GameWeaponFireHook()
 {
     _asm mov ebx, [esp + 4]
@@ -2585,7 +2606,7 @@ __declspec(naked) void GameWeaponFireHook()
     _asm jmp ebx
 }
 
-// 0x000a4b80
+// 0x000a4e20
 __declspec(naked) void GameWeaponFireInstantHitHook()
 {
     _asm mov ebx, [esp + 4]
@@ -2610,7 +2631,7 @@ __declspec(naked) void GameWeaponFireInstantHitHook()
     _asm jmp ebx
 }
 
-// 0x000a4c10
+// 0x000a4eb0
 __declspec(naked) void GameFrameLimiterHook()
 {
     _asm mov eax, dword ptr [esp + 4]
@@ -2625,7 +2646,7 @@ __declspec(naked) void GameFrameLimiterHook()
     _asm ret
 }
 
-// 0x000a4c30
+// 0x000a4ed0
 __declspec(naked) void GameAttachedEntityHook()
 {
     _asm mov g_hookObjectSavedStack, esp
@@ -2646,7 +2667,7 @@ __declspec(naked) void GameAttachedEntityHook()
     _asm ret
 }
 
-// 0x000a4c90
+// 0x000a4f30
 __declspec(naked) void GameMessagesDisplayHook()
 {
     if (g_pGame->IsMenuVisible())
@@ -2657,7 +2678,7 @@ __declspec(naked) void GameMessagesDisplayHook()
     _asm jmp edx
 }
 
-// 0x000a4cb0
+// 0x000a4f50
 __declspec(naked) void GamePassThroughHook()
 {
     // clang-format off
@@ -2670,7 +2691,7 @@ __declspec(naked) void GamePassThroughHook()
     // clang-format on
 }
 
-// 0x000a4cc0
+// 0x000a4f60
 __declspec(naked) void GameEntityVisibilityHook()
 {
     _asm mov eax, [esp + 4]
@@ -2705,7 +2726,7 @@ __declspec(naked) void GameEntityVisibilityHook()
     _asm ret
 }
 
-// 0x000a4df0
+// 0x000a5090
 __declspec(naked) void GameRenderEverythingHook()
 {
     _asm mov eax, 0x553aa0
@@ -2721,7 +2742,7 @@ __declspec(naked) void GameRenderEverythingHook()
     _asm ret
 }
 
-// 0x000a4e30
+// 0x000a50d0
 __declspec(naked) void GameRenderFadingEntitiesHook()
 {
     _asm mov eax, 0x5531e0
@@ -2737,7 +2758,7 @@ __declspec(naked) void GameRenderFadingEntitiesHook()
     _asm ret
 }
 
-// 0x000a4e70
+// 0x000a5110
 __declspec(naked) void GameAddEntityToRenderListHook()
 {
     _asm push esi
@@ -2771,7 +2792,7 @@ __declspec(naked) void GameAddEntityToRenderListHook()
     _asm jmp edx
 }
 
-// 0x000a4fa0
+// 0x000a5240
 BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
 {
     (void)unused;
@@ -2798,7 +2819,7 @@ BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
     return FALSE;
 }
 
-// 0x000a5090
+// 0x000a5330
 __declspec(naked) void GameVehicleDamageHook()
 {
     // clang-format off
@@ -2840,7 +2861,7 @@ __declspec(naked) void GameVehicleDamageHook()
     // clang-format on
 }
 
-// 0x000a5100
+// 0x000a53a0
 __declspec(naked) void GameDamageAffectsPedHook()
 {
     _asm mov g_hookPedQueryThis, ecx
@@ -2862,7 +2883,7 @@ __declspec(naked) void GameDamageAffectsPedHook()
     _asm jmp eax
 }
 
-// 0x000a5150
+// 0x000a53f0
 __declspec(naked) void GameNullArgumentHook()
 {
     // clang-format off
@@ -2876,14 +2897,14 @@ __declspec(naked) void GameNullArgumentHook()
     // clang-format on
 }
 
-// 0x000a5160
+// 0x000a5400
 // Not called.
 int GameReturnTwoHook()
 {
     return 2;
 }
 
-// 0x000a5170
+// 0x000a5410
 void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target, const CVector* collision, void** entity)
 {
     (void)target;
@@ -2919,7 +2940,7 @@ void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target,
     g_pGame->GetPlayerPed()->SetBulletData(&g_hookBulletHitData);
 }
 
-// 0x000a5290
+// 0x000a5530
 __declspec(naked) void GameClearWeaponTargetHook()
 {
     _asm mov g_hookTargetingPed, ecx
@@ -2938,7 +2959,7 @@ __declspec(naked) void GameClearWeaponTargetHook()
     _asm ret
 }
 
-// 0x000a52d0
+// 0x000a5570
 __declspec(naked) void GameUpdateAimCoordsHook()
 {
     // clang-format off
@@ -2960,14 +2981,14 @@ __declspec(naked) void GameUpdateAimCoordsHook()
     // clang-format on
 }
 
-// 0x000a5350
+// 0x000a55f0
 // Not called.
 int GameReturnZeroHook()
 {
     return 0;
 }
 
-// 0x000a5360
+// 0x000a5600
 DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
                                  DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
 {
@@ -3011,7 +3032,7 @@ DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* c
     return g_hookShotLineResult;
 }
 
-// 0x000a5540
+// 0x000a57e0
 __declspec(naked) void GameFireInstantHitHook()
 {
     _asm mov eax, [esp + 4]
@@ -3046,7 +3067,7 @@ __declspec(naked) void GameFireInstantHitHook()
     _asm ret 0x20
 }
 
-// 0x000a5600
+// 0x000a58a0
 __declspec(naked) void GameFireSniperHook()
 {
     _asm mov eax, [esp + 4]
@@ -3063,7 +3084,7 @@ __declspec(naked) void GameFireSniperHook()
     _asm ret 0xc
 }
 
-// 0x000a5650
+// 0x000a58f0
 __declspec(naked) void GameAddBulletHook()
 {
     // clang-format off
@@ -3098,7 +3119,7 @@ __declspec(naked) void GameAddBulletHook()
     // clang-format on
 }
 
-// 0x000a56b0
+// 0x000a5950
 BYTE __cdecl GameCollisionShapesHook(GameEntityCollisionShape* first, GameEntityCollisionShape* second)
 {
     g_hookCollisionFirst = *first;
@@ -3135,7 +3156,7 @@ BYTE __cdecl GameCollisionShapesHook(GameEntityCollisionShape* first, GameEntity
     return g_hookCollisionResult;
 }
 
-// 0x000a5820
+// 0x000a5ac0
 __declspec(naked) void GameVehicleCollisionHook()
 {
     _asm pushad
@@ -3150,7 +3171,7 @@ __declspec(naked) void GameVehicleCollisionHook()
     _asm jmp eax
 }
 
-// 0x000a5850
+// 0x000a5af0
 __declspec(naked) void GameAttachedEntityCheckHook()
 {
     // clang-format off
@@ -3169,7 +3190,7 @@ __declspec(naked) void GameAttachedEntityCheckHook()
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
-// 0x000a5870
+// 0x000a5b10
 __declspec(naked) void GameAutomobileCollisionHook()
 {
     _asm mov g_hookContactThis, ecx
@@ -3190,7 +3211,7 @@ __declspec(naked) void GameAutomobileCollisionHook()
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
-// 0x000a5910
+// 0x000a5bb0
 __declspec(naked) void GameBikeCollisionHook()
 {
     _asm mov g_hookContactThis, ecx
@@ -3211,7 +3232,7 @@ __declspec(naked) void GameBikeCollisionHook()
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
-// 0x000a59b0
+// 0x000a5c50
 __declspec(naked) void GameMonsterTruckCollisionHook()
 {
     _asm mov g_hookContactThis, ecx
@@ -3232,7 +3253,7 @@ __declspec(naked) void GameMonsterTruckCollisionHook()
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
-// 0x000a5a50
+// 0x000a5cf0
 __declspec(naked) void GameBoatCollisionHook()
 {
     _asm mov g_hookContactThis, ecx
@@ -3253,7 +3274,7 @@ __declspec(naked) void GameBoatCollisionHook()
 }
 
 // Raw siren query returns AL. The one-shot path deliberately leaves upper EAX.
-// 0x000a5af0
+// 0x000a5d90
 __declspec(naked) void GameUsesSirenHook()
 {
     if (g_hookSirenOnce)
@@ -3281,7 +3302,7 @@ __declspec(naked) void GameUsesSirenHook()
     _asm ret
 }
 
-// 0x000a5b80
+// 0x000a5e20
 // Not called.
 __declspec(naked) void GameForwardCallHook()
 {
@@ -3292,7 +3313,7 @@ __declspec(naked) void GameForwardCallHook()
     // clang-format on
 }
 
-// 0x000a5b90
+// 0x000a5e30
 __declspec(naked) void GameAudioStateHook()
 {
     // clang-format off
@@ -3316,7 +3337,7 @@ __declspec(naked) void GameAudioStateHook()
     // clang-format on
 }
 
-// 0x000a5bf0
+// 0x000a5e90
 __declspec(naked) void GameRequestModelHook()
 {
     // clang-format off
@@ -3336,7 +3357,7 @@ __declspec(naked) void GameRequestModelHook()
     // clang-format on
 }
 
-// 0x000a5c10
+// 0x000a5eb0
 DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD count, void* arg2)
 {
     DWORD result = 0;
@@ -3369,7 +3390,7 @@ DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD count, void* arg2)
     return result;
 }
 
-// 0x000a5c90
+// 0x000a5f30
 DWORD __cdecl GameDataReadHook(void* arg0, DWORD count, void* arg2)
 {
     DWORD result = 0;
@@ -3403,11 +3424,15 @@ DWORD __cdecl GameDataReadHook(void* arg0, DWORD count, void* arg2)
 
 // Continue into GTA after its 44-byte local-frame allocation, forwarding the
 // observed argument-byte override rather than translating this into a C++ call.
-// 0x000a5d20
+// 0x000a5fc0
 __declspec(naked) void GameVerticalLineHook()
 {
     // clang-format off
-    __asm { mov eax,[esp+0x14]
+    __asm { mov eax,[esp]
+        mov g_hookVerticalLineReturn,eax
+        cmp eax,0x59e8f9
+        je original
+        mov eax,[esp+0x14]
         test eax,eax
         jz original
         mov byte ptr [esp+0x20],1
@@ -3418,8 +3443,18 @@ __declspec(naked) void GameVerticalLineHook()
     // clang-format on
 }
 
+// 0x000a5ff0
+__declspec(naked) void GameInitializePoolsHook()
+{
+    // clang-format off
+    __asm { mov edx,0x550f10
+        call edx
+        ret }
+    // clang-format on
+}
+
 // Jump stubs of hooks the DLL no longer installs; no code reads them.
-// 0x000a5d40
+// 0x000a6000
 void GameWriteProtectedDword(DWORD address, DWORD value)
 {
     BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
@@ -3429,7 +3464,7 @@ void GameWriteProtectedDword(DWORD address, DWORD value)
     protect((void*)address, 4, oldProtection, &ignoredProtection);
 }
 
-// 0x000a5d80
+// 0x000a6040
 void GameInstallHook(DWORD address, DWORD function, DWORD storage, const BYTE* jumpCode, int size)
 {
     DWORD oldProtect, ignored;
@@ -3442,7 +3477,7 @@ void GameInstallHook(DWORD address, DWORD function, DWORD storage, const BYTE* j
 }
 
 // Opcode byte is passed through without restricting it to CALL/JMP.
-// 0x000a5df0
+// 0x000a60b0
 // inline: patches.cpp expands the same definition (one COMDAT body)
 inline void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE opcode)
 {
@@ -3454,7 +3489,7 @@ inline void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE o
     protect((void*)address, 5, oldProtection, &ignoredProtection);
 }
 
-// 0x000a5e30
+// 0x000a60f0
 void GamePrepareHooks()
 {
     UnFuck((void*)0x53eb13, 4);
@@ -3472,7 +3507,7 @@ void GamePrepareHooks()
     return;
 }
 
-// 0x000a6020
+// 0x000a62e0
 void GameInstallHooks()
 {
     GamePrepareHooks();
@@ -3567,13 +3602,13 @@ void GameInstallHooks()
     return;
 }
 
-// 0x000a6d30
+// 0x000a6ff0
 void GameInstallModelInfoHook()
 {
     GameInstallHook(0x4087ea, (DWORD)GameRequestModelHook, 0x4087d7, g_gameCustomModelHookJump, 6);
 }
 
-// 0x000a6d50
+// 0x000a7010
 void GameInstallShotHooks()
 {
     GameWriteProtectedRelativeBranch(0x742495, (DWORD)GameFireInstantHitHook, 0xe8);
@@ -3586,7 +3621,7 @@ void GameInstallShotHooks()
     GameWriteProtectedRelativeBranch(0x73ac4b, (DWORD)GameAddBulletHook, 0xe8);
 }
 
-// 0x000a6f00
+// 0x000a71c0
 void GameInstallVehicleDamageFilter()
 {
     GameWriteProtectedRelativeBranch(0x6d7c90, (DWORD)GameVehicleDamageHook, 0xe9);

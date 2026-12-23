@@ -5,31 +5,31 @@
 #include "game/util.h"
 #include "main.h"
 #include <string.h>
-// 0x0011e2d0
+// 0x000ec2a8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorKillCommand = {0x321, "i"}
 ;
-// 0x0011e294
+// 0x000ec26c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorImmunityCommand = {0x2ab, "iiiiii"}
 ;
-// 0x0011e2e4
+// 0x000ec2bc
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorAnimationCommand = {0x812, "issfiiiii"}
 ;
-// 0x00181e5c
+// 0x00143fcc
 __declspec(selectany) void* g_actorTaskBackend;
-// 0x0011e280
+// 0x000ec258
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorCreateCommand = {0x9a, "iifffv"}
 ;
-// 0x0011e2bc
+// 0x000ec294
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorHeadingCommand = {0x173, "if"}
 ;
-// 0x0011e2a8
+// 0x000ec280
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorConfigurationCommand = {0x446, "ii"}
 ;
-// 0x0011e2f8
+// 0x000ec2d0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_actorTaskFlagsCommand = {0x60b, "ii"}
 ;
 
-// 0x0009bd30
+// 0x0009c2b0
 CActor::CActor(int model, float x, float y, float z, float heading)
 {
     m_pGamePed = 0;
@@ -58,7 +58,7 @@ CActor::CActor(int model, float x, float y, float z, float heading)
     Scripting::ProcessCommand(&g_actorTaskFlagsCommand, m_nHandle, 0x10006);
 }
 
-// 0x0009be80
+// 0x0009c400
 void CActor::Destroy()
 {
     void* saved = m_pGamePed;
@@ -79,7 +79,7 @@ void CActor::Destroy()
     m_pGameEntity = 0;
 }
 
-// 0x0009bee0
+// 0x0009c460
 void CActor::PerformAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time)
 {
     int attempts = 0;
@@ -104,7 +104,7 @@ void CActor::PerformAnimation(const char* name, const char* library, float speed
     Scripting::ProcessCommand(&g_actorAnimationCommand, m_nHandle, name, library, (double)speed, loop, lockX, lockY, freeze, time);
 }
 
-// 0x0009bfb0
+// 0x0009c530
 DWORD GameClearActorTasks()
 {
     // GTA SA virtual address: task clearing backend, thiscall with argument1.
@@ -120,7 +120,7 @@ DWORD GameClearActorTasks()
     return 1;
 }
 
-// 0x0009bfd0
+// 0x0009c550
 void CActor::ClearTasks()
 {
     g_actorTaskBackend = m_pGamePed;
@@ -128,7 +128,7 @@ void CActor::ClearTasks()
         GameClearActorTasks();
 }
 
-// 0x0009bff0
+// 0x0009c570
 void CActor::SetRotation(float heading)
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
@@ -137,7 +137,7 @@ void CActor::SetRotation(float heading)
     m_pGamePed->targetRotation = radians;
 }
 
-// 0x0009c030
+// 0x0009c5b0
 float CActor::GetHealth()
 {
     if (!m_pGamePed)
@@ -145,7 +145,7 @@ float CActor::GetHealth()
     return m_pGamePed->health;
 }
 
-// 0x0009c050
+// 0x0009c5d0
 void CActor::SetHealth(float health)
 {
     if (!m_pGamePed)
@@ -155,7 +155,7 @@ void CActor::SetHealth(float health)
         Scripting::ProcessCommand(&g_actorKillCommand, m_nHandle);
 }
 
-// 0x0009c090
+// 0x0009c610
 float CActor::GetArmour()
 {
     if (!m_pGamePed)
@@ -163,14 +163,14 @@ float CActor::GetArmour()
     return m_pGamePed->armour;
 }
 
-// 0x0009c0b0
+// 0x0009c630
 void CActor::SetArmour(float armour)
 {
     if (m_pGamePed)
         memcpy(&m_pGamePed->armour, &armour, 4);
 }
 
-// 0x0009c0d0
+// 0x0009c650
 DWORD CActor::GetBackendFlags()
 {
     if (!m_pGamePed)
@@ -178,33 +178,33 @@ DWORD CActor::GetBackendFlags()
     return m_pGamePed->pedFlags;
 }
 
-// 0x0009c0e0
+// 0x0009c660
 void CActor::SetBackendFlags(DWORD flags)
 {
     if (m_pGamePed)
         m_pGamePed->pedFlags = flags;
 }
 
-// 0x0009c100
+// 0x0009c680
 BOOL CActor::IsDead()
 {
     return !m_pGamePed || !(m_pGamePed->health > 0.0f);
 }
 
-// 0x0009c130
+// 0x0009c6b0
 BYTE CActor::GetBackendByte530()
 {
     return (BYTE)m_pGamePed->state;
 }
 
-// 0x0009c140
+// 0x0009c6c0
 void CActor::SetBackendByte530(BYTE value)
 {
     if (m_pGamePed)
         m_pGamePed->state = value;
 }
 
-// 0x0009c160
+// 0x0009c6e0
 DWORD CActor::HasBackendFlag100()
 {
     if (!m_pGamePed)
@@ -212,7 +212,7 @@ DWORD CActor::HasBackendFlag100()
     return (m_pGamePed->pedFlags >> 8) & 1;
 }
 
-// 0x0009c180
+// 0x0009c700
 void CActor::SetInvulnerable(BYTE enabled)
 {
     if (!m_pGamePed)
@@ -224,8 +224,8 @@ void CActor::SetInvulnerable(BYTE enabled)
         Scripting::ProcessCommand(&g_actorImmunityCommand, m_nHandle, 0, 0, 0, 1, 0);
 }
 
-// 0x0009c1d0
-// 0x0009c220 scalar deleting destructor
+// 0x0009c750
+// 0x0009c7a0 scalar deleting destructor
 CActor::~CActor()
 {
     Destroy();

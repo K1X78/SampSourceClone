@@ -1,6 +1,6 @@
 #include "game/font.h"
 
-// 0x0009fc80
+// 0x0009fe40
 void Font_PrintString(float x, float y, char* text)
 {
     _asm push text
@@ -13,7 +13,7 @@ void Font_PrintString(float x, float y, char* text)
     _asm pop eax
 }
 
-// 0x0009fca0
+// 0x0009fe60
 __declspec(naked) void Font_SetColor(DWORD color)
 {
     // clang-format off
@@ -22,7 +22,7 @@ __declspec(naked) void Font_SetColor(DWORD color)
     // clang-format on
 }
 
-// 0x0009fcb0
+// 0x0009fe70
 __declspec(naked) void Font_SetDropColor(DWORD color)
 {
     // clang-format off
@@ -31,7 +31,7 @@ __declspec(naked) void Font_SetDropColor(DWORD color)
     // clang-format on
 }
 
-// 0x0009fcc0
+// 0x0009fe80
 __declspec(naked) void Font_SetOutline(int outline)
 {
     // clang-format off
@@ -40,7 +40,7 @@ __declspec(naked) void Font_SetOutline(int outline)
     // clang-format on
 }
 
-// 0x0009fcd0
+// 0x0009fe90
 __declspec(naked) void Font_Unk12(int value)
 {
     // clang-format off
@@ -49,7 +49,7 @@ __declspec(naked) void Font_Unk12(int value)
     // clang-format on
 }
 
-// 0x0009fce0
+// 0x0009fea0
 __declspec(naked) void Font_SetScale(float x, float y)
 {
     // clang-format off
@@ -58,7 +58,7 @@ __declspec(naked) void Font_SetScale(float x, float y)
     // clang-format on
 }
 
-// 0x0009fcf0
+// 0x0009feb0
 __declspec(naked) void Font_SetJustify(int justify)
 {
     // clang-format off
@@ -67,7 +67,7 @@ __declspec(naked) void Font_SetJustify(int justify)
     // clang-format on
 }
 
-// 0x0009fd00
+// 0x0009fec0
 __declspec(naked) void Font_SetFontStyle(int style)
 {
     // clang-format off
@@ -76,7 +76,7 @@ __declspec(naked) void Font_SetFontStyle(int style)
     // clang-format on
 }
 
-// 0x0009fd10
+// 0x0009fed0
 __declspec(naked) void Font_SetProportional(int proportional)
 {
     // clang-format off
@@ -85,7 +85,7 @@ __declspec(naked) void Font_SetProportional(int proportional)
     // clang-format on
 }
 
-// 0x0009fd20
+// 0x0009fee0
 __declspec(naked) void Font_SetRightJustifyWrap(float wrap)
 {
     // clang-format off
@@ -94,7 +94,7 @@ __declspec(naked) void Font_SetRightJustifyWrap(float wrap)
     // clang-format on
 }
 
-// 0x0009fd30
+// 0x0009fef0
 __declspec(naked) void Font_UseBox(int use, int unknown)
 {
     // clang-format off
@@ -103,7 +103,7 @@ __declspec(naked) void Font_UseBox(int use, int unknown)
     // clang-format on
 }
 
-// 0x0009fd40
+// 0x0009ff00
 __declspec(naked) void Font_UseBoxColor(DWORD color)
 {
     // clang-format off
@@ -112,7 +112,7 @@ __declspec(naked) void Font_UseBoxColor(DWORD color)
     // clang-format on
 }
 
-// 0x0009fd50
+// 0x0009ff10
 __declspec(naked) void Font_SetLineWidth(float width)
 {
     // clang-format off
@@ -121,7 +121,7 @@ __declspec(naked) void Font_SetLineWidth(float width)
     // clang-format on
 }
 
-// 0x0009fd60
+// 0x0009ff20
 __declspec(naked) void Font_SetLineHeight(float height)
 {
     // clang-format off
@@ -130,7 +130,7 @@ __declspec(naked) void Font_SetLineHeight(float height)
     // clang-format on
 }
 
-// 0x0009fd70
+// 0x0009ff30
 __declspec(naked) void Font_SetShadow(int shadow)
 {
     // clang-format off
@@ -140,13 +140,13 @@ __declspec(naked) void Font_SetShadow(int shadow)
 }
 
  // Native returns this GTA address without calling it.
-// 0x0009fd80
+// 0x0009ff40
 DWORD Font_UnkConv(char* text, int a, int b, int c, int d, int e, int f, char* output)
 {
     return 0x69de90;
 }
 
-// 0x0009fd90
+// 0x0009ff50
 __declspec(naked) void Font_UnkConv2(char* text){
     // clang-format off
     __asm mov eax,0x69e160 // GTA SA virtual address.

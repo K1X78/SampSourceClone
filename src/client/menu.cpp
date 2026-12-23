@@ -2,47 +2,46 @@
 #include "game/scripting.h"
 #include <string.h>
 #include "game/game.h"
-// 0x0013c0c8
-extern char g_menuItemKeys[24][32];
-// 0x0011ecf4
+// 0x000fe0c8
+extern char g_menuItemKeys[24][MAX_MENU_TEXT + 1];
+// 0x000ecbfc
 extern __declspec(selectany) const char g_menuDummy[6] = "DUMMY";
-// 0x0011ecfc
+// 0x000ecc04
 extern __declspec(selectany) const char g_menuHeaderKey1[] = "SAMPRW2";
-// 0x0011ed04
+// 0x000ecc0c
 extern __declspec(selectany) const char g_menuHeaderKey0[] = "SAMPRW1";
-// 0x0011ed0c
+// 0x000ecc14
 extern __declspec(selectany) const char g_menuTitleKey[] = "SAMPHED";
-// 0x0011ec7c
+// 0x000ecb84
 extern __declspec(selectany) const Scripting::OpcodeInfo g_menuHideCommand = {0x8da, "i"}
 ;
-// 0x0011ec90
+// 0x000ecb98
 extern __declspec(selectany) const Scripting::OpcodeInfo g_menuCreateCommand = {0x8d4, "sfffiiiiv"}
 ;
-// 0x0011eca4
+// 0x000ecbac
 extern __declspec(selectany) const Scripting::OpcodeInfo g_menuItemsCommand = {0x8db, "iisssssssssssss"}
 ;
-// 0x0011ecb8
+// 0x000ecbc0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_menuWidthCommand = {0x9db, "iii"}
 ;
-// 0x0011eccc
+// 0x000ecbd4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_menuRowCommand = {0x8d9, "iii"}
 ;
-// 0x0011ece0
+// 0x000ecbe8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_menuSelectionCommand = {0x8d7, "iv"}
 ;
 
-// 0x000a7160
-CMenu::CMenu(const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
+// 0x000a7420
+CMenu::CMenu(float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
     for (int row = 0; row < 12; ++row)
     {
-        items[row][0][0] = 0;
-        items[row][1][0] = 0;
+        memset(items[row][0], 0, sizeof(items[row][0]));
+        memset(items[row][1], 0, sizeof(items[row][1]));
     }
-    this->title[0] = 0;
-    columnTitles[0][0] = 0;
-    columnTitles[1][0] = 0;
-    strcpy(this->title, title);
+    memset(columnTitles[0], 0, sizeof(columnTitles[0]));
+    memset(columnTitles[1], 0, sizeof(columnTitles[1]));
+    memset(title, 0, sizeof(title));
     memcpy(&this->x, &x, 4);
     memcpy(&this->y, &y, 4);
     memcpy(&widths[0], &width1, 4);
@@ -52,50 +51,71 @@ CMenu::CMenu(const char* title, float x, float y, BYTE columns, float width1, fl
     handle = 0;
 }
 
-// 0x000a7200
+// 0x000a7530
+void CMenu::SetTitle(const char* text)
+{
+    if (strlen(text) > MAX_MENU_TEXT)
+        return;
+    memset(title, 0, sizeof(title));
+    strcpy(title, text);
+}
+
+// 0x000a7580
 void CMenu::AddItem(BYTE column, BYTE row, const char* text)
 {
-    strcpy(items[row][column], text);
+    if (strlen(text) > MAX_MENU_TEXT)
+        return;
+    if (column < 2 && row < 12)
+    {
+        memset(items[row][column], 0, sizeof(items[row][column]));
+        strcpy(items[row][column], text);
+    }
 }
 
-// 0x000a7230
+// 0x000a7600
 void CMenu::SetColumnTitle(BYTE column, const char* text)
 {
-    strcpy(columnTitles[column], text);
+    if (strlen(text) > MAX_MENU_TEXT)
+        return;
+    if (column < 2)
+    {
+        memset(columnTitles[column], 0, sizeof(columnTitles[column]));
+        strcpy(columnTitles[column], text);
+    }
 }
 
-// 0x000a7260
+// 0x000a7670
 void CMenu::Hide()
 {
     Scripting::ProcessCommand(&g_menuHideCommand, handle);
 }
 
-// 0x000a7280
+// 0x000a7690
 char* CMenu::GetItem(BYTE column, BYTE row)
 {
     return items[row][column];
 }
 
-// 0x000a72a0
+// 0x000a76b0
 char* CMenu::GetTitle()
 {
     return title;
 }
 
-// 0x000a72b0
+// 0x000a76c0
 char* CMenu::GetColumnTitle(BYTE column)
 {
     return columnTitles[column];
 }
 
-// 0x000a72d0
+// 0x000a76e0
 const char* CMenu::MS(BYTE row, BYTE column)
 {
     int index = column + row * 2;
-    return ((char*)items)[index * 32] ? ((const char*)g_menuItemKeys) + index * 32 : g_menuDummy;
+    return ((char*)items)[index * (MAX_MENU_TEXT + 1)] ? ((const char*)g_menuItemKeys) + index * (MAX_MENU_TEXT + 1) : g_menuDummy;
 }
 
-// 0x000a7300
+// 0x000a7710
 BYTE CMenu::GetActiveRow()
 {
     if (!interaction.enabled)
@@ -105,7 +125,7 @@ BYTE CMenu::GetActiveRow()
     return (BYTE)row;
 }
 
-// 0x000a7330
+// 0x000a7740
 void CMenu::Show()
 {
     Scripting::ProcessCommand(&g_menuCreateCommand, title[0] ? g_menuTitleKey : g_menuDummy, (double)x, (double)y,

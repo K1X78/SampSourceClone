@@ -78,7 +78,7 @@ void* UpdateNetworkLoop( void* arguments );
 #endif
 
 
-// 0x00037d60
+// 0x000382a0
 int PlayerIDAndIndexComp( const PlayerID &key, const PlayerIDAndIndex &data )
 {
 	if (key < data.playerId)
@@ -282,7 +282,7 @@ static const int MAX_OFFLINE_DATA_LENGTH=400; // I set this because I limit ID_C
 //#define _TEST_AES
 
 
-// 0x00037d90
+// 0x000382d0
 Packet *AllocPacket(unsigned dataSize)
 {
 	Packet *p = (Packet *)malloc(sizeof(Packet)+dataSize);
@@ -293,7 +293,7 @@ Packet *AllocPacket(unsigned dataSize)
 }
 
 
-// 0x00037db0
+// 0x000382f0
 Packet *AllocPacket(unsigned dataSize, unsigned char *data)
 {
 	// for samp compatibility: 0x0044fd70 clears the fields and adopts the
@@ -315,7 +315,7 @@ Packet *AllocPacket(unsigned dataSize, unsigned char *data)
 // Constructor
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003d910
+// 0x0003de50
 RakPeer::RakPeer()
 {
 	StringCompressor::AddReference();
@@ -364,9 +364,9 @@ RakPeer::RakPeer()
 // Destructor
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00040950
+// 0x00040e90
 
-// 0x00042240
+// 0x00042780
 RakPeer::~RakPeer()
 {
 //	unsigned i;
@@ -398,7 +398,7 @@ RakPeer::~RakPeer()
 // False on failure (can't create socket or thread), true on success.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00042260
+// 0x000427a0
 bool RakPeer::Initialize( unsigned short maxConnections, unsigned short localPort, int _threadSleepTimer, const char *forceHostAddress )
 {
 	if (IsActive())
@@ -586,7 +586,7 @@ bool RakPeer::Initialize( unsigned short maxConnections, unsigned short localPor
 // If the private keys are 0, then a new key will be generated when this function is called
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00042500
+// 0x00042a40
 void RakPeer::InitializeSecurity(const char *pubKeyE, const char *pubKeyN, const char *privKeyP, const char *privKeyQ )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -648,7 +648,7 @@ void RakPeer::InitializeSecurity(const char *pubKeyE, const char *pubKeyN, const
 // Disables all security.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00037ec0
+// 0x00038400
 void RakPeer::DisableSecurity( void )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -669,7 +669,7 @@ void RakPeer::DisableSecurity( void )
 // numberAllowed - Maximum number of incoming connections allowed.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00037ed0
+// 0x00038410
 void RakPeer::SetMaximumIncomingConnections( unsigned short numberAllowed )
 {
 	maximumIncomingConnections = numberAllowed;
@@ -680,7 +680,7 @@ void RakPeer::SetMaximumIncomingConnections( unsigned short numberAllowed )
 // Returns the maximum number of incoming connections, which is always <= maxConnections
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00037ee0
+// 0x00038420
 unsigned short RakPeer::GetMaximumIncomingConnections( void ) const
 {
 	return maximumIncomingConnections;
@@ -697,7 +697,7 @@ unsigned short RakPeer::GetMaximumIncomingConnections( void ) const
 // passwordDataLength: The length in bytes of passwordData
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00037ef0
+// 0x00038430
 void RakPeer::SetIncomingPassword( const char* passwordData, int passwordDataLength )
 {
 	//if (passwordDataLength > MAX_OFFLINE_DATA_LENGTH)
@@ -718,7 +718,7 @@ void RakPeer::SetIncomingPassword( const char* passwordData, int passwordDataLen
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00037f40
+// 0x00038480
 void RakPeer::GetIncomingPassword( char* passwordData, int *passwordDataLength  )
 {
 	if (passwordData==0)
@@ -752,7 +752,7 @@ void RakPeer::GetIncomingPassword( char* passwordData, int *passwordDataLength  
 // Returns:
 // True on successful initiation. False on incorrect parameters, internal error, or too many existing peers
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x00040010
+// 0x00040550
 
 bool RakPeer::Connect( const char* host, unsigned short remotePort, char* passwordData, int passwordDataLength )
 {
@@ -807,7 +807,7 @@ bool RakPeer::Connect( const char* host, unsigned short remotePort, char* passwo
 // Stops the network threads and close all connections.  Multiple calls are ok.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000400e0
+// 0x00040620
 void RakPeer::Disconnect( unsigned int blockDuration, unsigned char orderingChannel )
 {
 	unsigned i,j;
@@ -950,7 +950,7 @@ void RakPeer::Disconnect( unsigned int blockDuration, unsigned char orderingChan
 // Returns true if the network threads are running
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003db00
+// 0x0003e040
 inline bool RakPeer::IsActive( void ) const
 {
 	return endThreads == false;
@@ -966,7 +966,7 @@ inline bool RakPeer::IsActive( void ) const
 // numberOfSystems (int, out): As input, the size of remoteSystems array.  As output, the number of elements put into the array
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00037f90
+// 0x000384d0
 bool RakPeer::GetConnectionList( PlayerID *remoteSystems, unsigned short *numberOfSystems ) const
 {
 	int count, index;
@@ -1025,7 +1025,7 @@ bool RakPeer::GetConnectionList( PlayerID *remoteSystems, unsigned short *number
 // False if we are not connected to the specified recipient.  True otherwise
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003bd80
+// 0x0003c2c0
 bool RakPeer::Send( const char *data, const int length, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast )
 {
 #ifdef _DEBUG
@@ -1054,7 +1054,7 @@ bool RakPeer::Send( const char *data, const int length, PacketPriority priority,
 }
 
 
-// 0x0003be90
+// 0x0003c3d0
 bool RakPeer::Send( RakNet::BitStream * bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast )
 {
 #ifdef _DEBUG
@@ -1095,7 +1095,7 @@ bool RakPeer::Send( RakNet::BitStream * bitStream, PacketPriority priority, Pack
 // This also updates all memory blocks associated with synchronized memory and distributed objects
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00040a90
+// 0x00040fd0
 Packet* RakPeer::Receive( void )
 {
 	Packet *packet = ReceiveIgnoreRPC();
@@ -1120,7 +1120,7 @@ Packet* RakPeer::Receive( void )
 #pragma warning( disable : 4701 ) // warning C4701: local variable <variable name> may be used without having been initialized
 #endif
 
-// 0x00040350
+// 0x00040890
 Packet* RakPeer::ReceiveIgnoreRPC( void )
 {
 	if ( !( IsActive() ) )
@@ -1220,7 +1220,7 @@ Packet* RakPeer::ReceiveIgnoreRPC( void )
 // Call this to deallocate a packet returned by Receive, in the same order returned to you from Receive
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038070
+// 0x000385b0
 void RakPeer::DeallocatePacket( Packet *packet )
 {
 	if ( packet == 0 )
@@ -1258,7 +1258,7 @@ unsigned short RakPeer::GetMaximumNumberOfPeers( void ) const
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // for samp compatibility
 
-// 0x000380b0
+// 0x000385f0
 void RakPeer::RegisterAsRemoteProcedureCall( int* uniqueID, void ( *functionPointer ) ( RPCParameters *rpcParms ) )
 {
 	if ( uniqueID == 0 || *((char*)uniqueID) == 0 || functionPointer == 0 )
@@ -1269,7 +1269,7 @@ void RakPeer::RegisterAsRemoteProcedureCall( int* uniqueID, void ( *functionPoin
 
 // for samp compatibility
 
-// 0x000380e0
+// 0x00038620
 void RakPeer::RegisterClassMemberRPC( int* uniqueID, void *functionPointer )
 {
 	if ( uniqueID == 0 || *((char*)uniqueID) == 0 || functionPointer == 0 )
@@ -1288,7 +1288,7 @@ void RakPeer::RegisterClassMemberRPC( int* uniqueID, void *functionPointer )
 // passed to RegisterAsRemoteProcedureCall
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // for samp compatibility
-// 0x00038110
+// 0x00038650
 void RakPeer::UnregisterAsRemoteProcedureCall( int* uniqueID )
 {
 	// for samp compatibility: no-op
@@ -1317,7 +1317,7 @@ void RakPeer::UnregisterAsRemoteProcedureCall( int* uniqueID )
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // for samp compatibility
 
-// 0x0003db10
+// 0x0003e050
 bool RakPeer::RPC( int* uniqueID, const char *data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
 {
 #ifdef _DEBUG
@@ -1548,7 +1548,7 @@ bool RakPeer::RPC( int* uniqueID, const char *data, unsigned int bitLength, Pack
 #pragma warning( disable : 4701 ) // warning C4701: local variable <variable name> may be used without having been initialized
 #endif
 
-// 0x0003a1e0
+// 0x0003a720
 bool RakPeer::RPC( int* uniqueID, RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
 {
 	if ( bitStream )
@@ -1560,7 +1560,7 @@ bool RakPeer::RPC( int* uniqueID, RakNet::BitStream *bitStream, PacketPriority p
 
 // for samp compatibility: the BitStream form of the direct RPC send
 
-// 0x0003e8f0
+// 0x0003ee30
 #ifdef SAMP_RAKNET_CLIENT
 bool RakPeer::RPCDirect( int* uniqueID, RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
 {
@@ -1605,7 +1605,7 @@ void RakPeer::CloseConnection( const PlayerID target, bool sendDisconnectionNoti
 // An integer from 0 to the maximum number of peers -1, or -1 if that player is not found
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003ddf0
+// 0x0003e330
 int RakPeer::GetIndexFromPlayerID( const PlayerID playerId )
 {
 	return GetIndexFromPlayerID(playerId, false);
@@ -1622,7 +1622,7 @@ int RakPeer::GetIndexFromPlayerID( const PlayerID playerId )
 // A valid playerID or UNASSIGNED_PLAYER_ID if no such player at that index
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038120
+// 0x00038660
 PlayerID RakPeer::GetPlayerIDFromIndex( int index )
 {
     // 0x004500d0 only reports fully connected systems.
@@ -1634,7 +1634,7 @@ PlayerID RakPeer::GetPlayerIDFromIndex( int index )
 
 // for samp compatibility: the same lookup without the connection-state check
 
-// 0x00038180
+// 0x000386c0
 PlayerID RakPeer::GetPlayerIDFromIndexAnyState( int index )
 {
     if ( index >= 0 && index < maximumNumberOfPeers )
@@ -1652,7 +1652,7 @@ PlayerID RakPeer::GetPlayerIDFromIndexAnyState( int index )
 // milliseconds - how many ms for a temporary ban.  Use 0 for a permanent ban
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a290
+// 0x0003a7d0
 void RakPeer::AddToBanList( const char *IP, RakNetTime milliseconds )
 {
 	unsigned index;
@@ -1716,7 +1716,7 @@ void RakPeer::AddToBanList( const char *IP, RakNetTime milliseconds )
 // All IP addresses starting with 128.0.0
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003bf90
+// 0x0003c4d0
 void RakPeer::RemoveFromBanList( const char *IP )
 {
 	unsigned index;
@@ -1756,7 +1756,7 @@ void RakPeer::RemoveFromBanList( const char *IP )
 // Allows all previously banned IPs to connect.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a420
+// 0x0003a960
 void RakPeer::ClearBanList( void )
 {
 	unsigned index;
@@ -1786,7 +1786,7 @@ void RakPeer::ClearBanList( void )
 // False otherwise.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003c0a0
+// 0x0003c5e0
 bool RakPeer::IsBanned( const char *IP )
 {
 	unsigned banListIndex, characterIndex;
@@ -1880,7 +1880,7 @@ bool RakPeer::IsBanned( const char *IP )
 // target - who to ping
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000404f0
+// 0x00040a30
 void RakPeer::Ping( const PlayerID target )
 {
 	PingInternal(target, false);
@@ -1897,7 +1897,7 @@ void RakPeer::Ping( const PlayerID target )
 // remotePort: Which port to connect to on the remote machine.
 // onlyReplyOnAcceptingConnections: Only request a reply if the remote system has open connections
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x0003a490
+// 0x0003a9d0
 void RakPeer::Ping( const char* host, unsigned short remotePort, bool onlyReplyOnAcceptingConnections )
 {
 	if ( host == 0 )
@@ -1946,7 +1946,7 @@ void RakPeer::Ping( const char* host, unsigned short remotePort, bool onlyReplyO
 // target - whose time to read
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003de10
+// 0x0003e350
 int RakPeer::GetAveragePing( const PlayerID playerId )
 {
 	int sum, quantity;
@@ -1977,7 +1977,7 @@ int RakPeer::GetAveragePing( const PlayerID playerId )
 // target - whose time to read
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003de70
+// 0x0003e3b0
 int RakPeer::GetLastPing( const PlayerID playerId ) const
 {
 	RemoteSystemStruct * remoteSystem = GetRemoteSystemFromPlayerID( playerId, false, false );
@@ -1999,7 +1999,7 @@ int RakPeer::GetLastPing( const PlayerID playerId ) const
 // target - whose time to read
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003dec0
+// 0x0003e400
 int RakPeer::GetLowestPing( const PlayerID playerId ) const
 {
 	RemoteSystemStruct * remoteSystem = GetRemoteSystemFromPlayerID( playerId, false, false );
@@ -2019,7 +2019,7 @@ int RakPeer::GetLowestPing( const PlayerID playerId ) const
 // doPing - True to start occasional pings.  False to stop them.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000381e0
+// 0x00038720
 void RakPeer::SetOccasionalPing( bool doPing )
 {
 	occasionalPing = doPing;
@@ -2037,7 +2037,7 @@ void RakPeer::SetOccasionalPing( bool doPing )
 // The data passed to SetRemoteStaticData stored as a bitstream
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003df00
+// 0x0003e440
 RakNet::BitStream * RakPeer::GetRemoteStaticData( const PlayerID playerId )
 {
 	if ( playerId == myPlayerId )
@@ -2062,7 +2062,7 @@ RakNet::BitStream * RakPeer::GetRemoteStaticData( const PlayerID playerId )
 // length: The length of data in bytes
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003df50
+// 0x0003e490
 void RakPeer::SetRemoteStaticData( const PlayerID playerId, const char *data, const int length )
 {
 	if ( playerId == myPlayerId )
@@ -2094,7 +2094,7 @@ void RakPeer::SetRemoteStaticData( const PlayerID playerId, const char *data, co
 // target: Who to send your static data to.  Specify UNASSIGNED_PLAYER_ID to broadcast to all
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00040510
+// 0x00040a50
 void RakPeer::SendStaticData( const PlayerID target )
 {
 	SendStaticDataInternal(target, false);
@@ -2109,7 +2109,7 @@ void RakPeer::SendStaticData( const PlayerID target )
 // length: The length of data in bytes, or 0 for none
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000381f0
+// 0x00038730
 void RakPeer::SetOfflinePingResponse( const char *data, const unsigned int length )
 {
 	assert(length < 400);
@@ -2129,7 +2129,7 @@ void RakPeer::SetOfflinePingResponse( const char *data, const unsigned int lengt
 // Note that unlike in previous versions, this is a struct and is not sequential
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038240
+// 0x00038780
 PlayerID RakPeer::GetInternalID( void ) const
 {
 	return myPlayerId;
@@ -2145,7 +2145,7 @@ PlayerID RakPeer::GetInternalID( void ) const
 // target: Which remote system you are referring to for your external ID
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038260
+// 0x000387a0
 PlayerID RakPeer::GetExternalID( const PlayerID target ) const
 {
 	unsigned i;
@@ -2173,7 +2173,7 @@ PlayerID RakPeer::GetExternalID( const PlayerID target ) const
 // \param[in] time Time, in MS
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003dfe0
+// 0x0003e520
 void RakPeer::SetTimeoutTime( RakNetTime timeMS, const PlayerID target )
 {
 	RemoteSystemStruct * remoteSystem = GetRemoteSystemFromPlayerID( target, false, true );
@@ -2205,7 +2205,7 @@ void RakPeer::SetTimeoutTime( RakNetTime timeMS, const PlayerID target )
 // False on failure (we are connected).  True on success.  Maximum allowed size is MAXIMUM_MTU_SIZE
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038320
+// 0x00038860
 bool RakPeer::SetMTUSize( int size )
 {
 	if ( IsActive() )
@@ -2229,7 +2229,7 @@ bool RakPeer::SetMTUSize( int size )
 // The MTU sized specified in SetMTUSize
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038370
+// 0x000388b0
 int RakPeer::GetMTUSize( void ) const
 {
 	return MTUSize;
@@ -2240,7 +2240,7 @@ int RakPeer::GetMTUSize( void ) const
 // Returns the number of IP addresses we have
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038380
+// 0x000388c0
 unsigned int RakPeer::GetNumberOfAddresses( void )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -2268,7 +2268,7 @@ unsigned int RakPeer::GetNumberOfAddresses( void )
 // Null terminated dotted IP address string.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000383d0
+// 0x00038910
 const char* RakPeer::PlayerIDToDottedIP( const PlayerID playerId ) const
 {
 #if !defined(_COMPATIBILITY_1)
@@ -2286,7 +2286,7 @@ const char* RakPeer::PlayerIDToDottedIP( const PlayerID playerId ) const
 // Returns an IP address at index 0 to GetNumberOfAddresses-1
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000383e0
+// 0x00038920
 inline const char* RakPeer::GetLocalIP( unsigned int index )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -2314,7 +2314,7 @@ inline const char* RakPeer::GetLocalIP( unsigned int index )
 // Parameters:
 // allow - True to allow this behavior, false to not allow.  Defaults to false.  Value persists between connections
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x00038420
+// 0x00038960
 void RakPeer::AllowConnectionResponseIPMigration( bool allow )
 {
 	allowConnectionResponseIPMigration = allow;
@@ -2332,7 +2332,7 @@ void RakPeer::AllowConnectionResponseIPMigration( bool allow )
 // remotePort: Which port to connect to on the remote machine.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a5f0
+// 0x0003ab30
 void RakPeer::AdvertiseSystem( const char *host, unsigned short remotePort, const char *data, int dataLength )
 {
 	if ( IsActive() == false )
@@ -2455,7 +2455,7 @@ void RakPeer::SetUnreliableTimeout(RakNetTime timeoutMS)
 // doCompile - true to track bytes.  Defaults to false
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000384d0
+// 0x00038a10
 void RakPeer::SetCompileFrequencyTable( bool doCompile )
 {
 	trackFrequencyTable = doCompile;
@@ -2506,7 +2506,7 @@ bool RakPeer::GetOutgoingFrequencyTable( unsigned int outputFrequencyTable[ 256 
 // False on failure (we are connected).  True otherwise
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000384e0
+// 0x00038a20
 bool RakPeer::GenerateCompressionLayer( unsigned int inputFrequencyTable[ 256 ], bool inputLayer )
 {
 	if ( IsActive() )
@@ -2541,7 +2541,7 @@ bool RakPeer::GenerateCompressionLayer( unsigned int inputFrequencyTable[ 256 ],
 // False on failure (we are connected).  True otherwise
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a760
+// 0x0003aca0
 bool RakPeer::DeleteCompressionLayer( bool inputLayer )
 {
 	if ( IsActive() )
@@ -2573,7 +2573,7 @@ bool RakPeer::DeleteCompressionLayer( bool inputLayer )
 // The compression ratio.  A low compression ratio is good.  Compression is for outgoing data
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038610
+// 0x00038b50
 float RakPeer::GetCompressionRatio( void ) const
 {
 	if ( rawBytesSent > 0 )
@@ -2590,7 +2590,7 @@ float RakPeer::GetCompressionRatio( void ) const
 // The decompression ratio.  A high decompression ratio is good.  Decompression is for incoming data
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038650
+// 0x00038b90
 float RakPeer::GetDecompressionRatio( void ) const
 {
 	if ( rawBytesReceived > 0 )
@@ -2608,7 +2608,7 @@ float RakPeer::GetDecompressionRatio( void ) const
 // \param messageHandler Pointer to a plugin to attach
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a7e0
+// 0x0003ad20
 void RakPeer::AttachPlugin( PluginInterface *plugin )
 {
 	if (messageHandlerList.GetIndexOf(plugin)==MAX_UNSIGNED_LONG)
@@ -2624,7 +2624,7 @@ void RakPeer::AttachPlugin( PluginInterface *plugin )
 // \param messageHandler Pointer to a plugin to detach
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a820
+// 0x0003ad60
 void RakPeer::DetachPlugin( PluginInterface *plugin )
 {
 	if (plugin==0)
@@ -2648,7 +2648,7 @@ void RakPeer::DetachPlugin( PluginInterface *plugin )
 // pushAtHead True to push the packet so that the next receive call returns it.  False to push it at the end of the queue (obviously pushing it at the end makes the packets out of order)
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003a870
+// 0x0003adb0
 void RakPeer::PushBackPacket( Packet *packet, bool pushAtHead)
 {
 #ifdef _RAKNET_THREADSAFE
@@ -2666,14 +2666,14 @@ void RakPeer::PushBackPacket( Packet *packet, bool pushAtHead)
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038690
+// 0x00038bd0
 void RakPeer::SetRouterInterface( RouterInterface *routerInterface )
 {
 	router=routerInterface;
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000386a0
+// 0x00038be0
 void RakPeer::RemoveRouterInterface( RouterInterface *routerInterface )
 {
 	if (router==routerInterface)
@@ -2685,7 +2685,7 @@ void RakPeer::RemoveRouterInterface( RouterInterface *routerInterface )
 // To simulate bi-directional ping and packet loss, you should call this on both the sender and the recipient, with half the total ping and maxSendBPS value on each.
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000386c0
+// 0x00038c00
 void RakPeer::ApplyNetworkSimulator( double maxSendBPS, unsigned short minExtraPing, unsigned short extraPingVariance)
 {
 #ifndef _RELEASE
@@ -2707,7 +2707,7 @@ void RakPeer::ApplyNetworkSimulator( double maxSendBPS, unsigned short minExtraP
 // Returns if you previously called ApplyNetworkSimulator
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038740
+// 0x00038c80
 bool RakPeer::IsNetworkSimulatorActive( void )
 {
 	return _maxSendBPS>0 || _minExtraPing>0 || _extraPingVariance>0;
@@ -2717,7 +2717,7 @@ bool RakPeer::IsNetworkSimulatorActive( void )
 // For internal use
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e020
+// 0x0003e560
 RPCMap* RakPeer::GetRPCMap( const PlayerID playerId)
 {
     if (playerId==UNASSIGNED_PLAYER_ID)
@@ -2734,7 +2734,7 @@ RPCMap* RakPeer::GetRPCMap( const PlayerID playerId)
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e080
+// 0x0003e5c0
 inline RakNetStatisticsStruct * const RakPeer::GetStatistics( const PlayerID playerId )
 {
 	if (playerId==UNASSIGNED_PLAYER_ID)
@@ -2794,7 +2794,7 @@ void RakPeer::RemoveFromRequestedConnectionsList( const PlayerID playerId )
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003c1f0
+// 0x0003c730
 int RakPeer::GetIndexFromPlayerID( const PlayerID playerId, bool calledFromNetworkThread )
 {
 	unsigned i;
@@ -2827,7 +2827,7 @@ int RakPeer::GetIndexFromPlayerID( const PlayerID playerId, bool calledFromNetwo
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e160
+// 0x0003e6a0
 bool RakPeer::SendConnectionRequest( const char* host, unsigned short remotePort, char* passwordData, int passwordDataLength )
 {
 	PlayerID playerId;
@@ -2873,7 +2873,7 @@ void RakPeer::IPToPlayerID( const char* host, unsigned short remotePort, PlayerI
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003c2a0
+// 0x0003c7e0
 RakPeer::RemoteSystemStruct *RakPeer::GetRemoteSystemFromPlayerID( const PlayerID playerID, bool calledFromNetworkThread, bool onlyActive ) const
 {
 	unsigned i;
@@ -2918,7 +2918,7 @@ RakPeer::RemoteSystemStruct *RakPeer::GetRemoteSystemFromPlayerID( const PlayerI
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00040530
+// 0x00040a70
 void RakPeer::ParseConnectionRequestPacket( RakPeer::RemoteSystemStruct *remoteSystem, PlayerID playerId, const char *data, int byteSize )
 {
 	// If we are full tell the sender.
@@ -2978,7 +2978,7 @@ void RakPeer::ParseConnectionRequestPacket( RakPeer::RemoteSystemStruct *remoteS
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e230
+// 0x0003e770
 void RakPeer::OnConnectionRequest( RakPeer::RemoteSystemStruct *remoteSystem, unsigned char *AESKey, bool setAESKey )
 {
 	// Already handled by caller
@@ -3053,7 +3053,7 @@ void RakPeer::OnConnectionRequest( RakPeer::RemoteSystemStruct *remoteSystem, un
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e3b0
+// 0x0003e8f0
 void RakPeer::NotifyAndFlagForDisconnect( const PlayerID playerId, bool performImmediate, unsigned char orderingChannel )
 {
 	// skip the unassigned player before queuing
@@ -3078,7 +3078,7 @@ void RakPeer::NotifyAndFlagForDisconnect( const PlayerID playerId, bool performI
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000387a0
+// 0x00038ce0
 unsigned short RakPeer::GetNumberOfRemoteInitiatedConnections( void ) const
 {
 	unsigned short i, numberOfIncomingConnections;
@@ -3142,7 +3142,7 @@ unsigned short RakPeer::GetNumberOfPendingConnectionsFromIP( unsigned int binary
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e510
+// 0x0003ea50
 RakPeer::RemoteSystemStruct * RakPeer::AssignPlayerIDToRemoteSystemList( const PlayerID playerId, RemoteSystemStruct::ConnectMode connectionMode )
 {
 	RemoteSystemStruct * remoteSystem;
@@ -3215,7 +3215,7 @@ RakPeer::RemoteSystemStruct * RakPeer::AssignPlayerIDToRemoteSystemList( const P
 // Adjust the first four bytes (treated as unsigned int) of the pointer
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e670
+// 0x0003ebb0
 void RakPeer::ShiftIncomingTimestamp( unsigned char *data, PlayerID playerId ) const
 {
 #ifdef _DEBUG
@@ -3239,7 +3239,7 @@ void RakPeer::ShiftIncomingTimestamp( unsigned char *data, PlayerID playerId ) c
 // with SendImmediate.  The broadcast argument is accepted but never used:
 // 0x00455ec0 always sends to the one playerId.
 
-// 0x0003e770
+// 0x0003ecb0
 #ifdef SAMP_RAKNET_CLIENT
 bool RakPeer::RPCDirect( int* uniqueID, const char *data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
 #else
@@ -3277,7 +3277,7 @@ bool RakPeer::RPCDirect( int* uniqueID, const char *data, unsigned int bitLength
 }
 
 #ifdef SAMP_RAKNET_CLIENT
-// 0x0003e740
+// 0x0003ec80
 RakNetTime RakPeer::AdjustTimestamp( const PlayerID playerId, RakNetTime timestamp )
 {
 	return timestamp - GetBestClockDifferential( playerId );
@@ -3287,7 +3287,7 @@ RakNetTime RakPeer::AdjustTimestamp( const PlayerID playerId, RakNetTime timesta
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // Thanks to Chris Taylor (cat02e@fsu.edu) for the improved timestamping algorithm
 
-// 0x0003c3a0
+// 0x0003c8e0
 RakNetTime RakPeer::GetBestClockDifferential( const PlayerID playerId ) const
 {
 	int counter, lowestPingSoFar;
@@ -3349,7 +3349,7 @@ void RakPeer::SetRPCInputTail( const unsigned char tail[4] )
 
 // for samp compatibility
 
-// 0x0003a8a0
+// 0x0003ade0
 bool RakPeer::HandleRPCPacket( const char *data, int length, PlayerID playerId )
 {
     RakNet::BitStream incomingBitStream( (unsigned char *)data, length, false );
@@ -3438,7 +3438,7 @@ bool RakPeer::HandleRPCPacket( const char *data, int length, PlayerID playerId )
 */
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x000388c0
+// 0x00038e00
 void RakPeer::HandleRPCReplyPacket( const char *data, int length, PlayerID playerId )
 {
 	if (blockOnRPCReply)
@@ -3476,7 +3476,7 @@ bool RakPeer::SetupIOCompletionPortSocket( int index )
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038930
+// 0x00038e70
 void RakPeer::GenerateSYNCookieRandomNumber( void )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -3496,7 +3496,7 @@ void RakPeer::GenerateSYNCookieRandomNumber( void )
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003e9a0
+// 0x0003eee0
 void RakPeer::SecuredConnectionResponse( const PlayerID playerId )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -3542,7 +3542,7 @@ void RakPeer::SecuredConnectionResponse( const PlayerID playerId )
 }
 
 
-// 0x00040b10
+// 0x00041050
 void RakPeer::SecuredConnectionConfirmation( RakPeer::RemoteSystemStruct * remoteSystem, char* data )
 {
 #if !defined(_COMPATIBILITY_1)
@@ -3651,14 +3651,14 @@ void RakPeer::SecuredConnectionConfirmation( RakPeer::RemoteSystemStruct * remot
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038990
+// 0x00038ed0
 bool RakPeer::AllowIncomingConnections(void) const
 {
 	return GetNumberOfRemoteInitiatedConnections() < GetMaximumIncomingConnections();
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003eaf0
+// 0x0003f030
 void RakPeer::SendStaticDataInternal( const PlayerID target, bool performImmediate )
 {
 	RakNet::BitStream reply( sizeof(unsigned char) + localStaticData.GetNumberOfBytesUsed() );
@@ -3682,7 +3682,7 @@ void RakPeer::SendStaticDataInternal( const PlayerID target, bool performImmedia
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003ec60
+// 0x0003f1a0
 void RakPeer::PingInternal( const PlayerID target, bool performImmediate )
 {
 	if ( IsActive() == false )
@@ -3700,7 +3700,7 @@ void RakPeer::PingInternal( const PlayerID target, bool performImmediate )
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003ed80
+// 0x0003f2c0
 void RakPeer::CloseConnectionInternal( const PlayerID target, bool sendDisconnectionNotification, bool performImmediate, unsigned char orderingChannel )
 {
 	unsigned i,j;
@@ -3770,7 +3770,7 @@ void RakPeer::CloseConnectionInternal( const PlayerID target, bool sendDisconnec
 	}
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x000389b0
+// 0x00038ef0
 bool RakPeer::ValidSendTarget(PlayerID playerId, bool broadcast)
 {
 	unsigned remoteSystemIndex;
@@ -3791,7 +3791,7 @@ bool RakPeer::ValidSendTarget(PlayerID playerId, bool broadcast)
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003aa40
+// 0x0003af80
 void RakPeer::SendBuffered( const char *data, int numberOfBitsToSend, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, RemoteSystemStruct::ConnectMode connectionMode )
 {
 #ifdef _DEBUG
@@ -3826,7 +3826,7 @@ void RakPeer::SendBuffered( const char *data, int numberOfBitsToSend, PacketPrio
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003c410
+// 0x0003c950
 bool RakPeer::SendImmediate( char *data, int numberOfBitsToSend, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool useCallerDataAllocation, RakNetTimeNS currentTime )
 {
 	unsigned *sendList;
@@ -4045,7 +4045,7 @@ bool RakPeer::HandleBufferedRPC(BufferedCommandStruct *bcs, RakNetTime time)
 */
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003aad0
+// 0x0003b010
 void RakPeer::ClearBufferedCommands(void)
 {
 	BufferedCommandStruct *bcs;
@@ -4067,7 +4067,7 @@ void RakPeer::ClearBufferedCommands(void)
 }
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x0003ab10
+// 0x0003b050
 void RakPeer::ClearRequestedConnectionList(void)
 {
 	RequestedConnectionStruct *bcs;
@@ -4087,7 +4087,7 @@ void RakPeer::ClearRequestedConnectionList(void)
 #endif
 }
 
-// 0x0003ab50
+// 0x0003b090
 inline void RakPeer::AddPacketToProducer(Packet *p)
 {
 	Packet **packetPtr=packetSingleProducerConsumer.WriteLock();
@@ -4176,7 +4176,7 @@ void ProcessPortUnreachable( unsigned int binaryAddress, unsigned short port, Ra
 void __stdcall ProcessNetworkPacket( const unsigned int binaryAddress, const unsigned short port, const char *data, const int length, RakPeer *rakPeer )
 #else
 
-// 0x0003ef00
+// 0x0003f440
 void ProcessNetworkPacket( const unsigned int binaryAddress, const unsigned short port, const char *data, const int length, RakPeer *rakPeer )
 #endif
 {
@@ -4684,7 +4684,7 @@ void ProcessNetworkPacket( const unsigned int binaryAddress, const unsigned shor
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// 0x00038890
+// 0x00038dd0
 bool RakPeer::HandleAuthKeyPacket(const char *data, int length, PlayerID playerId)
 {
 #ifdef SAMP_RAKNET_CLIENT
@@ -4706,7 +4706,7 @@ bool RakPeer::HandleAuthKeyPacket(const char *data, int length, PlayerID playerI
 // The requested-connection resend below carries samp.dll's cookie; the server
 
 
-// 0x00040f10
+// 0x00041450
 bool RakPeer::RunUpdateCycle( void )
 {
 	RakPeer::RemoteSystemStruct * remoteSystem;
@@ -5935,7 +5935,7 @@ bool RakPeer::RunUpdateCycle( void )
 unsigned __stdcall UpdateNetworkLoop( LPVOID arguments )
 #else
 
-// 0x000421c0
+// 0x00042700
 void* UpdateNetworkLoop( void* arguments )
 #endif
 {

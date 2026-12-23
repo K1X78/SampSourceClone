@@ -102,8 +102,4 @@ extern const int g_rpcScrUpdateCameraTarget;
 extern const int g_rpcClientCheck;
 extern const int g_rpcScrCreateActor;
 extern const int g_rpcScrDestroyActor;
-extern const int g_rpcScrCustomModelRecord;
-extern const int g_rpcScrCustomModelsReset;
-extern const int g_rpcScrCustomModelDownload;
-extern const int g_rpcScrCustomModelsComplete;
 #endif

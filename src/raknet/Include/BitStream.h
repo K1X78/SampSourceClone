@@ -778,7 +778,7 @@ namespace RakNet
 	/// Write a playerID to a bitstream
 	/// \param[in] var The value to write
 	template <>
-		// 0x000212c0
+		// 0x00021800
 		inline void BitStream::Write(PlayerID var)
 	{
 		Write(var.binaryAddress);
@@ -788,7 +788,7 @@ namespace RakNet
 	/// Write an networkID to a bitstream
 	/// \param[in] var The value to write
 	template <>
-		// 0x0004a820
+		// 0x0004ad60
 		inline void BitStream::Write(NetworkID var)
 	{
 		if (NetworkID::IsPeerToPeerMode()) // Use the function rather than directly access the member or DLL users will get an undefined external error
@@ -1051,7 +1051,7 @@ namespace RakNet
 	/// \param[in] var The value to read
 	template <>
 
-		// 0x00008110
+		// 0x00008420
 		inline bool BitStream::Read(bool &var)
 	{
 		if ( readOffset + 1 > numberOfBitsUsed )
@@ -1078,7 +1078,7 @@ namespace RakNet
 	/// Read an networkID from a bitstream
 	/// \param[in] var The value to read
 	template <>
-		// 0x0004a880
+		// 0x0004adc0
 		inline bool BitStream::Read(NetworkID &var)
 	{
 		if (NetworkID::IsPeerToPeerMode()) // Use the function rather than directly access the member or DLL users will get an undefined external error

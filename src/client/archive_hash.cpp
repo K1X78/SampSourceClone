@@ -1,13 +1,13 @@
 #include <string.h>
 #include "ArchiveFS.h"
 
-// 0x00140778
+// 0x00102790
 DWORD g_archiveHashSeed = 0x0ccf225c;
 
 // Bob Jenkins' lookup2 mix.
 #define ARCHIVE_HASH_MIX(a, b, c)     {         a -= b; a -= c; a ^= (c >> 13);         b -= c; b -= a; b ^= (a << 8);         c -= a; c -= b; c ^= (b >> 13);         a -= b; a -= c; a ^= (c >> 12);         b -= c; b -= a; b ^= (a << 16);         c -= a; c -= b; c ^= (b >> 5);         a -= b; a -= c; a ^= (c >> 3);         b -= c; b -= a; b ^= (a << 10);         c -= a; c -= b; c ^= (b >> 15);     }
 
-// 0x00064300
+// 0x00064880
 DWORD CArchiveFS::HashString(const char* name)
 {
     const unsigned char* k = (const unsigned char*)name;

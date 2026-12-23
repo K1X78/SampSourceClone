@@ -11,14 +11,14 @@
 #define _stricmp strcasecmp
 #endif
 
-// 0x00024670
+// 0x00024bb0
 ConsoleServer::ConsoleServer()
 {
 	transport=0;
 	password[0]=0;
 }
-// 0x000378c0
-// 0x00024690
+// 0x00037e00
+// 0x00024bd0
 ConsoleServer::~ConsoleServer()
 {
 }
@@ -87,7 +87,7 @@ void ConsoleServer::RemoveCommandParser(CommandParserInterface *commandParserInt
 		}
 	}
 }
-// 0x00024840
+// 0x00024d80
 void ConsoleServer::Update(void)
 {
 	unsigned i;
@@ -269,7 +269,7 @@ void ConsoleServer::Update(void)
 	}
 }
 
-// 0x00024750
+// 0x00024c90
 void ConsoleServer::ListParsers(PlayerID playerId)
 {
 	transport->Send(playerId,"INSTALLED PARSERS:\r\n");

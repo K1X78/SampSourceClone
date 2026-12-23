@@ -12,19 +12,19 @@
 #include "net/playerpool.h"
 #include <string.h>
 #include "game/game.h"
-// 0x001184f8
+// 0x000e6468
 extern __declspec(selectany) const char g_vehiclePoolNotDeletedMessage[] = "Warning: vehicle %u was not deleted";
-// 0x0011851c
+// 0x000e648c
 extern __declspec(selectany) const int g_vehiclePoolDestroyRpc = 136;
 
-// 0x001184c4
+// 0x000e6434
 extern __declspec(selectany) const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are consumed!";
 
 // Native returns the raw state DWORD; do not normalize it to bool.
 
 #include "game/object.h"
 
-// 0x0001e470
+// 0x0001e9b0
 void CVehiclePool::UpdateLargestId()
 {
     int largest = 0;
@@ -34,7 +34,7 @@ void CVehiclePool::UpdateLargestId()
     m_nLargestId = largest;
 }
 
-// 0x0001e4d0
+// 0x0001ea10
 CVehiclePool::CVehiclePool()
 {
     DWORD(WINAPI * tick)() = GetTickCount;
@@ -50,7 +50,7 @@ CVehiclePool::CVehiclePool()
     licensePlatesReady = 1;
 }
 
-// 0x0001e540
+// 0x0001ea80
 BOOL CVehiclePool::Delete(WORD id)
 {
     if (id >= 2000 || !m_bNotEmpty[id] || !m_pObjects[id])
@@ -65,14 +65,14 @@ BOOL CVehiclePool::Delete(WORD id)
     return TRUE;
 }
 
-// 0x0001e5c0
+// 0x0001eb00
 void CVehiclePool::ChangeInterior(WORD id, int interior)
 {
     if (m_bNotEmpty[id])
         m_pObjects[id]->ChangeInterior(interior);
 }
 
-// 0x0001e5f0
+// 0x0001eb30
 void CVehiclePool::AssignSpecialParams(WORD id, BYTE objective, BYTE locked)
 {
     if (id >= 2000 || !m_bNotEmpty[id])
@@ -88,7 +88,7 @@ void CVehiclePool::AssignSpecialParams(WORD id, BYTE objective, BYTE locked)
     vehicle->Lock(locked);
 }
 
-// 0x0001e650
+// 0x0001eb90
 WORD CVehiclePool::Find(void* gameObject)
 {
     for (int i = 1; i <= m_nLargestId; i++)
@@ -97,19 +97,19 @@ WORD CVehiclePool::Find(void* gameObject)
     return 0xffff;
 }
 
-// 0x0001e680
+// 0x0001ebc0
 DWORD CVehiclePool::GetRef(int id)
 {
     return m_pGameObjects[id] ? GamePoolVehicleGetIndex(m_pGameObjects[id]) : 0xffff;
 }
 
-// 0x0001e6a0
+// 0x0001ebe0
 DWORD CVehiclePool::GetRef(void* backend)
 {
     return backend ? GamePoolVehicleGetIndex(backend) : 0xffff;
 }
 
-// 0x0001e6c0
+// 0x0001ec00
 int CVehiclePool::FindNearestToLocalPlayer()
 {
     float best = 10000.0f;
@@ -129,7 +129,7 @@ int CVehiclePool::FindNearestToLocalPlayer()
     return selected;
 }
 
-// 0x0001e730
+// 0x0001ec70
 int CVehiclePool::FindNearestToPoint(float x, float y, float z)
 {
     float best = 20000.0f;
@@ -149,7 +149,7 @@ int CVehiclePool::FindNearestToPoint(float x, float y, float z)
     return selected;
 }
 
-// 0x0001e7d0
+// 0x0001ed10
 void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
 {
     int slot = 0;
@@ -168,7 +168,7 @@ void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
     memcpy(queue + slot, entry, sizeof(*entry));
 }
 
-// 0x0001e830
+// 0x0001ed70
 void CVehiclePool::ConstructLicensePlates()
 {
     if (!licensePlatesReady)
@@ -183,7 +183,7 @@ void CVehiclePool::ConstructLicensePlates()
             m_pObjects[id]->ConstructLicensePlate();
 }
 
-// 0x0001e8a0
+// 0x0001ede0
 void CVehiclePool::ShutdownLicensePlates()
 {
     for (WORD id = 0; id <= m_nLargestId; id++)
@@ -191,7 +191,7 @@ void CVehiclePool::ShutdownLicensePlates()
             m_pObjects[id]->ShutdownLicensePlate();
 }
 
-// 0x0001e8e0
+// 0x0001ee20
 bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
     for (int index = 0; index <= m_nLargestId; index++)
@@ -206,7 +206,7 @@ bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, co
     return false;
 }
 
-// 0x0001e970
+// 0x0001eeb0
 WORD CVehiclePool::FindInLine(DWORD unused, const CVector* origin, const CVector* end)
 {
     BYTE collision[52];
@@ -217,7 +217,7 @@ WORD CVehiclePool::FindInLine(DWORD unused, const CVector* origin, const CVector
     return Find(entity);
 }
 
-// 0x0001e9f0
+// 0x0001ef30
 WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
 {
     struct RayPoint
@@ -260,15 +260,15 @@ WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, con
     return selected;
 }
 
-// 0x0001eb20
-// 0x00008490 scalar deleting destructor
+// 0x0001f060
+// 0x000087a0 scalar deleting destructor
 CVehiclePool::~CVehiclePool()
 {
     for (WORD id = 0; id < 2000; id++)
         Delete(id);
 }
 
-// 0x0001eb40
+// 0x0001f080
 BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 {
     if (m_pObjects[entry->id])
@@ -301,7 +301,7 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
     return FALSE;
 }
 
-// 0x0001ecf0
+// 0x0001f230
 void CVehiclePool::SendDestroyNotification(WORD id)
 {
     CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
@@ -315,7 +315,7 @@ void CVehiclePool::SendDestroyNotification(WORD id)
     }
 }
 
-// 0x0001edc0
+// 0x0001f300
 void CVehiclePool::ProcessWaitingList()
 {
     for (int i = 0; i < 100; ++i)
@@ -347,7 +347,7 @@ void CVehiclePool::ProcessWaitingList()
         }
 }
 
-// 0x0001ee80
+// 0x0001f3c0
 void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();

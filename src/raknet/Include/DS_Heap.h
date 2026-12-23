@@ -36,7 +36,7 @@ namespace DataStructures
 	public:
 		struct HeapNode
 		{
-			// 0x0004edd0
+			// 0x0004f310
 			HeapNode() {}
 
 			HeapNode(const weight_type &w, const data_type &d) : weight(w), data(d) {}
@@ -69,14 +69,14 @@ namespace DataStructures
 	}
 
 	template  <class weight_type, class data_type, bool isMaxHeap>
-		// 0x0004ede0 thunk to 0x000206d0
+		// 0x0004f320 thunk to 0x00020c10
 		Heap<weight_type, data_type, isMaxHeap>::~Heap()
 	{
 		Clear();
 	}
 
 	template  <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004f6e0
+	// 0x0004fc20
 	void Heap<weight_type, data_type, isMaxHeap>::Push(const weight_type &weight, const data_type &data)
 	{
 		unsigned currentIndex = heap.Size();
@@ -112,7 +112,7 @@ namespace DataStructures
 	}
 
 	template  <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004f7a0
+	// 0x0004fce0
 	data_type Heap<weight_type, data_type, isMaxHeap>::Pop(const unsigned startingIndex)
 	{
 		// While we have children, swap out with the larger of the two children.
@@ -197,7 +197,7 @@ namespace DataStructures
 	}
 
 	template  <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004f1e0
+	// 0x0004f720
 	weight_type Heap<weight_type, data_type, isMaxHeap>::PeekWeight(const unsigned startingIndex) const
 	{
 		return heap[startingIndex].weight;
@@ -217,28 +217,28 @@ namespace DataStructures
 		return heap[position].data;
 	}
 	template <class weight_type, class data_type, bool isMaxHeap>
-		// 0x0004f1f0
+		// 0x0004f730
 		unsigned Heap<weight_type, data_type, isMaxHeap>::Size(void) const
 	{
 		return heap.Size();
 	}
 
 	template <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004ed00
+	// 0x0004f240
 	unsigned Heap<weight_type, data_type, isMaxHeap>::LeftChild(const unsigned i) const
 	{
 		return i*2+1;
 	}
 
 	template <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004ed10
+	// 0x0004f250
 	unsigned Heap<weight_type, data_type, isMaxHeap>::RightChild(const unsigned i) const
 	{
 		return i*2+2;
 	}
 
 	template <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004ed20
+	// 0x0004f260
 	unsigned Heap<weight_type, data_type, isMaxHeap>::Parent(const unsigned i) const
 	{
 #ifdef _DEBUG
@@ -248,7 +248,7 @@ namespace DataStructures
 	}
 
 	template <class weight_type, class data_type, bool isMaxHeap>
-	// 0x0004f200
+	// 0x0004f740
 	void Heap<weight_type, data_type, isMaxHeap>::Swap(const unsigned i, const unsigned j)
 	{
 		HeapNode temp;

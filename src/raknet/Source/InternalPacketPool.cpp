@@ -18,7 +18,7 @@
 #include <assert.h>
 
 
-// 0x0002e550
+// 0x0002ea90
 InternalPacketPool::InternalPacketPool()
 {	
 	// Speed things up by not reallocating at runtime when a mutex is locked.
@@ -29,14 +29,14 @@ InternalPacketPool::InternalPacketPool()
 }
 
 
-// 0x0002e650
+// 0x0002eb90
 InternalPacketPool::~InternalPacketPool()
 {
 	ClearPool();
 }
 
 
-// 0x0002e5c0
+// 0x0002eb00
 void InternalPacketPool::ClearPool( void )
 {
 	while ( pool.Size() )
@@ -53,7 +53,7 @@ InternalPacket* InternalPacketPool::GetPointer( void )
 */
 
 
-// 0x0002e630
+// 0x0002eb70
 void InternalPacketPool::ReleasePointer( InternalPacket *p )
 {
 	if ( p == 0 )

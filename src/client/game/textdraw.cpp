@@ -14,20 +14,20 @@ int GameTxdAdd(const char* name);
 __declspec(selectany) void* g_textDrawTextures[200];
 // 0x002a9720
 __declspec(selectany) DWORD g_textDrawTextureUsed[200];
-// 0x000b26d0
+// 0x000b2ad0
 float CGame::GetHudVertScale()
 {
     return *(const float*)0x859524;
 }
 
-// 0x000b26e0
+// 0x000b2ae0
 float CGame::GetHudHorizScale()
 {
     return *(const float*)0x859520;
 }
 
 // Native clears usage flags first, then texture words, without releasing them.
-// 0x000b26f0
+// 0x000b2af0
 BOOL GameInitializeTextDrawTextures()
 {
     memset(g_textDrawTextureUsed, 0, sizeof(g_textDrawTextureUsed));
@@ -35,7 +35,7 @@ BOOL GameInitializeTextDrawTextures()
     return TRUE;
 }
 
-// 0x000b2720
+// 0x000b2b20
 int GameAllocateTextDrawTexture()
 {
     for (int i = 0; i != 200; i++)
@@ -47,7 +47,7 @@ int GameAllocateTextDrawTexture()
     return -1;
 }
 
-// 0x000b2750
+// 0x000b2b50
 void GameReleaseTextDrawTexture(int slot)
 {
     if (slot >= 0 && slot < 200)
@@ -59,7 +59,7 @@ void GameReleaseTextDrawTexture(int slot)
     }
 }
 
-// 0x000b2790
+// 0x000b2b90
 BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp)
 {
     char directory[65], path[129];
@@ -81,7 +81,7 @@ BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE from
     return FALSE;
 }
 
-// 0x000b2860
+// 0x000b2c60
 void* GameLoadDictionaryTexture(const char* dictionary, const char* name)
 {
     int index = GameTxdFind(dictionary);
@@ -94,7 +94,7 @@ void* GameLoadDictionaryTexture(const char* dictionary, const char* name)
     return texture;
 }
 
-// 0x000b28a0
+// 0x000b2ca0
 void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
 {
     if (texture)
@@ -112,21 +112,21 @@ void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
 extern "C"
 {
     // MSVC CRT helper, supplied by the selected static runtime, not recovered here.
-    // 0x000f9324
+    // 0x000c7444
     __int64 __cdecl _ftol2();
 }
-// 0x00117884
+// 0x000e5814
 extern __declspec(selectany) const float g_textDrawHalf = 0.5f;
-// 0x0011f564
+// 0x000ed454
 extern __declspec(selectany) const float g_textDrawVirtualWidth = 640.0f;
-// 0x0011f568
+// 0x000ed458
 extern __declspec(selectany) const float g_textDrawVirtualHeight = 448.0f;
-// 0x0011f54c
+// 0x000ed43c
 extern __declspec(selectany) const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
-// 0x0011f524
+// 0x000ed414
 extern __declspec(selectany) const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
 
-// 0x000b28d0
+// 0x000b2cd0
 void CTextDraw::LoadTexture()
 {
     char dictionary[65];
@@ -179,14 +179,14 @@ void CTextDraw::LoadTexture()
     g_textDrawTextures[data.format.textureSlot] = loaded;
 }
 
-// 0x000b2b50
-// 0x0001e290 scalar deleting destructor
+// 0x000b2f50
+// 0x0001e7d0 scalar deleting destructor
 CTextDraw::~CTextDraw()
 {
     GameReleaseTextDrawTexture(data.format.textureSlot);
 }
 
-// 0x000b2b60
+// 0x000b2f60
 void CTextDraw::SetText(const char* text)
 {
     // Clear precedes input length lookup, including aliased input.
@@ -238,7 +238,7 @@ void CTextDraw::SetText(const char* text)
     }
 }
 
-// 0x000b2c90
+// 0x000b3090
 void CTextDraw::DrawTexture()
 {
     // GTA SA virtual addresses: screen size 0x00c17044/0x00c17048, HUD scale 0x00859520/0x00859524.
@@ -266,7 +266,7 @@ void CTextDraw::DrawTexture()
     data.hasSelectableRect = 1;
 }
 
-// 0x000b2da0
+// 0x000b31a0
 void CTextDraw::DrawString()
 {
     if (!this || !strlen(data.text))
@@ -335,7 +335,7 @@ void CTextDraw::DrawString()
     data.hasSelectableRect = 1;
 }
 
-// 0x000b3080
+// 0x000b3480
 void CTextDraw::Draw()
 {
     if (data.format.textureSlot != -1)
@@ -344,7 +344,7 @@ void CTextDraw::Draw()
         DrawString();
 }
 
-// 0x000b30a0
+// 0x000b34a0
 void CTextDraw::CreatePreview()
 {
     if (data.format.style != 5 || data.format.textureSlot != -1)
@@ -397,7 +397,7 @@ void CTextDraw::CreatePreview()
     }
 }
 
-// 0x000b32b0
+// 0x000b36b0
 void CTextDraw::OnLostDevice()
 {
     if (data.format.style == 5 && data.format.textureSlot != -1)
@@ -407,7 +407,7 @@ void CTextDraw::OnLostDevice()
     }
 }
 
-// 0x000b32e0
+// 0x000b36e0
 CTextDraw::CTextDraw(const TextDrawTransmit* info, const char* text)
 {
     memset(&data.format, 0, sizeof(data.format));

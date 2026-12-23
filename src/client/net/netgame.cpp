@@ -35,14 +35,12 @@
 #include "net/vehiclepool.h"
 #include <stdlib.h>
 #include <string.h>
-// A macro: VC7.1 would emit an inline function's body, which samp.dll lacks.
-#define NetLocalName(pool)     (*(DWORD*)((BYTE*)(pool) + 0x1a) >= 16 ? *(const char**)((BYTE*)(pool) + 6) : (const char*)(pool) + 6)
 // Source-only wrapper for the two native BitStream<float> instantiations.
 // No fields or virtual interface are added: native ECX remains the base stream.
 class NativeSyncBitStream : public RakNet::BitStream
 {
 public:
-    // 0x00009370
+    // 0x00009680
     bool ReadQuaternion(float& w, float& x, float& y, float& z)
     {
         bool wNegative, xNegative, yNegative, zNegative;
@@ -72,10 +70,10 @@ public:
             w = -w;
         return true;
     }
-    // 0x0000a0a0
+    // 0x0000a3b0
     bool ReadVelocity(float& x, float& y, float& z);
     // VC7.1 emits this inline member's body: samp.dll's copy
-    // 0x00009530
+    // 0x00009840
     bool ReadUnitFloat(float& value)
     {
         unsigned short compressed;
@@ -90,18 +88,18 @@ public:
 typedef char NativeSyncStreamExtent[(sizeof(NativeSyncBitStream) == sizeof(RakNet::BitStream)) ? 1 : -1];
 typedef char NativePacketLengthOffset[(offsetof(Packet, length) == 8) ? 1 : -1];
 typedef char NativePacketDataOffset[(offsetof(Packet, data) == 16) ? 1 : -1];
-// 0x00156b2c
+// 0x00118a0c
 __declspec(selectany) DWORD g_netVehicleProcessCounter;
-// 0x00156b30
+// 0x00118a10
 __declspec(selectany) DWORD g_netPickupProcessCounter;
-// 0x00117a39
+// 0x000e59c9
 extern __declspec(selectany) const char g_netEmptyShoppingSubsection[] = "";
-// 0x001179c8
+// 0x000e5958
 extern __declspec(selectany) const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"}
 ;
-// 0x00156b38
+// 0x00118a18
 __declspec(selectany) DWORD g_netPlayersInfoTick;
-// 0x00008230
+// 0x00008540
 void CNetGame::InitializePools()
 {
     pools = (CNetGamePools*)calloc(1, sizeof(CNetGamePools));
@@ -125,14 +123,14 @@ void CNetGame::InitializePools()
     pools->actors = actors;
 }
 
-// 0x00008450
+// 0x00008760
 void CNetGame::InitialNotification()
 {
     if (g_pChat)
-        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
+        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started");
 }
 
-// 0x00008590
+// 0x000088a0
 // The packet id, after an optional timestamp.
 BYTE __stdcall GetPacketId(const Packet* packet)
 {
@@ -143,7 +141,7 @@ BYTE __stdcall GetPacketId(const Packet* packet)
     return packet->data[0];
 }
 
-// 0x000085b0
+// 0x000088c0
 // Not called.
 bool __stdcall HasPacketTimestamp(const Packet* packet)
 {
@@ -154,7 +152,7 @@ bool __stdcall HasPacketTimestamp(const Packet* packet)
     return false;
 }
 
-// 0x000085d0
+// 0x000088e0
 __declspec(naked) __int64 CNetGame::GetCounter()
 {
     // clang-format off
@@ -163,7 +161,7 @@ __declspec(naked) __int64 CNetGame::GetCounter()
     // clang-format on
 }
 
-// 0x000085e0
+// 0x000088f0
 void CNetGame::InitializeGameLogic()
 {
     if (settings->manualVehicleControl)
@@ -174,7 +172,7 @@ void CNetGame::InitializeGameLogic()
     *(DWORD*)&settings->worldBounds[3] = 0xc69c4000;
 }
 
-// 0x00008630
+// 0x00008940
 void CNetGame::Connect()
 {
     DWORD(WINAPI * tick)() = GetTickCount;
@@ -188,7 +186,7 @@ void CNetGame::Connect()
     }
 }
 
-// 0x000086a0
+// 0x000089b0
 void CNetGame::SpawnScreen()
 {
     if (g_pGame->GetPlayerPed()->IsInVehicle())
@@ -204,7 +202,7 @@ void CNetGame::SpawnScreen()
     g_pGame->EnableHUD(FALSE);
 }
 
-// 0x00008750
+// 0x00008a60
 void CNetGame::ProcessCustomModelWait()
 {
     if (g_customModels && !modelWaitActive && pools->players->GetLocalPlayer()->GetActiveState() && g_customModels->GetActiveVirtualWorld() && g_customModels->MarkResourceRequests() > 0)
@@ -220,7 +218,7 @@ void CNetGame::ProcessCustomModelWait()
         modelWaitTick = (DWORD)RakNet::GetTime();
 }
 
-// 0x00008810
+// 0x00008b20
 void CNetGame::ProcessPools()
 {
     if (modelWaitActive)
@@ -288,28 +286,28 @@ void CNetGame::ProcessPools()
     }
 }
 
-// 0x00008a40
+// 0x00008d50
 void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
 {
     (void)packet;
     g_pChat->AddDebugMessage("Failed to initialize encryption.");
 }
 
-// 0x00008a60
+// 0x00008d70
 void CNetGame::Packet_ConnectionBanned(Packet* packet)
 {
     (void)packet;
     g_pChat->AddDebugMessage("You are banned from this server.");
 }
 
-// 0x00008a80
+// 0x00008d90
 void CNetGame::Packet_ConnectionRequestAccepted(Packet* packet)
 {
     (void)packet;
     g_pChat->AddDebugMessage("Server has accepted the connection.");
 }
 
-// 0x00008aa0
+// 0x00008db0
 void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 {
     (void)packet;
@@ -317,7 +315,7 @@ void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
     gameState = StateWaitingToConnect;
 }
 
-// 0x00008ad0
+// 0x00008de0
 void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 {
     (void)packet;
@@ -327,7 +325,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
     rakClient->Disconnect(2000, 0);
 }
 
-// 0x00008b10
+// 0x00008e20
 void CNetGame::Packet_InvalidPassword(Packet* packet)
 {
     (void)packet;
@@ -335,14 +333,14 @@ void CNetGame::Packet_InvalidPassword(Packet* packet)
     rakClient->Disconnect(0, 0);
 }
 
-// 0x00008b40
+// 0x00008e50
 // Ignored.
 void CNetGame::Packet_ModifiedPacket(Packet* packet)
 {
     (void)packet;
 }
 
-// 0x00008b50
+// 0x00008e60
 void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
 {
     (void)packet;
@@ -350,7 +348,7 @@ void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
     gameState = StateWaitingToConnect;
 }
 
-// 0x00008b80
+// 0x00008e90
 void CNetGame::ToggleNameTagStatus()
 {
     if (!showNameTagStatus)
@@ -369,7 +367,7 @@ void CNetGame::ToggleNameTagStatus()
     }
 }
 
-// 0x00008c00
+// 0x00008f10
 void CNetGame::UpdatePlayersInfo()
 {
     if (GetTickCount() - g_netPlayersInfoTick > 3000)
@@ -381,7 +379,7 @@ void CNetGame::UpdatePlayersInfo()
     }
 }
 
-// 0x00008ca0
+// 0x00008fb0
 void CNetGame::RemoveMapIcon(BYTE index)
 {
     if (index < 100)
@@ -392,7 +390,7 @@ void CNetGame::RemoveMapIcon(BYTE index)
     }
 }
 
-// 0x00008cd0
+// 0x00008fe0
 void CNetGame::ResetPlayerPool()
 {
     CPlayerPool* old = pools->players;
@@ -402,7 +400,7 @@ void CNetGame::ResetPlayerPool()
     pools->players = created;
 }
 
-// 0x00008d70
+// 0x00009080
 void CNetGame::ResetVehiclePool()
 {
     CVehiclePool* old = pools->vehicles;
@@ -412,7 +410,7 @@ void CNetGame::ResetVehiclePool()
     pools->vehicles = created;
 }
 
-// 0x00008e10
+// 0x00009110
 void CNetGame::ResetTextDrawPool()
 {
     CTextDrawPool* old = pools->textDraws;
@@ -422,7 +420,7 @@ void CNetGame::ResetTextDrawPool()
     pools->textDraws = created;
 }
 
-// 0x00008eb0
+// 0x000091b0
 void CNetGame::ResetObjectPool()
 {
     CObjectPool* old = pools->objects;
@@ -432,7 +430,7 @@ void CNetGame::ResetObjectPool()
     pools->objects = created;
 }
 
-// 0x00008f50
+// 0x00009250
 void CNetGame::ResetGangZonePool()
 {
     CGangZonePool* old = pools->gangZones;
@@ -442,7 +440,7 @@ void CNetGame::ResetGangZonePool()
     pools->gangZones = created;
 }
 
-// 0x00008ff0
+// 0x000092f0
 void CNetGame::ResetPickupPool()
 {
     CPickupPool* old = pools->pickups;
@@ -452,7 +450,7 @@ void CNetGame::ResetPickupPool()
     pools->pickups = created;
 }
 
-// 0x00009050
+// 0x00009350
 void CNetGame::ResetMenuPool()
 {
     CMenuPool* old = pools->menus;
@@ -462,7 +460,7 @@ void CNetGame::ResetMenuPool()
     pools->menus = created;
 }
 
-// 0x000090e0
+// 0x000093f0
 void CNetGame::ResetLabelPool()
 {
     CLabelPool* old = pools->labels;
@@ -472,7 +470,7 @@ void CNetGame::ResetLabelPool()
     pools->labels = created;
 }
 
-// 0x00009180
+// 0x00009490
 void CNetGame::ResetActorPool()
 {
     CActorPool* old = pools->actors;
@@ -482,8 +480,8 @@ void CNetGame::ResetActorPool()
     pools->actors = created;
 }
 
-// 0x00009570
-// 0x000c5530 scalar deleting destructor
+// 0x00009880
+// 0x000c3e60 scalar deleting destructor
 CNetGame::~CNetGame()
 {
     rakClient->Disconnect(0, 0);
@@ -557,7 +555,7 @@ CNetGame::~CNetGame()
     }
 }
 
-// 0x00009730
+// 0x00009a40
 void CNetGame::Packet_UnoccupiedSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
@@ -576,7 +574,7 @@ void CNetGame::Packet_UnoccupiedSync(Packet* packet)
         remote->UpdateUnoccupied(&data);
 }
 
-// 0x00009830
+// 0x00009b40
 void CNetGame::Packet_BulletSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
@@ -597,7 +595,7 @@ void CNetGame::Packet_BulletSync(Packet* packet)
     }
 }
 
-// 0x00009930
+// 0x00009c40
 void CNetGame::Packet_AimSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
@@ -615,7 +613,7 @@ void CNetGame::Packet_AimSync(Packet* packet)
         remote->UpdateAim(&data);
 }
 
-// 0x00009a20
+// 0x00009d30
 void CNetGame::Packet_PassengerSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
@@ -633,7 +631,7 @@ void CNetGame::Packet_PassengerSync(Packet* packet)
         remote->UpdatePassenger(&data);
 }
 
-// 0x00009b10
+// 0x00009e20
 void CNetGame::Packet_TrailerSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
@@ -651,7 +649,7 @@ void CNetGame::Packet_TrailerSync(Packet* packet)
         remote->UpdateTrailer(&data);
 }
 
-// 0x00009c00
+// 0x00009f10
 void CNetGame::Packet_MarkersSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
@@ -693,7 +691,7 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
         while (++index != count);
 }
 
-// 0x00009df0
+// 0x0000a100
 void CNetGame::Packet_AuthKey(Packet* packet)
 {
     RakNet::BitStream input((char*)packet->data, (int)packet->length, false);
@@ -716,7 +714,7 @@ void CNetGame::Packet_AuthKey(Packet* packet)
     rakClient->Send(&output, (PacketPriority)0, (PacketReliability)8, 0);
 }
 
-// 0x00009fb0
+// 0x0000a2c0
 void CNetGame::ResetMapIcons()
 {
     for (BYTE index = 0; index < 100; index++)
@@ -726,7 +724,7 @@ void CNetGame::ResetMapIcons()
     }
 }
 
-// 0x00009ff0
+// 0x0000a300
 void CNetGame::CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type)
 {
     if (index < 100)
@@ -741,7 +739,7 @@ void CNetGame::CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, D
     }
 }
 
-// 0x0000a0a0
+// 0x0000a3b0
 bool NativeSyncBitStream::ReadVelocity(float& x, float& y, float& z)
 {
     float magnitude;
@@ -770,7 +768,7 @@ bool NativeSyncBitStream::ReadVelocity(float& x, float& y, float& z)
     return true;
 }
 
-// 0x0000a1e0
+// 0x0000a4f0
 void CNetGame::ResetPools()
 {
     ResetVehiclePool();
@@ -784,7 +782,7 @@ void CNetGame::ResetPools()
     ResetMenuPool();
 }
 
-// 0x0000a230
+// 0x0000a540
 void CNetGame::ShutdownForRestart()
 {
     for (WORD id = 0; id < 1004; id++)
@@ -837,7 +835,7 @@ void CNetGame::ShutdownForRestart()
     g_pChat->AddInfoMessage("The server is restarting..");
 }
 
-// 0x0000a420
+// 0x0000a740
 void CNetGame::Packet_OnfootSync(Packet* packet)
 {
     RakNet::BitStream bitStream((char*)packet->data, (int)packet->length, false);
@@ -906,7 +904,7 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
         remote->UpdateOnfoot(&data, timestamp);
 }
 
-// 0x0000a6f0
+// 0x0000aa10
 void CNetGame::Packet_IncarSync(Packet* packet)
 {
     RakNet::BitStream bitStream((char*)packet->data, (int)packet->length, false);
@@ -971,7 +969,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
         remote->UpdateIncar(&data, timestamp);
 }
 
-// 0x0000a9d0
+// 0x0000acf0
 void CNetGame::Packet_ConnectionLost(Packet* packet)
 {
     (void)packet;
@@ -989,7 +987,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
     gameState = StateWaitingToConnect;
 }
 
-// 0x0000aa60
+// 0x0000ad80
 void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 {
     RakNet::BitStream input((char*)packet->data, (int)packet->length, true);
@@ -1002,30 +1000,30 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     input.Read(*(WORD*)&port);
     input.Read(*(WORD*)&player);
     input.Read(challenge);
-    challenge ^= 0xfde;
+    challenge ^= 0xfd9;
     if (g_pChat)
         g_pChat->AddDebugMessage("Connected. Joining the game...");
     gameState = StateAwaitingInit;
-    BYTE nameLength = (BYTE)strlen(NetLocalName(pools->players));
+    BYTE nameLength = (BYTE)strlen(GetPlayerPool()->GetLocalPlayerName());
     RakNet::BitStream output;
-    output.Write((DWORD)0xfde);
+    output.Write((DWORD)0xfd9);
     output.Write((BYTE)1);
     output.Write(nameLength);
-    output.Write(NetLocalName(pools->players), nameLength);
+    output.Write(GetPlayerPool()->GetLocalPlayerName(), nameLength);
     output.Write(challenge);
     // GTA SA virtual address: 0x00c9236c, original serial seed string.
     NetGenerateGpci(serial, (const char*)0xc9236c, 1001);
     BYTE serialLength = (BYTE)strlen(serial);
     output.Write(serialLength);
     output.Write(serial, serialLength);
-    output.Write((BYTE)9);
-    output.Write("0.3.DL-R1", 9);
+    output.Write((BYTE)8);
+    output.Write("0.3.7-R5", 8);
     output.Write(challenge);
     rakClient->RPC((int*)"\x19", &output, (PacketPriority)1, (PacketReliability)8, 0, false);
 }
 
 
-// 0x0000af40
+// 0x0000b260
 void CNetGame::UpdateNetwork()
 {
     Packet* packet;
@@ -1092,7 +1090,7 @@ void CNetGame::UpdateNetwork()
     }
 }
 
-// 0x0000b290
+// 0x0000b5b0
 void CNetGame::Process()
 {
     ClientGetFrameElapsed();
@@ -1126,7 +1124,7 @@ void CNetGame::Process()
         exit(0);
 }
 
-// 0x0000b610
+// 0x0000b930
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
 {
     settings = (CNetGameSettings*)calloc(1, sizeof(CNetGameSettings));
@@ -1138,7 +1136,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     rakClient = RakNetworkFactory::GetRakClientInterface();
     InitializePools();
     pools->players->SetLocalPlayerName(nickname);
-    // Native helper RVA 0x0001f1d0 sets the datagram port key to port XOR 0xCCCC.
+    // Native helper RVA 0x0001f710 sets the datagram port key to port XOR 0xCCCC.
     SocketLayer::Instance()->SetDatagramPort((unsigned short)port);
     RegisterRPCs(rakClient);
     RegisterScriptRPCs(rakClient);
@@ -1171,5 +1169,5 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     lanMode = 0;
     modelWaitActive = 0;
     if (g_pChat)
-        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
+        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started");
 }

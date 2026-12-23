@@ -48,7 +48,7 @@ void* UpdateTCPInterfaceLoop( void* arguments );
 #pragma warning( push )
 #endif
 
-// 0x00055920
+// 0x00055e60
 TCPInterface::TCPInterface()
 {
 	isStarted=false;
@@ -75,12 +75,12 @@ TCPInterface::TCPInterface()
 
 #endif
 }
-// 0x00055dc0
+// 0x00056300
 TCPInterface::~TCPInterface()
 {
 	Stop();
 }
-// 0x00056340
+// 0x00056880
 bool TCPInterface::Start(unsigned short port, unsigned short maxIncomingConnections)
 {
 	if (isStarted)
@@ -133,7 +133,7 @@ bool TCPInterface::Start(unsigned short port, unsigned short maxIncomingConnecti
 
 	return true;
 }
-// 0x000559f0
+// 0x00055f30
 void TCPInterface::Stop(void)
 {
 	if (isStarted==false)
@@ -167,7 +167,7 @@ void TCPInterface::Stop(void)
 	lostConnections.Clear();
 	requestedCloseConnections.Clear();
 }
-// 0x00055ab0
+// 0x00055ff0
 PlayerID TCPInterface::Connect(const char* host, unsigned short remotePort)
 {
 	sockaddr_in serverAddress;
@@ -216,7 +216,7 @@ PlayerID TCPInterface::Connect(const char* host, unsigned short remotePort)
 	}
 	return remoteClient->playerId;
 }
-// 0x00055bf0
+// 0x00056130
 void TCPInterface::Send( const char *data, unsigned length, PlayerID playerId )
 {
 	if (isStarted==false)
@@ -232,14 +232,14 @@ void TCPInterface::Send( const char *data, unsigned length, PlayerID playerId )
 	p->playerId=playerId;
 	outgoingMessages.WriteUnlock();
 }
-// 0x00055c60
+// 0x000561a0
 Packet* TCPInterface::Receive( void )
 {
 	if (isStarted==false)
 		return 0;
 	return incomingMessages.ReadLock();
 }
-// 0x00055c80
+// 0x000561c0
 void TCPInterface::CloseConnection( PlayerID playerId )
 {
 	if (isStarted==false)
@@ -250,14 +250,14 @@ void TCPInterface::CloseConnection( PlayerID playerId )
 	*id=playerId;
 	requestedCloseConnections.WriteUnlock();
 }
-// 0x00055cc0
+// 0x00056200
 void TCPInterface::DeallocatePacket( Packet *packet )
 {
 	assert(incomingMessages.CheckReadUnlockOrder(packet));
 	delete [] packet->data;
 	incomingMessages.ReadUnlock();
 }
-// 0x00055ce0
+// 0x00056220
 PlayerID TCPInterface::HasNewConnection(void)
 {
 	PlayerID *out;
@@ -272,7 +272,7 @@ PlayerID TCPInterface::HasNewConnection(void)
 		return UNASSIGNED_PLAYER_ID;
 	}
 }
-// 0x00055d30
+// 0x00056270
 PlayerID TCPInterface::HasLostConnection(void)
 {
 	PlayerID *out;
@@ -290,7 +290,7 @@ PlayerID TCPInterface::HasLostConnection(void)
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x000552b0
+// 0x000557f0
 void TCPInterface::DeleteRemoteClient(RemoteClient *remoteClient, fd_set *exceptionFD)
 {
 //	FD_CLR(remoteClient->socket, exceptionFD);
@@ -302,7 +302,7 @@ void TCPInterface::DeleteRemoteClient(RemoteClient *remoteClient, fd_set *except
 #ifdef _WIN32
 unsigned __stdcall UpdateTCPInterfaceLoop( LPVOID arguments )
 #else
-// 0x00055e60
+// 0x000563a0
 void* UpdateTCPInterfaceLoop( void* arguments )
 #endif
 {

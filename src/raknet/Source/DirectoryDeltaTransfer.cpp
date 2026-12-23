@@ -74,7 +74,7 @@ public:
 	}
 };
 
-// 0x00025830
+// 0x00025d70
 DirectoryDeltaTransfer::DirectoryDeltaTransfer()
 {
 	applicationDirectory[0]=0;
@@ -118,7 +118,7 @@ void DirectoryDeltaTransfer::AddUploadsFromSubdirectory(const char *subdir)
 {
 	availableUploads->AddFilesFromDirectory(applicationDirectory, subdir, true, false, true, 0);
 }
-// 0x00025cd0
+// 0x00026210
 unsigned short DirectoryDeltaTransfer::DownloadFromSubdirectory(const char *subdir, const char *outputSubdir, bool prependAppDirToOutputSubdir, PlayerID host, FileListTransferCBInterface *onFileCallback, PacketPriority _priority, char _orderingChannel)
 {
 	if (rakPeer->GetIndexFromPlayerID(host)==-1)
@@ -171,7 +171,7 @@ void DirectoryDeltaTransfer::ClearUploads(void)
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x00025af0
+// 0x00026030
 void DirectoryDeltaTransfer::OnDownloadRequest(RakPeerInterface *peer, Packet *packet)
 {
 	char subdir[256];

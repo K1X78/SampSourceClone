@@ -12,9 +12,9 @@
 #ifdef GetSystemMetrics
 #undef GetSystemMetrics
 #endif
-// 0x0016be84
+// 0x0012de6c
 __declspec(selectany) DWORD g_clientInputOutsideClick;
-// 0x0016be88
+// 0x0012de70
 __declspec(selectany) DWORD g_clientScoreboardOutsideClick;
 void ClientToggleWindowedMode();
 BOOL ClientHandleKeyRelease(unsigned int key);
@@ -25,12 +25,12 @@ BOOL ClientInstallWindowProcedure();
 int ClientFindScreenshotFilename(std::string* path);
 int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename);
 void ClientCaptureScreenshot();
-// 0x0011b928
+// 0x000e98f0
 extern __declspec(selectany) const char g_screenshotFilenamePattern[] = "\\screens\\sa-mp-%03i.png";
-// 0x0016be78
+// 0x0012de60
 __declspec(selectany) WNDPROC g_clientPreviousWindowProcedure;
 
-// 0x00060d90
+// 0x00061310
 void ClientToggleWindowedMode()
 {
     // GTA SA virtual addresses: current mode C97C18, mode table C97C48, change-mode 745C70.
@@ -51,7 +51,7 @@ void ClientToggleWindowedMode()
     *current = mode;
 }
 
-// 0x00060de0
+// 0x00061360
 BOOL ClientHandleKeyRelease(unsigned int key)
 {
     switch (key)
@@ -72,7 +72,7 @@ BOOL ClientHandleKeyRelease(unsigned int key)
         case VK_F7:
             g_pChat->SwitchMode();
             return FALSE;
-        // 0x0016be7c
+        // 0x0012de64
         case VK_F8:
             g_renderScreenshotRequested = 1;
             return FALSE;
@@ -122,7 +122,7 @@ BOOL ClientHandleKeyRelease(unsigned int key)
     return FALSE;
 }
 
-// 0x00061010
+// 0x00061590
 BOOL ClientHandleCharacter(unsigned int character)
 {
     if (g_pInput && g_pInput->GetEnabledState())
@@ -158,7 +158,7 @@ BOOL ClientHandleCharacter(unsigned int character)
     return FALSE;
 }
 
-// 0x000610d0
+// 0x00061650
 LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (g_clientIntegrityFailures > 10)
@@ -256,7 +256,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
                     return 0;
             }
             break;
-        // 0x00060de0
+        // 0x00061360
         case WM_KEYUP:
             ClientHandleKeyRelease(wparam);
             break;
@@ -276,7 +276,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
                 g_pGame->SetCursorMode(0, TRUE);
             g_pGame->ProcessInputEnabling();
             break;
-        // 0x00061010
+        // 0x00061590
         case WM_CHAR:
             ClientHandleCharacter(wparam);
             break;
@@ -333,7 +333,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
     return CallWindowProcA(g_clientPreviousWindowProcedure, window, message, wparam, lparam);
 }
 
-// 0x00061940
+// 0x00061ec0
 void ClientRefreshWindowProcedure()
 {
     HWND window = g_inputGameWindow;
@@ -345,7 +345,7 @@ void ClientRefreshWindowProcedure()
     }
 }
 
-// 0x00061970
+// 0x00061ef0
 BOOL ClientInstallWindowProcedure()
 {
     HWND window = g_inputGameWindow;
@@ -366,7 +366,7 @@ BOOL ClientInstallWindowProcedure()
     return FALSE;
 }
 
-// 0x00061cf0
+// 0x00062270
 int ClientFindScreenshotFilename(std::string* path)
 {
     path->assign(ClientGetDataDirectory());

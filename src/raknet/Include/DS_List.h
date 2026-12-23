@@ -110,45 +110,45 @@ namespace DataStructures
 	};
 	template <class list_type>
 
-		// 0x00043cf0
-		// 0x00044100
-		// 0x000446d0
-		// 0x00044ca0
-		// 0x000537a0
-		// 0x00054290
-		// 0x00038a40
-		// 0x00038b40
-		// 0x00039510
-		// 0x000443a0
+		// 0x00044230
+		// 0x00044640
+		// 0x00044c10
+		// 0x000451e0
+		// 0x00053ce0
+		// 0x000547d0
+		// 0x00038f80
+		// 0x00039080
+		// 0x00039a50
+		// 0x000448e0
 
-		// 0x000264c0
-		// 0x00044210
-		// 0x00020000
-		// 0x000206c0
-		// 0x00020a00
-		// 0x00020f60
-		// 0x000210c0
-		// 0x000211f0
-		// 0x000245a0
-		// 0x00026fa0
-		// 0x000270c0
-		// 0x00027170
-		// 0x000273c0
-		// 0x000277d0
-		// 0x0002ac90
-		// 0x0002c810
-		// 0x0002ef50
-		// 0x00030cc0
-		// 0x00031470
-		// 0x00044980
-		// 0x0004a140
-		// 0x0004a2b0
-		// 0x0004a420
-		// 0x0004a5d0
-		// 0x0004e6c0
-		// 0x0004ed30
-		// 0x000552d0
-		// 0x00056b70
+		// 0x00026a00
+		// 0x00044750
+		// 0x00020540
+		// 0x00020c00
+		// 0x00020f40
+		// 0x000214a0
+		// 0x00021600
+		// 0x00021730
+		// 0x00024ae0
+		// 0x000274e0
+		// 0x00027600
+		// 0x000276b0
+		// 0x00027900
+		// 0x00027d10
+		// 0x0002b1d0
+		// 0x0002cd50
+		// 0x0002f490
+		// 0x00031200
+		// 0x000319b0
+		// 0x00044ec0
+		// 0x0004a680
+		// 0x0004a7f0
+		// 0x0004a960
+		// 0x0004ab10
+		// 0x0004ec00
+		// 0x0004f270
+		// 0x00055810
+		// 0x000570b0
 		List<list_type>::List()
 	{
 		allocation_size = 0;
@@ -158,44 +158,44 @@ namespace DataStructures
 
 	template <class list_type>
 
-		// 0x000443b0
+		// 0x000448f0
 
-		// 0x00045c30
-		// 0x00020d10
-		// 0x00020f70
-		// 0x00021990
-		// 0x00021a20
-		// 0x00028070
-		// 0x0004f2a0
-		// 0x00056b80
-		// 0x000552e0
-		// 0x000542a0
-		// 0x000537b0
-		// 0x0004e6d0
-		// 0x0004a5e0
-		// 0x0004a430
-		// 0x0004a2c0
-		// 0x0004a150
-		// 0x00044cb0
-		// 0x000446e0
-		// 0x00044110
-		// 0x00043d00
-		// 0x00039520
-		// 0x00038b50
-		// 0x00038a50
-		// 0x00031480
-		// 0x00030cd0
-		// 0x0002ef60
-		// 0x0002c820
-		// 0x0002aca0
-		// 0x000277e0
-		// 0x000273d0
-		// 0x00027180
-		// 0x00026fb0
-		// 0x000245b0
-		// 0x00020a10
-		// 0x000206d0
-		// 0x00020010
+		// 0x00046170
+		// 0x00021250
+		// 0x000214b0
+		// 0x00021ed0
+		// 0x00021f60
+		// 0x000285b0
+		// 0x0004f7e0
+		// 0x000570c0
+		// 0x00055820
+		// 0x000547e0
+		// 0x00053cf0
+		// 0x0004ec10
+		// 0x0004ab20
+		// 0x0004a970
+		// 0x0004a800
+		// 0x0004a690
+		// 0x000451f0
+		// 0x00044c20
+		// 0x00044650
+		// 0x00044240
+		// 0x00039a60
+		// 0x00039090
+		// 0x00038f90
+		// 0x000319c0
+		// 0x00031210
+		// 0x0002f4a0
+		// 0x0002cd60
+		// 0x0002b1e0
+		// 0x00027d20
+		// 0x00027910
+		// 0x000276c0
+		// 0x000274f0
+		// 0x00024af0
+		// 0x00020f50
+		// 0x00020c10
+		// 0x00020550
 		List<list_type>::~List()
 	{
 		if (allocation_size>0)
@@ -204,7 +204,7 @@ namespace DataStructures
 
 
 	template <class list_type>
-		// 0x00027110
+		// 0x00027650
 		List<list_type>::List( const List& original_copy )
 	{
 		// Allocate memory for copy
@@ -262,11 +262,11 @@ namespace DataStructures
 
 
 	template <class list_type>
-		// 0x0004adc0
-		// 0x0004ac80
-		// 0x0004ab40
-		// 0x0004a9f0
-		// 0x00020840
+		// 0x0004b300
+		// 0x0004b1c0
+		// 0x0004b080
+		// 0x0004af30
+		// 0x00020d80
 		inline list_type& List<list_type>::operator[] ( const unsigned int position ) const
 	{
 #ifdef _DEBUG
@@ -279,26 +279,26 @@ namespace DataStructures
 
 
 
-		// 0x00045d50
+		// 0x00046290
 
-		// 0x00053a00
-		// 0x00027470
-		// 0x0002f1f0
-		// 0x0003ad90
-		// 0x00044440
-		// 0x00044780
-		// 0x0004a680
-		// 0x0004a4e0
-		// 0x0004a370
-		// 0x0002d0d0
-		// 0x00020920
-		// 0x000200c0
-		// 0x00054350
-		// 0x0004ebd0
-		// 0x0004a200
-		// 0x00021db0
-		// 0x00021b50
-		// 0x00020aa0
+		// 0x00053f40
+		// 0x000279b0
+		// 0x0002f730
+		// 0x0003b2d0
+		// 0x00044980
+		// 0x00044cc0
+		// 0x0004abc0
+		// 0x0004aa20
+		// 0x0004a8b0
+		// 0x0002d610
+		// 0x00020e60
+		// 0x00020600
+		// 0x00054890
+		// 0x0004f110
+		// 0x0004a740
+		// 0x000222f0
+		// 0x00022090
+		// 0x00020fe0
 		void List<list_type>::Insert( const list_type input, const unsigned int position )
 	{
 #ifdef _DEBUG
@@ -349,43 +349,43 @@ namespace DataStructures
 	template <class list_type>
 
 
-		// 0x000443d0
-		// 0x00044710
+		// 0x00044910
+		// 0x00044c50
 
-		// 0x00045c60
+		// 0x000461a0
 
-		// 0x00053930
-		// 0x000245e0
-		// 0x00026fe0
-		// 0x000271b0
-		// 0x00027400
-		// 0x00027810
-		// 0x0002f120
-		// 0x00030d00
-		// 0x000314b0
-		// 0x00038a80
-		// 0x00038b80
-		// 0x0003ad00
-		// 0x00044140
-		// 0x00044ce0
-		// 0x0004a610
-		// 0x0004e6f0
-		// 0x00055310
-		// 0x00056bb0
-		// 0x000542d0
-		// 0x0004a460
-		// 0x0004a2f0
-		// 0x0004a180
-		// 0x0002d000
-		// 0x0002acc0
-		// 0x00020a30
-		// 0x00020040
-		// 0x0004f2d0
-		// 0x0004eec0
-		// 0x000280a0
-		// 0x00021cb0
-		// 0x00021a50
-		// 0x00020700
+		// 0x00053e70
+		// 0x00024b20
+		// 0x00027520
+		// 0x000276f0
+		// 0x00027940
+		// 0x00027d50
+		// 0x0002f660
+		// 0x00031240
+		// 0x000319f0
+		// 0x00038fc0
+		// 0x000390c0
+		// 0x0003b240
+		// 0x00044680
+		// 0x00045220
+		// 0x0004ab50
+		// 0x0004ec30
+		// 0x00055850
+		// 0x000570f0
+		// 0x00054810
+		// 0x0004a9a0
+		// 0x0004a830
+		// 0x0004a6c0
+		// 0x0002d540
+		// 0x0002b200
+		// 0x00020f70
+		// 0x00020580
+		// 0x0004f810
+		// 0x0004f400
+		// 0x000285e0
+		// 0x000221f0
+		// 0x00021f90
+		// 0x00020c40
 		void List<list_type>::Insert( const list_type input )
 	{
 		// Reallocate list if necessary
@@ -423,7 +423,7 @@ namespace DataStructures
 
 	template <class list_type>
 
-		// 0x00043d30
+		// 0x00044270
 		inline void List<list_type>::Replace( const list_type input, const list_type filler, const unsigned int position )
 	{
 		if ( ( list_size > 0 ) && ( position < list_size ) )
@@ -481,24 +481,24 @@ namespace DataStructures
 
 	template <class list_type>
 
-		// 0x0003ae40
-		// 0x000281a0
+		// 0x0003b380
+		// 0x000286e0
 
-		// 0x0003acc0
-		// 0x00045bf0
-		// 0x00045e50
-		// 0x000216d0
-		// 0x0002d1c0
-		// 0x00031be0
-		// 0x0004aed0
-		// 0x00055d80
-		// 0x0004ae90
-		// 0x0004ae50
-		// 0x0004ae00
-		// 0x0002b4d0
-		// 0x00021ed0
-		// 0x00021c70
-		// 0x000217c0
+		// 0x0003b200
+		// 0x00046130
+		// 0x00046390
+		// 0x00021c10
+		// 0x0002d700
+		// 0x00032120
+		// 0x0004b410
+		// 0x000562c0
+		// 0x0004b3d0
+		// 0x0004b390
+		// 0x0004b340
+		// 0x0002ba10
+		// 0x00022410
+		// 0x000221b0
+		// 0x00021d00
 		void List<list_type>::RemoveAtIndex( const unsigned int position )
 	{
 #ifdef _DEBUG
@@ -531,8 +531,8 @@ namespace DataStructures
 
 	template <class list_type>
 
-		// 0x00038c00
-		// 0x0004e4a0
+		// 0x00039140
+		// 0x0004e9e0
 		unsigned int List<list_type>::GetIndexOf( const list_type input )
 	{
 		for ( unsigned int i = 0; i < list_size; ++i )
@@ -543,11 +543,11 @@ namespace DataStructures
 	}
 
 	template <class list_type>
-		// 0x0004e800
-		// 0x0004ade0
-		// 0x0004aca0
-		// 0x0004aa00
-		// 0x00020850
+		// 0x0004ed40
+		// 0x0004b320
+		// 0x0004b1e0
+		// 0x0004af40
+		// 0x00020d90
 		inline unsigned int List<list_type>::Size( void ) const
 	{
 		return list_size;
@@ -555,36 +555,36 @@ namespace DataStructures
 
 	template <class list_type>
 
-		// 0x00045e90
+		// 0x000463d0
 
-		// 0x00038b00
-		// 0x00043de0
-		// 0x000441d0
-		// 0x00044820
-		// 0x00044940
-		// 0x00053800
-		// 0x00054400
-		// 0x00020170
-		// 0x000209c0
-		// 0x00020fc0
-		// 0x00021060
-		// 0x00021210
-		// 0x000219c0
-		// 0x000278a0
-		// 0x000281e0
-		// 0x0002ad60
-		// 0x0002c860
-		// 0x0002ee90
-		// 0x0002efa0
-		// 0x00031530
-		// 0x00039560
-		// 0x0004a590
-		// 0x0004a720
-		// 0x0004a770
-		// 0x0004a7c0
-		// 0x0004f3f0
-		// 0x00055390
-		// 0x00056c40
+		// 0x00039040
+		// 0x00044320
+		// 0x00044710
+		// 0x00044d60
+		// 0x00044e80
+		// 0x00053d40
+		// 0x00054940
+		// 0x000206b0
+		// 0x00020f00
+		// 0x00021500
+		// 0x000215a0
+		// 0x00021750
+		// 0x00021f00
+		// 0x00027de0
+		// 0x00028720
+		// 0x0002b2a0
+		// 0x0002cda0
+		// 0x0002f3d0
+		// 0x0002f4e0
+		// 0x00031a70
+		// 0x00039aa0
+		// 0x0004aad0
+		// 0x0004ac60
+		// 0x0004acb0
+		// 0x0004ad00
+		// 0x0004f930
+		// 0x000558d0
+		// 0x00057180
 		void List<list_type>::Clear( bool doNotDeallocate )
 	{
 		if ( allocation_size == 0 )

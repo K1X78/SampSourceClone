@@ -16,7 +16,7 @@
 
 #include "RakSleep.h"
 
-// 0x0002a2a0
+// 0x0002a7e0
 char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, const char *sender, const char *recipient, const char *senderName, const char *recipientName, const char *subject, const char *body, FileList *attachedFiles, bool doPrintf)
 {
 	Packet *packet;
@@ -246,7 +246,7 @@ char *EmailSender::Send(const char *hostAddress, unsigned short hostPort, const 
 	return 0; // Success
 }
 
-// 0x00029f40
+// 0x0002a480
 char *EmailSender::GetResponse(TCPInterface *tcpInterface, const PlayerID &emailServer, bool doPrintf)
 {
 	Packet *packet;
@@ -276,7 +276,7 @@ char *EmailSender::GetResponse(TCPInterface *tcpInterface, const PlayerID &email
 	}
 }
 
-// 0x0002a070
+// 0x0002a5b0
 int EmailSender::Base64Encoding(const char *inputData, int dataLength, char *outputData, const char *base64Map)
 {
 	int outputOffset, charCount;

@@ -1,8 +1,8 @@
 #include "PacketFileLogger.h"
 #include "GetTime.h"
 
-// 0x00033550
-// 0x00033530
+// 0x00033a90
+// 0x00033a70
 PacketFileLogger::~PacketFileLogger()
 {
 	fclose(packetLogFile);

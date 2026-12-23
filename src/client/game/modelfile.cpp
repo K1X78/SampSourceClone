@@ -1,18 +1,18 @@
 #include "game/modelfile.h"
 #include "LzmaLib.h"
 #include "game/custommodels.h"
-// 0x00155470
+// 0x00117458
 BYTE g_modelLzmaProperties[5] = { 0x5D, 0x0, 0x0, 0x1, 0x0 };
-// 0x00117c9c
+// 0x000e5c6c
 extern __declspec(selectany) const char g_customTxdVerifyError[] = "[warning] Could not verify 0x%X.txd. Error(%d) Deleting..";
-// 0x00117c60
+// 0x000e5c30
 extern __declspec(selectany) const char g_customTxdCountError[] = "[warning] Too many textures in 0x%X.txd. (%u) Deleting..";
-// 0x00117dac
+// 0x000e5ddc
 extern __declspec(selectany) const char g_customDffVerifyError[] = "[warning] Could not validate 0x%X.dff. Error(%d) Deleting..";
-// 0x00117d68
+// 0x000e5d98
 extern __declspec(selectany) const char g_customDffParseError[] = "[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..";
 
-// 0x000bc060
+// 0x000ba660
 DWORD CModelFileStream::WriteFileChunks(FILE* file)
 {
     BYTE* buffer = data;
@@ -34,7 +34,7 @@ DWORD CModelFileStream::WriteFileChunks(FILE* file)
     return length;
 }
 
-// 0x000bc0c0
+// 0x000ba6c0
 DWORD CModelFileStream::SaveFile(const char* filename)
 {
     FILE* file = fopen(filename, g_customDownloadWriteMode);
@@ -45,13 +45,13 @@ DWORD CModelFileStream::SaveFile(const char* filename)
     return length;
 }
 
-// 0x000bc100
+// 0x000ba700
 DWORD CModelFileStream::SaveHandle(FILE* file)
 {
     return WriteFileChunks(file);
 }
 
-// 0x000bc110
+// 0x000ba710
 bool CModelFileStream::CopyBuffer()
 {
     BYTE* copy = (BYTE*)malloc(length);
@@ -63,7 +63,7 @@ bool CModelFileStream::CopyBuffer()
     return true;
 }
 
-// 0x000bc150
+// 0x000ba750
 DWORD CModelFileStream::Write(const void* input, DWORD count)
 {
     if (position + count > length)
@@ -79,7 +79,7 @@ DWORD CModelFileStream::Write(const void* input, DWORD count)
     return count;
 }
 
-// 0x000bc1d0
+// 0x000ba7d0
 DWORD CModelFileStream::Read(void* output, DWORD count)
 {
     memset(output, 0, count);
@@ -99,7 +99,7 @@ DWORD CModelFileStream::Read(void* output, DWORD count)
     return count;
 }
 
-// 0x000bc250
+// 0x000ba850
 int CModelFileStream::Compress()
 {
     BYTE properties[5];
@@ -127,7 +127,7 @@ int CModelFileStream::Compress()
     return result;
 }
 
-// 0x000bc300
+// 0x000ba900
 int CModelFileStream::Decompress(DWORD outputLength)
 {
     if (!compressed)
@@ -151,7 +151,7 @@ int CModelFileStream::Decompress(DWORD outputLength)
     return result;
 }
 
-// 0x000bc390
+// 0x000ba990
 DWORD CModelFileStream::LoadFile(const char* filename)
 {
     BYTE buffer[2048];
@@ -182,14 +182,14 @@ DWORD CModelFileStream::LoadFile(const char* filename)
     return length;
 }
 
-// Equivalent native forwarding entry at RVA 0x000b9590; original duplicate identity unknown.
-// 0x000bc450
+// Equivalent native forwarding entry at RVA 0x000b8b70; original duplicate identity unknown.
+// 0x000baa50
 DWORD CModelFileStream::WriteDword(DWORD value)
 {
     return Write(&value, 4);
 }
 
-// 0x000bc460
+// 0x000baa60
 DWORD CModelFileStream::WriteWord(WORD value)
 {
     return Write(&value, 2);

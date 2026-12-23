@@ -21,13 +21,13 @@
 #include <string.h>
 #include <memory.h>
 
-// 0x0015fa54
+// 0x00121a3c
 __declspec(selectany) StringCompressor* StringCompressor::instance=0;
-// 0x0015fa58
+// 0x00121a40
 __declspec(selectany) int StringCompressor::referenceCount=0;
 
 
-// 0x00054150
+// 0x00054690
 void StringCompressor::AddReference(void)
 {
 	if (++referenceCount==1)
@@ -36,7 +36,7 @@ void StringCompressor::AddReference(void)
 	}
 }
 
-// 0x000541e0
+// 0x00054720
 void StringCompressor::RemoveReference(void)
 {
 	assert(referenceCount > 0);
@@ -52,13 +52,13 @@ void StringCompressor::RemoveReference(void)
 }
 
 
-// 0x000536f0
+// 0x00053c30
 StringCompressor* StringCompressor::Instance(void)
 {
 	return instance;
 }
 
-// 0x0013fdd0
+// 0x00101de8
 unsigned int englishCharacterFrequencies[ 256 ] =
 {
 	0,
@@ -320,7 +320,7 @@ unsigned int englishCharacterFrequencies[ 256 ] =
 };
 
 
-// 0x00053f20
+// 0x00054460
 StringCompressor::StringCompressor()
 {
 	DataStructures::Map<int, HuffmanEncodingTree *>::IMPLEMENT_DEFAULT_COMPARISON();
@@ -330,7 +330,7 @@ StringCompressor::StringCompressor()
 	huffmanEncodingTree->GenerateFromFrequencyTable( englishCharacterFrequencies );
 	huffmanEncodingTrees.Set(0, huffmanEncodingTree);
 }
-// 0x00053fd0
+// 0x00054510
 void StringCompressor::GenerateTreeFromStrings( unsigned char *input, unsigned inputLength, int languageID )
 {
 	HuffmanEncodingTree *huffmanEncodingTree;
@@ -360,8 +360,8 @@ void StringCompressor::GenerateTreeFromStrings( unsigned char *input, unsigned i
 }
 
 
-// 0x000540d0
-// 0x000541c0
+// 0x00054610
+// 0x00054700
 StringCompressor::~StringCompressor()
 {
 	for (unsigned i=0; i < huffmanEncodingTrees.Size(); i++)
@@ -369,7 +369,7 @@ StringCompressor::~StringCompressor()
 }
 
 
-// 0x00053c60
+// 0x000541a0
 void StringCompressor::EncodeString( const char *input, int maxCharsToWrite, RakNet::BitStream *output, int languageID )
 {
 	HuffmanEncodingTree *huffmanEncodingTree;
@@ -403,7 +403,7 @@ void StringCompressor::EncodeString( const char *input, int maxCharsToWrite, Rak
 	output->WriteBits( encodedBitStream.GetData(), stringBitLength );
 }
 
-// 0x00053d90
+// 0x000542d0
 bool StringCompressor::DecodeString( char *output, int maxCharsToWrite, RakNet::BitStream *input, int languageID )
 {
 	HuffmanEncodingTree *huffmanEncodingTree;

@@ -41,7 +41,7 @@ public:
     void UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail);
     void Hide();
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
-    // 0x00008220
+    // 0x00008530
     BOOL IsVisible() { return visible; }
     CDownloadWindow(IDirect3DDevice9* device);
     // Native name retained; also lays out the dialog and list control.

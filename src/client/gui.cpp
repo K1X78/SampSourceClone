@@ -17,7 +17,7 @@
 #include <DXUTgui.h>
 #include <GetTime.h>
 #include <string.h>
-// 0x001554a0
+// 0x0011748c
 char g_fontDefaultFace[] = "Arial";
 // 0x002acab8
 __declspec(selectany) CDXUTDialog* g_guiScoreboardDialog;
@@ -58,10 +58,10 @@ __declspec(selectany) CScoreboard* g_deviceScoreboard;
 __declspec(selectany) CDXUTDialogResourceManager* g_deviceDialogResources;
 // 0x002acacc
 __declspec(selectany) IDirect3DSurface9* g_deviceCursorSurface;
-// 0x0016be80
+// 0x0012de68
 __declspec(selectany) DWORD g_deviceResetMarker;
 
-// 0x000c6950
+// 0x000c5290
 int FontGetHeight()
 {
     int height;
@@ -76,7 +76,7 @@ int FontGetHeight()
     return height + g_pConfig->GetIntValue("fontsize") * 2;
 }
 
-// 0x000c69a0
+// 0x000c52e0
 int FontGetDeathWindowHeight()
 {
     int base = 14;
@@ -86,13 +86,13 @@ int FontGetDeathWindowHeight()
     return adjusted < base ? base : adjusted;
 }
 
-// 0x000c69e0
+// 0x000c5320
 int FontGetDialogHeight()
 {
     return g_pConfig->GetIntValue("fontsize") * 2 + 20;
 }
 
-// 0x000c6a00
+// 0x000c5340
 int FontGetWeight()
 {
     int weight = g_pConfig->GetIntValue("fontweight");
@@ -101,7 +101,7 @@ int FontGetWeight()
     return weight == 1 ? 400 : 700;
 }
 
-// 0x000c6a30
+// 0x000c5370
 const char* FontGetFace()
 {
     if (g_pConfig && g_pConfig->GetStringValue("fontface"))
@@ -109,7 +109,7 @@ const char* FontGetFace()
     return g_fontDefaultFace;
 }
 
-// 0x000c6a60
+// 0x000c53a0
 void ClientInitializeDialogResources()
 {
     g_deviceDialogResources = new CDXUTDialogResourceManager;
@@ -117,7 +117,7 @@ void ClientInitializeDialogResources()
     g_deviceDialogResources->OnResetDevice();
 }
 
-// 0x000c6ce0
+// 0x000c5620
 void ClientInitializeGui()
 {
     if (g_guiScoreboardDialog)
@@ -231,7 +231,7 @@ void ClientInitializeGui()
     }
 }
 
-// 0x000c6af0
+// 0x000c5430
 void ClientRefreshGuiFonts()
 {
     if (g_guiScoreboardDialog)
@@ -250,7 +250,7 @@ void ClientRefreshGuiFonts()
         g_renderDownloadWindow->ResetFonts();
 }
 
-// 0x000c6b60
+// 0x000c54a0
 void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     switch (id)
@@ -284,7 +284,7 @@ void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, vo
         g_renderDialog->Close(1);
 }
 
-// 0x000c6bf0
+// 0x000c5530
 void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     switch (id)
@@ -296,14 +296,14 @@ void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, voi
     }
 }
 
-// 0x000c6c30
+// 0x000c5570
 void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     if (g_guiScoreboardDialog && event == 0x701 && g_deviceScoreboard)
         g_deviceScoreboard->SendNotification();
 }
 
-// 0x000c6c60
+// 0x000c55a0
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     // Native resolves the local player even for events that do not dispatch a command.
@@ -326,8 +326,8 @@ void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, voi
 }
 
 // Both empty callbacks are confirmed native RET 16 bodies.
-// 0x000c6cc0
+// 0x000c5600
 void CALLBACK ClientGuiPanelEvent(UINT event, int id, CDXUTControl* control, void* context) {}
 
-// 0x000c6cd0
+// 0x000c5610
 void CALLBACK ClientGuiDownloadEvent(UINT event, int id, CDXUTControl* control, void* context) {}

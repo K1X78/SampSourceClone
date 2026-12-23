@@ -16,29 +16,29 @@
 namespace CryptoFnsDetail
 {
 // CryptoAPI export names are XOR-encoded in the original DLL.
-// 0x0011bb0c
+// 0x000e9ad4
 extern __declspec(selectany) const char advapiName[] = {0x34, 0x31, 0x23, 0x34, 0x25, 0x3c, 0x66, 0x67, 0x55};
-// 0x0011bb18
+// 0x000e9ae0
 extern __declspec(selectany) const char acquireContextName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x14, 0x36, 0x24, 0x20, 0x3c, 0x27,
                                        0x30, 0x16, 0x3a, 0x3b, 0x21, 0x30, 0x2d, 0x21, 0x14, 0x55};
-// 0x0011bb30
+// 0x000e9af8
 extern __declspec(selectany) const char releaseContextName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x07, 0x30, 0x39, 0x30, 0x34, 0x26, 0x30,
                                        0x16, 0x3a, 0x3b, 0x21, 0x30, 0x2d, 0x21, 0x55};
-// 0x0011bb48
+// 0x000e9b10
 extern __declspec(selectany) const char createHashName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x16, 0x27, 0x30, 0x34, 0x21, 0x30, 0x1d, 0x34, 0x26, 0x3d, 0x55};
-// 0x0011bb58
+// 0x000e9b20
 extern __declspec(selectany) const char destroyHashName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x11, 0x30, 0x26, 0x21, 0x27, 0x3a, 0x2c, 0x1d, 0x34, 0x26, 0x3d, 0x55};
-// 0x0011bb70
+// 0x000e9b38
 extern __declspec(selectany) const char hashDataName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x1d, 0x34, 0x26, 0x3d, 0x11, 0x34, 0x21, 0x34, 0x55};
-// 0x0011bb80
+// 0x000e9b48
 extern __declspec(selectany) const char destroyKeyName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x11, 0x30, 0x26, 0x21, 0x27, 0x3a, 0x2c, 0x1e, 0x30, 0x2c, 0x55};
-// 0x0011bb90
+// 0x000e9b58
 extern __declspec(selectany) const char importKeyName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x1c, 0x38, 0x25, 0x3a, 0x27, 0x21, 0x1e, 0x30, 0x2c, 0x55};
-// 0x0011bba0
+// 0x000e9b68
 extern __declspec(selectany) const char verifySignatureName[] = {0x16, 0x27, 0x2c, 0x25, 0x21, 0x03, 0x30, 0x27, 0x3c, 0x33, 0x2c, 0x06,
                                         0x3c, 0x32, 0x3b, 0x34, 0x21, 0x20, 0x27, 0x30, 0x14, 0x55};
 
-// 0x000650f0
+// 0x00065670
 FARPROC xCryptGetFunction(const char* name)
 {
     char* module = new char[9];
@@ -86,49 +86,49 @@ using namespace CryptoFnsDetail;
     __asm mov eax, function \
     __asm jmp eax
 
-// 0x00065170
+// 0x000656f0
 __declspec(naked) BOOL WINAPI xCryptCallAcquireContext(HCRYPTPROV* provider, LPCSTR containerName, LPCSTR providerName, DWORD providerType, DWORD flags)
 {
     XCRYPT_FORWARD(acquireContextFunction, acquireContextName);
 }
 
-// 0x000651a0
+// 0x00065720
 __declspec(naked) BOOL WINAPI xCryptCallReleaseContext(HCRYPTPROV provider, DWORD flags)
 {
     XCRYPT_FORWARD(releaseContextFunction, releaseContextName);
 }
 
-// 0x000651d0
+// 0x00065750
 __declspec(naked) BOOL WINAPI xCryptCallCreateHash(HCRYPTPROV provider, ALG_ID algorithm, HCRYPTKEY key, DWORD flags, HCRYPTHASH* hash)
 {
     XCRYPT_FORWARD(createHashFunction, createHashName);
 }
 
-// 0x00065200
+// 0x00065780
 __declspec(naked) BOOL WINAPI xCryptCallDestroyHash(HCRYPTHASH hash)
 {
     XCRYPT_FORWARD(destroyHashFunction, destroyHashName);
 }
 
-// 0x00065230
+// 0x000657b0
 __declspec(naked) BOOL WINAPI xCryptCallHashData(HCRYPTHASH hash, const BYTE* data, DWORD dataLength, DWORD flags)
 {
     XCRYPT_FORWARD(hashDataFunction, hashDataName);
 }
 
-// 0x00065260
+// 0x000657e0
 __declspec(naked) BOOL WINAPI xCryptCallDestroyKey(HCRYPTKEY key)
 {
     XCRYPT_FORWARD(destroyKeyFunction, destroyKeyName);
 }
 
-// 0x00065290
+// 0x00065810
 __declspec(naked) BOOL WINAPI xCryptCallImportKey(HCRYPTPROV provider, const BYTE* data, DWORD dataLength, HCRYPTKEY publicKey, DWORD flags, HCRYPTKEY* key)
 {
     XCRYPT_FORWARD(importKeyFunction, importKeyName);
 }
 
-// 0x000652c0
+// 0x00065840
 __declspec(naked) BOOL WINAPI xCryptCallVerifySignature(HCRYPTHASH hash, const BYTE* signature, DWORD signatureLength, HCRYPTKEY publicKey, LPCSTR description, DWORD flags)
 {
     XCRYPT_FORWARD(verifySignatureFunction, verifySignatureName);

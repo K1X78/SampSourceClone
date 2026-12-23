@@ -18,7 +18,7 @@ public:
     CDXUTDialog* dialog;
     BOOL visible;
     CRenderPanel(IDirect3DDevice9* device);
-    // 0x00060d80
+    // 0x00061300
     BOOL IsVisible() { return visible; }
     void ResetDialogControls(CDXUTDialog* pDialog);
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);

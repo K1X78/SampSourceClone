@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x0006eec0
+// 0x0006f480
 CDialog::CDialog(IDirect3DDevice9* device)
 {
     this->device = device;
@@ -36,13 +36,13 @@ CDialog::CDialog(IDirect3DDevice9* device)
         titles[i] = 0;
 }
 
-// 0x0006ef10
+// 0x0006f4d0
 bool CDialog::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     return CDXUTIMEEditBox::StaticMsgProc(message, wparam, lparam) != false;
 }
 
-// 0x0006ef30
+// 0x0006f4f0
 bool CDialog::IsInputHidden()
 {
     if (input)
@@ -50,12 +50,12 @@ bool CDialog::IsInputHidden()
     return false;
 }
 
-// 0x0011c304
+// 0x000ea2dc
 extern __declspec(selectany) const float g_dialogNegativeLineScale = -1.5f;
-// 0x00118490
+// 0x000e6400
 extern __declspec(selectany) const float g_dialogLineScale = 1.5f;
 
-// 0x0006f0f0
+// 0x0006f6b0
 RECT* CDialog::GetRect(RECT* rect)
 {
     int left = x;
@@ -67,15 +67,16 @@ RECT* CDialog::GetRect(RECT* rect)
     return rect;
 }
 
-// 0x0006f120
+// 0x0006f6e0
 int CDialog::GetTextWidth(const char* value)
 {
     ID3DXFont* font = dialog->GetFont(1)->pFont;
     RECT rect = {0, 0, 0, 0};
-    char buffer[129];
+    char buffer[257];
     if (value && strlen(value) && font)
     {
-        strcpy(buffer, value);
+        memset(buffer, 0, sizeof(buffer));
+        strncpy(buffer, value, 256);
         ChatStripColorTags(buffer);
         font->DrawTextA(0, buffer, -1, &rect, 0x540, 0xffffffff);
         return rect.right - rect.left;
@@ -83,14 +84,14 @@ int CDialog::GetTextWidth(const char* value)
     return -1;
 }
 
-// 0x0006f1e0
+// 0x0006f7a0
 int CDialog::GetFontHeight()
 {
     return dialog->GetFont(1)->nHeight;
 }
 
 // Descriptive recovery name; the delimiter is returned without consumption.
-// 0x0006f200
+// 0x0006f7c0
 const char* CDialog::CopyColumn(const char* value, char* output, int limit)
 {
     while (*value == '\t')
@@ -109,7 +110,7 @@ const char* CDialog::CopyColumn(const char* value, char* output, int limit)
 }
 
 // Descriptive recovery name; a newline is returned without consumption.
-// 0x0006f260
+// 0x0006f820
 const char* CDialog::CopyLine(const char* value, char* output, int limit)
 {
     int copied = 0;
@@ -123,7 +124,7 @@ const char* CDialog::CopyLine(const char* value, char* output, int limit)
     return *value ? value : 0;
 }
 
-// 0x0006f2a0
+// 0x0006f860
 void CDialog::Hide()
 {
     g_pGame->SetCursorMode(0, FALSE);
@@ -131,7 +132,7 @@ void CDialog::Hide()
     active = FALSE;
 }
 
-// 0x0006ef40
+// 0x0006f500
 void CDialog::Recalc()
 {
     if (width < buttonWidth * 2 + 30)
@@ -162,7 +163,7 @@ void CDialog::Recalc()
     input->SetLocation(5, contentHeight - editFontOffset - buttonHeight - 24);
 }
 
-// 0x0006f2d0
+// 0x0006f890
 void CDialog::Draw()
 {
     if (!active || g_pInput->GetEnabledState() || g_deviceScoreboard->enabled)
@@ -193,7 +194,7 @@ void CDialog::Draw()
     }
 }
 
-// 0x0006f460
+// 0x0006fa20
 void CDialog::ResetDialogControls(CDXUTDialog* parent)
 {
     dialog = parent;
@@ -225,30 +226,34 @@ void CDialog::ResetDialogControls(CDXUTDialog* parent)
     input->SetVisible(false);
 }
 
-// 0x0006f630
+// The line and the cell that PopulateList and PopulateTable are reading.
+__declspec(selectany) char g_dialogLine[257];
+__declspec(selectany) char g_dialogCell[129];
+
+// 0x0006fbf0
 BOOL CDialog::PopulateList(const char* value, SIZE* size)
 {
     list->RemoveAllItems();
     list->SetColumnCount(0);
+    const char* cursor = value;
     int row = 0, widest = 0, totalHeight = 0;
-    while (value && *value)
+    while (cursor && *cursor)
     {
-        char line[264];
-        memset(line, 0, 256);
-        value = CopyLine(value, line, 256);
-        if (strlen(line))
+        memset(g_dialogLine, 0, sizeof(g_dialogLine));
+        cursor = CopyLine(cursor, g_dialogLine, 256);
+        if (strlen(g_dialogLine))
         {
-            int measured = GetTextWidth(line);
+            int measured = GetTextWidth(g_dialogLine);
             if (measured > widest)
                 widest = measured;
             totalHeight += GetFontHeight();
-            list->AddItem(line, (void*)row, -1);
+            list->AddItem(g_dialogLine, (void*)row, -1);
             ++row;
         }
-        if (!value)
+        if (!cursor)
             break;
-        if (*value == '\n')
-            ++value;
+        if (*cursor == '\n')
+            ++cursor;
     }
     if (size)
     {
@@ -258,37 +263,35 @@ BOOL CDialog::PopulateList(const char* value, SIZE* size)
     return TRUE;
 }
 
-// 0x0006f730
+// 0x0006fce0
 int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
 {
     list->RemoveAllItems();
     list->SetColumnCount(0);
     int widths[4];
-    char cell[129];
-    char line[264];
     int columns = 0;
     int totalHeight = 0;
     widths[3] = 0; widths[0] = 0; widths[1] = 0; widths[2] = 0;
     const char* cursor = value;
-    memset(line, 0, 256);
+    memset(g_dialogLine, 0, sizeof(g_dialogLine));
     if ((BYTE)header)
-        cursor = CopyLine(value, line, 256);
+        cursor = CopyLine(value, g_dialogLine, 256);
     else
-        CopyLine(value, line, 256);
-    if (strlen(line))
+        CopyLine(value, g_dialogLine, 256);
+    if (strlen(g_dialogLine))
     {
-        const char* column = line;
+        const char* column = g_dialogLine;
         do
         {
             if (columns >= 4)
                 break;
-            memset(cell, 0, sizeof(cell));
-            column = CopyColumn(column, cell, 128);
+            memset(g_dialogCell, 0, sizeof(g_dialogCell));
+            column = CopyColumn(column, g_dialogCell, 128);
             memset(columnTitles[columns], 0, 129);
             if ((BYTE)header)
             {
-                strncpy(columnTitles[columns], cell, 128);
-                int measured = GetTextWidth(cell);
+                strncpy(columnTitles[columns], g_dialogCell, 128);
+                int measured = GetTextWidth(g_dialogCell);
                 if (measured > widths[columns])
                     widths[columns] = measured;
             }
@@ -300,32 +303,32 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
         int row = 0;
         while (cursor && *cursor)
         {
-            memset(line, 0, 256);
-            cursor = CopyLine(cursor, line, 256);
+            memset(g_dialogLine, 0, 256);
+            cursor = CopyLine(cursor, g_dialogLine, 256);
             bool added = false;
-            if (strlen(line))
+            if (strlen(g_dialogLine))
             {
                 int col = 0;
-                column = line;
+                column = g_dialogLine;
                 do
                 {
                     if (col > columnCount)
                         break;
-                    memset(cell, 0, sizeof(cell));
-                    column = CopyColumn(column, cell, 128);
-                    int measured = GetTextWidth(cell);
+                    memset(g_dialogCell, 0, sizeof(g_dialogCell));
+                    column = CopyColumn(column, g_dialogCell, 128);
+                    int measured = GetTextWidth(g_dialogCell);
                     // col can reach columnCount (4): as in samp.dll, widths[4] then
-                    // reads the first bytes of cell.
+                    // reads past the array.
                     if (measured > widths[col])
                         widths[col] = measured;
                     if (col == 0)
                     {
-                        list->AddItem(cell, (void*)row, -1);
+                        list->AddItem(g_dialogCell, (void*)row, -1);
                         added = true;
                         totalHeight += GetFontHeight();
                     }
                     else
-                        list->SetSubItemText(row, col - 1, cell);
+                        list->SetSubItemText(row, col - 1, g_dialogCell);
                     ++col;
                 }
                 while (column);
@@ -352,7 +355,7 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
     return -1;
 }
 
-// 0x0006fa50
+// 0x0006ffb0
 void CDialog::Show(int requestId, int style, const char* caption, const char* value, const char* firstButton, const char* secondButton, BOOL remote)
 {
     if (requestId < 0)
@@ -544,10 +547,10 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     active = TRUE;
 }
 
-// 0x0011c348
+// 0x000ea320
 extern __declspec(selectany) const int g_dialogResponseRpcId = 62;
 
-// 0x000700d0
+// 0x00070630
 void CDialog::Close(char response)
 {
     if (!active)

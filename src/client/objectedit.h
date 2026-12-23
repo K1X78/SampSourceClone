@@ -29,7 +29,7 @@ enum ObjectEditButton
 class CObjectEdit
 {
 public:
-    // 0x00017850
+    // 0x00017d40
     WORD GetObjectId();
     SIZE buttonSize;
     // Screen areas of the buttons, in the order they are tested against the cursor.
@@ -56,7 +56,7 @@ public:
     ID3DXLine* line;
     ID3DXFont *smallFont, *largeFont;
     DWORD hoveredButton; // OBJECT_EDIT_BUTTON_...
-    // 0x00002ea0
+    // 0x00002e70
     BOOL IsEnabled() { return enabled; }
     const char* GetMaxSizeChar();
     // Selector is an axis (0..2), not a boolean font selector.

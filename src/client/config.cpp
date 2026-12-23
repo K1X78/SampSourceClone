@@ -35,7 +35,7 @@ __declspec(selectany) char g_clientChatFilename[264];
 // The scanner keeps walking through argument values, including quoted paths.
 // Later -c/-d occurrences overwrite earlier debug/online selection.
 
-// 0x00065680
+// 0x00065c00
 CConfig::~CConfig()
 {
     for (int i = 0; i < MAX_ENTRIES; ++i)
@@ -46,7 +46,7 @@ CConfig::~CConfig()
     }
 }
 
-// 0x000656c0
+// 0x00065c40
 void CConfig::FindFirstFree()
 {
     int last = 0;
@@ -56,7 +56,7 @@ void CConfig::FindFirstFree()
     upperBound = last + 1;
 }
 
-// 0x00065710
+// 0x00065c90
 int CConfig::GetIndex(const char* name)
 {
     // Native mutates the supplied key despite the const signature in references.
@@ -67,13 +67,13 @@ int CConfig::GetIndex(const char* name)
     return -1;
 }
 
-// 0x000657b0
+// 0x00065d30
 bool CConfig::DoesExist(const char* name)
 {
     return (GetIndex(name) >= 0) ? true : false;
 }
 
-// 0x000657d0
+// 0x00065d50
 int CConfig::CreateEntry(const char* name)
 {
     int index = 0;
@@ -96,7 +96,7 @@ int CConfig::CreateEntry(const char* name)
     return index;
 }
 
-// 0x00065890
+// 0x00065e10
 int CConfig::GetIntValue(const char* name)
 {
     int i = GetIndex(name);
@@ -107,7 +107,7 @@ int CConfig::GetIntValue(const char* name)
     return entries[i].intValue;
 }
 
-// 0x000658c0
+// 0x00065e40
 const char* CConfig::GetStringValue(const char* name)
 {
     int i = GetIndex(name);
@@ -118,7 +118,7 @@ const char* CConfig::GetStringValue(const char* name)
     return entries[i].stringValue;
 }
 
-// 0x000658f0
+// 0x00065e70
 float CConfig::GetFloatValue(const char* name)
 {
     int i = GetIndex(name);
@@ -129,7 +129,7 @@ float CConfig::GetFloatValue(const char* name)
     return entries[i].floatValue;
 }
 
-// 0x00065920
+// 0x00065ea0
 BOOL CConfig::Free(const char* name)
 {
     int i = GetIndex(name);
@@ -143,20 +143,20 @@ BOOL CConfig::Free(const char* name)
     return TRUE;
 }
 
-// 0x00065980
+// 0x00065f00
 int CConfig::GetValueType(const char* name)
 {
     int i = GetIndex(name);
     return i < 0 ? VALUE_TYPE_NONE : entries[i].type;
 }
 
-// 0x000659b0
+// 0x00065f30
 CConfig::ConfigEntry* CConfig::GetEntry(int index)
 {
     return index >= 0 && index < MAX_ENTRIES && occupied[index] ? &entries[index] : 0;
 }
 
-// 0x000659e0
+// 0x00065f60
 int CConfig::GetType(const char* text)
 {
     if (!text || !strlen(text))
@@ -166,7 +166,7 @@ int CConfig::GetType(const char* text)
     return strchr(text, '.') ? VALUE_TYPE_FLOAT : VALUE_TYPE_INT;
 }
 
-// 0x00065a50
+// 0x00065fd0
 BOOL CConfig::Save()
 {
     FILE* file = fopen(filename, "w");
@@ -193,7 +193,7 @@ BOOL CConfig::Save()
     return TRUE;
 }
 
-// 0x00065b00
+// 0x00066080
 BOOL CConfig::WriteIntValue(const char* name, int value, BOOL readOnly)
 {
     int i = GetIndex(name);
@@ -214,7 +214,7 @@ BOOL CConfig::WriteIntValue(const char* name, int value, BOOL readOnly)
     return TRUE;
 }
 
-// 0x00065b60
+// 0x000660e0
 BOOL CConfig::WriteStringValue(const char* name, const char* value, BOOL readOnly)
 {
     int i = GetIndex(name);
@@ -238,7 +238,7 @@ BOOL CConfig::WriteStringValue(const char* name, const char* value, BOOL readOnl
     return TRUE;
 }
 
-// 0x00065c00
+// 0x00066180
 BOOL CConfig::WriteFloatValue(const char* name, float value, BOOL readOnly)
 {
     int i = GetIndex(name);
@@ -259,7 +259,7 @@ BOOL CConfig::WriteFloatValue(const char* name, float value, BOOL readOnly)
     return TRUE;
 }
 
-// 0x00065c60
+// 0x000661e0
 void CConfig::Write(const char* name, char* value)
 {
     switch (GetType(value))
@@ -281,7 +281,7 @@ void CConfig::Write(const char* name, char* value)
     }
 }
 
-// 0x00065cf0
+// 0x00066270
 BOOL CConfig::Load()
 {
     FILE* file = fopen(filename, "r");
@@ -330,7 +330,7 @@ BOOL CConfig::Load()
     return TRUE;
 }
 
-// 0x00065e60
+// 0x000663e0
 CConfig::CConfig(const char* file)
 {
     for (int i = 0; i < MAX_ENTRIES; ++i)

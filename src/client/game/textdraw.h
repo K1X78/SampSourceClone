@@ -70,9 +70,9 @@ class CTextDraw
 
 public:
     CTextDraw(const TextDrawTransmit* info, const char* text);
-    // 0x00070d10
+    // 0x00071270
     RECT* GetSelectableRect() { return data.format.selectable && data.hasSelectableRect ? &data.selectableRect : 0; }
-    // 0x00070d30
+    // 0x00071290
     void SetHover(BYTE active, DWORD color)
     {
         data.hovered = active;

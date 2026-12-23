@@ -50,9 +50,9 @@ namespace big
 
 	// r = x^y Mod n (fast for small y)
 
-	// 0x0003c930
+	// 0x0003ce70
 
-	// 0x0003d1f0
+	// 0x0003d730
 	BIGONETYPE void simpleModExp( T &x0, T &y0, T &n0, T &r0 )
 	{
 		BIGDOUBLESIZE( T, x );
@@ -106,9 +106,9 @@ namespace big
 
 	// computes Rn = 2^k (mod n), n < 2^k
 
-	// 0x0003c860
+	// 0x0003cda0
 
-	// 0x0003ce50
+	// 0x0003d390
 	BIGONETYPE void rModn( T &n, T &Rn )
 	{
 		BIGDOUBLESIZE( T, dR );
@@ -128,7 +128,7 @@ namespace big
 
 	// computes c = GCD(a, b)
 
-	// 0x0003b530
+	// 0x0003ba70
 	BIGONETYPE void GCD( T &a0, T &b0, T &c )
 	{
 		T a;
@@ -172,9 +172,9 @@ namespace big
 
 	// directly computes x = c - a * b (mod n) > 0, c < n
 
-	// 0x0003b790
+	// 0x0003bcd0
 
-	// 0x0003bbb0
+	// 0x0003c0f0
 	BIGONETYPE void SubMulMod( T &a, T &b, T &c, T &n, T &x )
 	{
 		BIGDOUBLESIZE( T, da );
@@ -220,9 +220,9 @@ namespace big
 	Trying to keep everything positive
 	*/
 
-	// 0x0003cef0
+	// 0x0003d430
 
-	// 0x0003d640
+	// 0x0003db80
 	BIGONETYPE void computeRinverse( T &n0, T &rp )
 	{
 		T x0, x1, x2, a, b, q;
@@ -547,9 +547,9 @@ namespace big
 	*/
 	// directly compute a^-1 s.t. a^-1 a (mod b) = 1, a < b, GCD(a, b)
 
-	// 0x0003cbb0
+	// 0x0003d0f0
 
-	// 0x0003d390
+	// 0x0003d8d0
 	BIGONETYPE void computeModularInverse( T &a0, T &b0, T &ap )
 	{
 		T x0, x1, x2;
@@ -672,9 +672,9 @@ namespace big
 
 	// indirectly computes  n' s.t. 1 = r' r - n' n = GCD(r, n)
 
-	// 0x0003f8b0
+	// 0x0003fdf0
 
-	// 0x0003fcc0
+	// 0x00040200
 	BIGONETYPE void computeNRinverse( T &n0, T &np )
 	{
 		BIGDOUBLESIZE( T, r );
@@ -824,7 +824,7 @@ start_squaring:
 	#pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
 
-	// 0x0003f980
+	// 0x0003fec0
 	BIGTWOTYPES void CRTModExp( Bigger &x, Bigger &C, Bigger &d, T &p, T &q, T &pInverse, T &pnp, T &pxp, T &qnp, T &qxp )
 	{
 		// d1 = d mod (p - 1)
@@ -904,7 +904,7 @@ start_squaring:
 
 	// generates a suitable public exponent s.t. 4 < e << phi, GCD(e, phi) = 1
 
-	// 0x0003cad0
+	// 0x0003d010
 	BIGONETYPE void computePublicExponent( T &phi, T &e )
 	{
 		T r, one, two;
@@ -929,7 +929,7 @@ start_squaring:
 
 	// directly computes private exponent
 
-	// 0x0003fcb0 thunk to 0x0003d390
+	// 0x000401f0 thunk to 0x0003d8d0
 	BIGONETYPE void computePrivateExponent( T &e, T &phi, T &d )
 	{
 		// d = e^-1 (mod phi), 1 < e << phi
@@ -986,7 +986,7 @@ start_squaring:
 	...
 	*/
 
-	// 0x0003fd80
+	// 0x000402c0
 	BIGONETYPE bool RabinMillerPrimalityTest( T &n, u32 insurance )
 	{
 		// check divisibility by small primes <= 1621 (speeds up computation)
@@ -1076,7 +1076,7 @@ start_squaring:
 
 	// generates a strong pseudo-prime
 
-	// 0x00040910
+	// 0x00040e50
 	BIGONETYPE void generateStrongPseudoPrime( T &n )
 	{
 		do
@@ -1118,14 +1118,14 @@ start_squaring:
 		BIGHALFSIZE( T, pInverse );
 
 	public:
-		// 0x0003c720
+		// 0x0003cc60
 		RSACrypt()
 		{
 			reset();
 		}
 
 
-		// 0x0003c730
+		// 0x0003cc70
 		~RSACrypt()
 		{
 			reset();
@@ -1133,7 +1133,7 @@ start_squaring:
 
 	public:
 
-		// 0x0003ab90
+		// 0x0003b0d0
 		void reset()
 		{
 			zero( d );
@@ -1146,7 +1146,7 @@ start_squaring:
 #ifdef RSASUPPORTGENPRIME
 
 
-		// 0x00042200
+		// 0x00042740
 		void generateKeys()
 		{
 			BIGHALFSIZE( T, p0 );
@@ -1161,7 +1161,7 @@ start_squaring:
 #endif // RSASUPPORTGENPRIME
 
 
-		// 0x00040780
+		// 0x00040cc0
 		BIGSMALLTYPE void setPrivateKey( Smaller &c_p, Smaller &c_q )
 		{
 			factorsAvailable = true;
@@ -1238,7 +1238,7 @@ start_squaring:
 			rModn( q, qxp );
 		}
 
-		// 0x00040650
+		// 0x00040b90
 		void setPublicKey( u32 c_e, T &c_n )
 		{
 			reset(); // in case we knew a private key
@@ -1280,7 +1280,7 @@ start_squaring:
 
 	public:
 
-		// 0x000406b0
+		// 0x00040bf0
 		void encrypt( T &M, T &x )
 		{
 			if ( factorsAvailable )
@@ -1290,7 +1290,7 @@ start_squaring:
 		}
 
 
-		// 0x00040720
+		// 0x00040c60
 		void decrypt( T &C, T &x )
 		{
 			if ( factorsAvailable )

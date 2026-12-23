@@ -2,12 +2,12 @@
 #define SAMP_RECOVERED_FONT_WRAPPER_H
 #include <d3dx9.h>
 #include <windows.h>
-// Native vtable RVA 0x0011c438. No added destructor or reference count.
+// Native vtable RVA 0x000ea410. No added destructor or reference count.
 class CFontWrapper : public ID3DXFont
 {
 public:
     // Initializes only the COM vptr; wrapped font pointer is untouched.
-    // 0x0006b310
+    // 0x0006b8d0
     CFontWrapper() {}
     ID3DXFont* font;
     virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** output);
@@ -43,5 +43,5 @@ extern int g_fontGlyphCursor;
 void FontAnsiToWide(const char*, wchar_t*, int);
 void FontNextAnsiGlyphColor();
 void FontNextGlyphColor();
-// samp.dll RVA: unknown (recovery accessor for static sprite object RVA 0x00140bd8)
+// samp.dll RVA: unknown (recovery accessor for static sprite object RVA 0x00102bf0)
 #endif

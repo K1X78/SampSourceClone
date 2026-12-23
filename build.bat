@@ -1,5 +1,5 @@
 @echo off
-rem build.bat - builds samp.dll (SA-MP 0.3.DL client) byte for byte identical to the official file
+rem build.bat - builds samp.dll (SA-MP 0.3.7-R5 client) byte for byte identical to the official file
 rem and checks its SHA-256.
 rem
 rem Needs on Windows: CMake 3.25 or newer, Ninja and Python 3. Visual Studio 2022 ships CMake and
@@ -11,7 +11,7 @@ rem Output: dist\samp.dll
 setlocal EnableExtensions
 cd /d "%~dp0"
 
-set "EXPECTED=bccdb297464bd382625635be25585df07a8fa6668bc0015650708e3eb4ffcd4b"
+set "EXPECTED=b72b5dbe725f81864ca3f78bc7063bda56cc05fc7188af822fa7a754432553a2"
 set "BUILD=build\vc71-cmake"
 
 if not exist "toolchains\vs2003\bin\cl.exe" (echo Visual C++ .NET 2003 was not found in toolchains\vs2003. See README.md, "Requirements". & exit /b 1)
@@ -50,7 +50,7 @@ echo.
 echo SHA-256  %HASH%
 echo expected %EXPECTED%
 if /i "%HASH%"=="%EXPECTED%" (
-    echo OK: dist\samp.dll is byte for byte the official samp.dll 0.3.DL.
+    echo OK: dist\samp.dll is byte for byte the official samp.dll 0.3.7-R5.
     exit /b 0
 )
 echo MISMATCH: dist\samp.dll differs from the official samp.dll.

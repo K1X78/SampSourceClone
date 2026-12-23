@@ -42,7 +42,7 @@ public:
 typedef char NativePickupExtent[(sizeof(Pickup) == 20) ? 1 : -1];
 typedef char NativeWeaponPickupExtent[(sizeof(WeaponPickupState) == 3) ? 1 : -1];
 typedef char NativePickupPoolExtent[(sizeof(CPickupPool) == 0x23004) ? 1 : -1];
-// 0x00008190 (header inline, emitted with netgame.cpp)
+// 0x000084a0 (header inline, emitted with netgame.cpp)
 inline CPickupPool::CPickupPool()
 {
     typedef char CountOffset[(offsetof(CPickupPool, count) == 0) ? 1 : -1];

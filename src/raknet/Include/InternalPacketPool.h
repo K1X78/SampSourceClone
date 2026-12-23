@@ -35,7 +35,7 @@ public:
 	/// Get an InternalPacket pointer.  Will either allocate a new one or return one from the pool
 	/// \return An InternalPacket pointer.
 
-	// 0x00044ec0
+	// 0x00045400
 	InternalPacket* GetPointer( void )
 	{if ( pool.Size() )
 		return pool.Pop();

@@ -32,7 +32,7 @@ class RakClientInterface
 
 public:
 	/// Destructor
-	// 0x00033b00
+	// 0x00034040
 	virtual ~RakClientInterface() {}
 
 	///Call this to connect the client to the specified host (ip or domain name) and server port.

@@ -8,9 +8,9 @@
 #include <DXUTgui.h>
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x0011c75c
+// 0x000ea734
 extern __declspec(selectany) const char g_renderPanelTitle[10] = "Transform";
-// 0x00071100
+// 0x00071660
 CRenderPanel::CRenderPanel(IDirect3DDevice9* device)
 {
     this->device = device;
@@ -23,7 +23,7 @@ CRenderPanel::CRenderPanel(IDirect3DDevice9* device)
     sliderSpacing = 38;
 }
 
-// 0x00071140
+// 0x000716a0
 void CRenderPanel::ResetDialogControls(CDXUTDialog* pDialog)
 {
     dialog = pDialog;
@@ -37,14 +37,14 @@ void CRenderPanel::ResetDialogControls(CDXUTDialog* pDialog)
     dialog->AddSlider(34, 50, sliderSpacing + secondY, sliderWidth, sliderHeight, -100, 100, 0, false, 0);
     dialog->GetSlider(34)->SetButtonColor(D3DXCOLOR(0xff99cc99));
 }
-// 0x000712b0
+// 0x00071810
 // Not called.
 BOOL CRenderPanel::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     return FALSE;
 }
 
-// 0x000712c0
+// 0x00071820
 void CRenderPanel::UpdateLayout()
 {
     int panelHeight = height;
@@ -55,7 +55,7 @@ void CRenderPanel::UpdateLayout()
     y = rect.bottom - height - 10;
     dialog->SetLocation(x, y);
 }
-// 0x00071320
+// 0x00071880
 void CRenderPanel::GetRect(RECT* out)
 {
     out->left = x;
@@ -63,7 +63,7 @@ void CRenderPanel::GetRect(RECT* out)
     out->top = y;
     out->bottom = height + out->top;
 }
-// 0x00071350
+// 0x000718b0
 void CRenderPanel::Show()
 {
     FontSize measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
@@ -74,13 +74,13 @@ void CRenderPanel::Show()
     UpdateLayout();
     visible = TRUE;
 }
-// 0x000713c0
+// 0x00071920
 void CRenderPanel::Hide()
 {
     dialog->SetVisible(false);
     visible = FALSE;
 }
-// 0x000713d0
+// 0x00071930
 void CRenderPanel::ProcessControls()
 {
     if (!dialog)
@@ -95,7 +95,7 @@ void CRenderPanel::ProcessControls()
     if (value)
         g_deviceObjectEdit->ApplyChanges(2, value * g_objectPoolSecondsPerTick);
 }
-// 0x00071480
+// 0x000719e0
 void CRenderPanel::DrawLabels()
 {
     CObjectEdit* editor = g_deviceObjectEdit;
@@ -115,7 +115,7 @@ void CRenderPanel::DrawLabels()
     rect.bottom = rect.top + 1;
     font->DrawTextA(0, g_deviceObjectEdit->GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
 }
-// 0x00071560
+// 0x00071ac0
 void CRenderPanel::Draw()
 {
     if (!visible)

@@ -94,7 +94,7 @@ public:
 
 public:
     // Matrix access
-    // Inlined into LoadFrame 0x10092380; no standalone native entry.
+    // Inlined into LoadFrame 0x10092900; no standalone native entry.
     void        SetMatrix( D3DXMATRIX* pmat ) { m_mat = *pmat; }
     // Inline accessor; no standalone native entry.
     D3DXMATRIX* GetMatrix()                   { return &m_mat; }

@@ -26,7 +26,7 @@ extern void _declspec(noreturn) GameForcedExit(int iReasonCode);
 
 //------------------------------------
 
-// 0x00064550
+// 0x00064ad0
 void CArchiveFS::LoadEntries()
 {
     // Get the file signature, verify it... use the result to decode the entries table
@@ -123,7 +123,7 @@ void CArchiveFS::LoadEntries()
 
 //------------------------------------
 
-// 0x000647b0
+// 0x00064d30
 bool CArchiveFS::Load(BYTE* pbData, DWORD nLength)
 {
     if (m_bLoaded)
@@ -146,7 +146,7 @@ bool CArchiveFS::Load(BYTE* pbData, DWORD nLength)
     return true;
 }
 
-// 0x00064890
+// 0x00064e10
 void CArchiveFS::Unload()
 {
     if (!m_bLoaded)
@@ -159,7 +159,7 @@ void CArchiveFS::Unload()
     m_bEntriesLoaded = false;
 }
 
-// 0x000648c0
+// 0x00064e40
 DWORD CArchiveFS::GetFileIndex(DWORD dwFileHash)
 {
     if (!m_bEntriesLoaded)
@@ -188,7 +188,7 @@ DWORD CArchiveFS::GetFileIndex(DWORD dwFileHash)
     return *ppEntry;
 }
 
-// 0x00064940
+// 0x00064ec0
 DWORD CArchiveFS::GetFileIndex(char* szFileName)
 {
     // PRE: szFileName must be the filename only (no paths!)
@@ -216,7 +216,7 @@ DWORD CArchiveFS::GetFileIndex(char* szFileName)
     return dwIndex;
 }
 
-// 0x000649a0
+// 0x00064f20
 DWORD CArchiveFS::GetFileSize(DWORD dwFileIndex)
 {
     AFS_ENTRYBT_NODE* node = *(reinterpret_cast<AFS_ENTRYBT_NODE**>(&dwFileIndex));
@@ -226,7 +226,7 @@ DWORD CArchiveFS::GetFileSize(DWORD dwFileIndex)
     return saaEntry.dwFileSize;
 }
 
-// 0x000649e0
+// 0x00064f60
 BYTE* CArchiveFS::GetFileData(DWORD dwFileIndex)
 {
     CTinyEncrypt tinyEnc;
@@ -288,7 +288,7 @@ BYTE* CArchiveFS::GetFileData(DWORD dwFileIndex)
     }
 }
 
-// 0x00064bd0
+// 0x00065150
 void CArchiveFS::UnloadData(DWORD dwFileIndex)
 {
     AFS_ENTRYBT_NODE* node = *(reinterpret_cast<AFS_ENTRYBT_NODE**>(&dwFileIndex));
@@ -300,7 +300,7 @@ void CArchiveFS::UnloadData(DWORD dwFileIndex)
     }
 }
 
-// 0x00064dd0
+// 0x00065350
 CArchiveFS::CArchiveFS(void)
 {
     m_dwNumEntries = SAA_MAX_ENTRIES;
@@ -308,7 +308,7 @@ CArchiveFS::CArchiveFS(void)
     m_bEntriesLoaded = false;
 }
 
-// 0x00064e20
+// 0x000653a0
 CArchiveFS::CArchiveFS(DWORD dwNumEntries, DWORD dwFDSize)
 {
     m_dwNumEntries = dwNumEntries;
@@ -318,11 +318,11 @@ CArchiveFS::CArchiveFS(DWORD dwNumEntries, DWORD dwFDSize)
     m_Header.dwFakeDataSize = dwFDSize;
 }
 
-// 0x00064e80
-// 0x00065010 scalar deleting destructor
+// 0x00065400
+// 0x00065590 scalar deleting destructor
 CArchiveFS::~CArchiveFS(void) {}
 
-// 0x00064f20
+// 0x000654a0
 bool CArchiveFS::Load(char* szFileName)
 {
     if (m_bLoaded)

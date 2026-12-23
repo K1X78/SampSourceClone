@@ -1,6 +1,7 @@
 #include "game/modelfile.h"
+#include <math.h>
 
-// 0x000bb170
+// 0x000b9630
 CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
 {
     if (!input->length)
@@ -25,7 +26,7 @@ CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
     return chunk;
 }
 
-// 0x000bb280
+// 0x000b9740
 DWORD CDffFile::StoreFrames(CModelFileChunk* chunk)
 {
     if (!frames)
@@ -36,7 +37,7 @@ DWORD CDffFile::StoreFrames(CModelFileChunk* chunk)
     return 0;
 }
 
-// 0x000bb2a0
+// 0x000b9760
 DWORD CDffFile::StoreGeometryList(CModelFileChunk* chunk)
 {
     if (!geometryList)
@@ -48,7 +49,7 @@ DWORD CDffFile::StoreGeometryList(CModelFileChunk* chunk)
         return 0;
 }
 
-// 0x000bb2c0
+// 0x000b9780
 DWORD CDffFile::StoreAtomic(CModelFileChunk* chunk)
 {
     if (!atomic)
@@ -60,7 +61,7 @@ DWORD CDffFile::StoreAtomic(CModelFileChunk* chunk)
         return 0;
 }
 
-// 0x000bb2e0
+// 0x000b97a0
 DWORD CDffFile::StoreStructure(CModelFileChunk* chunk)
 {
     if (!structure)
@@ -71,7 +72,7 @@ DWORD CDffFile::StoreStructure(CModelFileChunk* chunk)
     return 0;
 }
 
-// 0x000bb300
+// 0x000b97c0
 DWORD CDffFile::StoreExtension(CModelFileChunk* chunk)
 {
     if (!extension)
@@ -82,7 +83,7 @@ DWORD CDffFile::StoreExtension(CModelFileChunk* chunk)
     return 0;
 }
 
-// 0x000bb320
+// 0x000b97e0
 DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
 {
     CModelFileChunk* chunk = ReadChunk(&parent->stream);
@@ -131,7 +132,7 @@ DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
     return 1;
 }
 
-// 0x000bb460
+// 0x000b9920
 DWORD CDffFile::LoadFile(const char* filename)
 {
     if (!stream.LoadFile(filename))
@@ -168,7 +169,7 @@ DWORD CDffFile::LoadFile(const char* filename)
     return 1;
 }
 
-// 0x000bb520
+// 0x000b99e0
 DWORD CDffFile::LoadCollisionFile(const char* filename)
 {
     if (!stream.LoadFile(filename))
@@ -188,7 +189,7 @@ DWORD CDffFile::LoadCollisionFile(const char* filename)
     return 1;
 }
 
-// 0x000bb5a0
+// 0x000b9a60
 DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename)
 {
     CModelFileStream output;
@@ -197,7 +198,7 @@ DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filenam
     return output.SaveFile(filename);
 }
 
-// 0x000bb640
+// 0x000b9b00
 DWORD CDffFile::SaveFile(const char* filename)
 {
     CModelFileStream output;
@@ -227,7 +228,7 @@ DWORD CDffFile::SaveFile(const char* filename)
     return output.SaveFile(filename);
 }
 
-// 0x000bb820
+// 0x000b9ce0
 DWORD CDffFile::SaveCompressedFile(const char* filename)
 {
     CModelFileStream output;
@@ -242,7 +243,7 @@ DWORD CDffFile::SaveCompressedFile(const char* filename)
     return output.SaveFile(filename);
 }
 
-// 0x000bb940
+// 0x000b9e00
 DWORD CDffFile::AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
 {
     if (!parent || !child)
@@ -253,7 +254,7 @@ DWORD CDffFile::AppendChunk(CModelFileChunk* parent, const CModelFileChunk* chil
     return 1;
 }
 
-// 0x000bb990
+// 0x000b9e50
 DWORD CDffFile::AppendCollisionFile(const char* filename)
 {
     CModelFileChunk chunk;
@@ -266,7 +267,7 @@ DWORD CDffFile::AppendCollisionFile(const char* filename)
     return AppendChunk(extension, &chunk);
 }
 
-// 0x000bbaa0
+// 0x000b9f60
 DWORD CDffFile::VerifyFrameExtension(CModelFileChunk* chunk)
 {
     while (!chunk->stream.HasEnded())
@@ -287,7 +288,7 @@ DWORD CDffFile::VerifyFrameExtension(CModelFileChunk* chunk)
     return 1;
 }
 
-// 0x000bbb30
+// 0x000b9ff0
 DWORD CDffFile::ReadFrames()
 {
     if (!frames)
@@ -325,7 +326,7 @@ DWORD CDffFile::ReadFrames()
     return 1;
 }
 
-// 0x000bbc80
+// 0x000ba140
 bool CDffFile::IsModified()
 {
     DWORD count = geometries.GetRecordCount();
@@ -335,7 +336,7 @@ bool CDffFile::IsModified()
     return false;
 }
 
-// 0x000bbcc0
+// 0x000ba180
 bool CDffFile::RebuildGeometryList()
 {
     if (geometries.GetRecordCount() <= 0)
@@ -369,50 +370,55 @@ bool CDffFile::RebuildGeometryList()
         return false;
 }
 
-// 0x000bbf00
+// 0x000ba3c0
 DWORD CDffFile::ReadGeometries()
 {
-    if (!geometryList)
-        return 0;
-    geometryList->stream.Reset();
-    DWORD header[3];
-    geometryList->stream.Read(header, 12);
-    if (header[0] != 1 || header[1] != 4)
+    if (geometryList)
     {
-        SetError(0xabe7);
-        return 0;
-    }
-    if (geometryList->stream.ReadInt() != 1)
-    {
-        SetError(0xabe6);
-        return 0;
-    }
-    CModelFileChunk* chunk = ReadChunk(&geometryList->stream);
-    if (chunk)
-    {
-        if (chunk->type == 15)
+        geometryList->stream.Reset();
+        DWORD header[3];
+        geometryList->stream.Read(header, 12);
+        if (header[0] == 1 && header[1] == 4)
         {
-            chunk->stream.Read(header, 12);
-            if (header[0] == 1)
+            int count = geometryList->stream.ReadInt();
+            printf("[geometry:info] Geometry list contains %u geometries\n", count);
+            if (count != 1)
             {
-                CModelGeometry* geometry = new CModelGeometry;
-                if (geometry->Read(&chunk->stream, chunk->version))
-                    geometries.AddRecord(geometry);
-                else
-                {
-                    SetError(geometry->GetError());
-                    SetDetail(geometry->GetDetail());
-                    delete geometry;
-                    return 0;
-                }
+                printf("[geometry:error] Only a clump with 1 geometry is supported\n");
+                SetError(0xabe6);
+                return 0;
             }
+            CModelFileChunk* chunk = ReadChunk(&geometryList->stream);
+            if (chunk)
+            {
+                if (chunk->type == 15)
+                {
+                    chunk->stream.Read(header, 12);
+                    if (header[0] == 1)
+                    {
+                        CModelGeometry* geometry = new CModelGeometry;
+                        if (geometry->Read(&chunk->stream, chunk->version))
+                            geometries.AddRecord(geometry);
+                        else
+                        {
+                            printf("[info] Read geometry failed error = %u\n", geometry->GetError());
+                            SetError(geometry->GetError());
+                            SetDetail(geometry->GetDetail());
+                            delete geometry;
+                            return 0;
+                        }
+                    }
+                }
+                delete chunk;
+            }
+            return 1;
         }
-        delete chunk;
+        SetError(0xabe7);
     }
-    return 1;
+    return 0;
 }
 
-// 0x000bb040
+// 0x000b9500
 // Not called.
 inline DWORD CModelFileStream::SetBuffer(BYTE* buffer, DWORD size)
 {
@@ -424,9 +430,55 @@ inline DWORD CModelFileStream::SetBuffer(BYTE* buffer, DWORD size)
     return size;
 }
 
-// 0x000bb0e0
+// 0x000b95a0
 // Not called.
 DWORD CModelFileChunk::SetBuffer(BYTE* buffer, DWORD size)
 {
     return stream.SetBuffer(buffer, size);
+}
+
+// 0x000ba540
+float ModelVectorDot(const CVector* a, const CVector* b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+// 0x000ba560
+void ModelVectorCross(CVector* out, const CVector* a, const CVector* b)
+{
+    out->x = (a->y * b->z) - (b->y * a->z);
+    out->y = (a->z * b->x) - (b->z * a->x);
+    out->z = (a->x * b->y) - (b->x * a->y);
+}
+
+// 0x000ba5a0
+void ModelVectorSubtract(CVector* out, const CVector* a, const CVector* b)
+{
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+// 0x000ba5d0
+void ModelVectorAdd(CVector* out, const CVector* a, const CVector* b)
+{
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+// 0x000ba600
+float ModelVectorLength(const CVector* vector)
+{
+    float z = vector->z, y = vector->y, x = vector->x;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+// 0x000ba630
+void ModelVectorNormalize(CVector* out, const CVector* vector)
+{
+    float scale = 1.0f / ModelVectorLength(vector);
+    out->x = scale * vector->x;
+    out->y = scale * vector->y;
+    out->z = scale * vector->z;
 }

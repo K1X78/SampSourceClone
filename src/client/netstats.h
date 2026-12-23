@@ -19,7 +19,7 @@ extern char g_netStatsScratch[16384];
 extern char g_netStatsDisplay[16384];
 extern DWORD g_netStatsShotCompMode;
 extern const char g_netStatsRatesFormat[49];
-// 0x0011b858
+// 0x000e9820
 extern const char g_netStatsModelsFormat[140];
 extern const char g_netStatsOnFootFormat[22];
 extern const char g_netStatsInCarFormat[21];

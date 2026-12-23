@@ -24,7 +24,7 @@
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091c70
+// 0x000921f0
 CDXUTMesh::CDXUTMesh( LPCSTR strName )
 {
     StringCchCopyA( m_strName, 512, strName );
@@ -43,8 +43,8 @@ CDXUTMesh::CDXUTMesh( LPCSTR strName )
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091ce0
-// 0x00091dd0 scalar deleting destructor
+// 0x00092260
+// 0x00092350 scalar deleting destructor
 CDXUTMesh::~CDXUTMesh()
 {
     Destroy();
@@ -108,7 +108,7 @@ HRESULT CDXUTMesh::Create( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR strFilename )
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x000921b0
+// 0x00092730
 HRESULT CDXUTMesh::Create( LPDIRECT3DDEVICE9 pd3dDevice,
                           LPD3DXFILEDATA pFileData )
 {
@@ -143,7 +143,7 @@ HRESULT CDXUTMesh::Create( LPDIRECT3DDEVICE9 pd3dDevice,
 }
 
 
-// 0x00091df0
+// 0x00092370
 HRESULT CDXUTMesh::CreateMaterials( LPCSTR strPath, IDirect3DDevice9 *pd3dDevice, ID3DXBuffer *pAdjacencyBuffer, ID3DXBuffer *pMtrlBuffer )
 {
     // Get material info for the mesh
@@ -240,7 +240,7 @@ HRESULT CDXUTMesh::CreateMaterials( LPCSTR strPath, IDirect3DDevice9 *pd3dDevice
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00090fe0
+// 0x00091560
 HRESULT CDXUTMesh::SetFVF( LPDIRECT3DDEVICE9 pd3dDevice, DWORD dwFVF )
 {
     LPD3DXMESH pTempSysMemMesh = NULL;
@@ -294,7 +294,7 @@ HRESULT CDXUTMesh::SetFVF( LPDIRECT3DDEVICE9 pd3dDevice, DWORD dwFVF )
 // Desc: Convert the mesh to the format specified by the given vertex
 //       declarations.
 //-----------------------------------------------------------------------------
-// 0x00091100
+// 0x00091680
 HRESULT CDXUTMesh::SetVertexDecl( LPDIRECT3DDEVICE9 pd3dDevice, const D3DVERTEXELEMENT9 *pDecl )
 {
     LPD3DXMESH pTempSysMemMesh = NULL;
@@ -378,7 +378,7 @@ HRESULT CDXUTMesh::SetVertexDecl( LPDIRECT3DDEVICE9 pd3dDevice, const D3DVERTEXE
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x000912c0
+// 0x00091840
 HRESULT CDXUTMesh::RestoreDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice )
 {
     if( NULL == m_pSysMemMesh )
@@ -401,7 +401,7 @@ HRESULT CDXUTMesh::RestoreDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice )
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091330
+// 0x000918b0
 HRESULT CDXUTMesh::InvalidateDeviceObjects()
 {
     SAFE_RELEASE( m_pLocalMesh );
@@ -416,7 +416,7 @@ HRESULT CDXUTMesh::InvalidateDeviceObjects()
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091360
+// 0x000918e0
 HRESULT CDXUTMesh::Destroy()
 {
     InvalidateDeviceObjects();
@@ -439,7 +439,7 @@ HRESULT CDXUTMesh::Destroy()
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091400
+// 0x00091980
 HRESULT CDXUTMesh::Render( LPDIRECT3DDEVICE9 pd3dDevice, bool bDrawOpaqueSubsets,
                           bool bDrawAlphaSubsets )
 {
@@ -584,7 +584,7 @@ HRESULT CDXUTMesh::Render( ID3DXEffect *pEffect,
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091cf0
+// 0x00092270
 CDXUTMeshFrame::CDXUTMeshFrame( LPCSTR strName )
 {
     StringCchCopyA( m_strName, 512, strName );
@@ -602,8 +602,8 @@ CDXUTMeshFrame::CDXUTMeshFrame( LPCSTR strName )
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091840
-// 0x00091db0 scalar deleting destructor
+// 0x00091dc0
+// 0x00092330 scalar deleting destructor
 CDXUTMeshFrame::~CDXUTMeshFrame()
 {
     SAFE_DELETE( m_pChild );
@@ -638,7 +638,7 @@ bool CDXUTMeshFrame::EnumMeshes( bool (*EnumMeshCB)(CDXUTMesh*,void*),
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x000918d0
+// 0x00091e50
 CDXUTMesh* CDXUTMeshFrame::FindMesh( LPCSTR strMeshName )
 {
     CDXUTMesh* pMesh;
@@ -691,7 +691,7 @@ CDXUTMeshFrame* CDXUTMeshFrame::FindFrame( LPCSTR strFrameName )
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091980
+// 0x00091f00
 HRESULT CDXUTMeshFrame::Destroy()
 {
     if( m_pMesh )  m_pMesh->Destroy();
@@ -712,7 +712,7 @@ HRESULT CDXUTMeshFrame::Destroy()
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091a10
+// 0x00091f90
 HRESULT CDXUTMeshFrame::RestoreDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice )
 {
     if( m_pMesh )  m_pMesh->RestoreDeviceObjects( pd3dDevice );
@@ -728,7 +728,7 @@ HRESULT CDXUTMeshFrame::RestoreDeviceObjects( LPDIRECT3DDEVICE9 pd3dDevice )
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00091a50
+// 0x00091fd0
 HRESULT CDXUTMeshFrame::InvalidateDeviceObjects()
 {
     if( m_pMesh )  m_pMesh->InvalidateDeviceObjects();
@@ -782,7 +782,7 @@ HRESULT CDXUTMeshFrame::Render( LPDIRECT3DDEVICE9 pd3dDevice, bool bDrawOpaqueSu
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x00092380
+// 0x00092900
 HRESULT CDXUTMeshFile::LoadFrame( LPDIRECT3DDEVICE9 pd3dDevice,
                              LPD3DXFILEDATA pFileData,
                              CDXUTMeshFrame* pParentFrame )
@@ -861,7 +861,7 @@ HRESULT CDXUTMeshFile::LoadFrame( LPDIRECT3DDEVICE9 pd3dDevice,
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// 0x000922b0
+// 0x00092830
 HRESULT CDXUTMeshFile::LoadMesh( LPDIRECT3DDEVICE9 pd3dDevice,
                             LPD3DXFILEDATA pFileData,
                             CDXUTMeshFrame* pParentFrame )
@@ -897,7 +897,7 @@ HRESULT CDXUTMeshFile::LoadMesh( LPDIRECT3DDEVICE9 pd3dDevice,
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// The official body at 0x10092560 lies inside the 0x10092380 reference region
+// The official body at 0x10092ae0 lies inside the 0x10092900 reference region
 // (no separate inventory label); no standalone native entry is counted.
 HRESULT CDXUTMeshFile::CreateFromResource( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR strResource, LPCSTR strType )
 {
@@ -974,7 +974,7 @@ HRESULT CDXUTMeshFile::CreateFromResource( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR 
 // Name:
 // Desc:
 //-----------------------------------------------------------------------------
-// The official body at 0x10092740 lies inside the 0x10092380 reference region
+// The official body at 0x10092cc0 lies inside the 0x10092900 reference region
 // (no separate inventory label); no standalone native entry is counted.
 HRESULT CDXUTMeshFile::Create( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR strFilename )
 {

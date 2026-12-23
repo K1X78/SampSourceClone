@@ -15,15 +15,15 @@
 #pragma warning( push )
 #endif
 
-// 0x00030db0
+// 0x000312f0
 LogCommandParser::LogCommandParser()
 {
 	RegisterCommand(CommandParserInterface::VARIABLE_NUMBER_OF_PARAMETERS,"Subscribe","[<ChannelName>] - Subscribes to a named channel, or all channels");
 	RegisterCommand(CommandParserInterface::VARIABLE_NUMBER_OF_PARAMETERS,"Unsubscribe","[<ChannelName>] - Unsubscribes from a named channel, or all channels");
 	memset(channelNames,0,sizeof(channelNames));
 }
-// 0x00031240
-// 0x00030e40
+// 0x00031780
+// 0x00031380
 LogCommandParser::~LogCommandParser()
 {
 }
@@ -99,7 +99,7 @@ void LogCommandParser::SendHelp(TransportInterface *transport, PlayerID playerId
 	transport->Send(playerId, "You can subscribe to or unsubscribe from named channels.\r\n");
 	PrintChannels(playerId, transport);
 }
-// 0x00030f20
+// 0x00031460
 void LogCommandParser::AddChannel(const char *channelName)
 {
 	unsigned channelIndex;
@@ -121,7 +121,7 @@ void LogCommandParser::AddChannel(const char *channelName)
 	// No more available channels - max 32 with this implementation where I save subscribed channels with bit operations
 	assert(0);
 }
-// 0x00030f50
+// 0x00031490
 void LogCommandParser::WriteLog(const char *channelName, const char *format, ...)
 {
 	if (channelName==0 || format==0)
@@ -169,7 +169,7 @@ void LogCommandParser::WriteLog(const char *channelName, const char *format, ...
 		}
 	}
 }
-// 0x00030b90
+// 0x000310d0
 void LogCommandParser::PrintChannels(PlayerID playerId, TransportInterface *transport) const
 {
 	unsigned i;
@@ -201,7 +201,7 @@ void LogCommandParser::OnConnectionLost(PlayerID playerId, TransportInterface *t
 {
 	Unsubscribe(playerId, 0);
 }
-// 0x000310a0
+// 0x000315e0
 unsigned LogCommandParser::Unsubscribe(PlayerID playerId, const char *channelName)
 {
 	unsigned i;
@@ -230,7 +230,7 @@ unsigned LogCommandParser::Unsubscribe(PlayerID playerId, const char *channelNam
 	}
 	return (unsigned)-1;
 }
-// 0x00031150
+// 0x00031690
 unsigned LogCommandParser::Subscribe(PlayerID playerId, const char *channelName)
 {
 	unsigned i;
@@ -264,7 +264,7 @@ unsigned LogCommandParser::Subscribe(PlayerID playerId, const char *channelName)
 	remoteUsers.Insert(newUser);
 	return channelIndex;
 }
-// 0x00030c70
+// 0x000311b0
 unsigned LogCommandParser::GetChannelIndexFromName(const char *channelName)
 {
 	unsigned i;

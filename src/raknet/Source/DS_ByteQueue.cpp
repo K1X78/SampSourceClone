@@ -58,7 +58,7 @@ void ByteQueue::WriteBytes(const char *in, unsigned length)
 	}
 	writeOffset=(writeOffset+length) % lengthAllocated;
 }
-// 0x000261a0
+// 0x000266e0
 bool ByteQueue::ReadBytes(char *out, unsigned length, bool peek)
 {
 	if (GetBytesWritten() < length)
@@ -78,7 +78,7 @@ bool ByteQueue::ReadBytes(char *out, unsigned length, bool peek)
 		
 	return true;
 }
-// 0x00025fc0
+// 0x00026500
 void ByteQueue::Clear(void)
 {
 	if (lengthAllocated)
@@ -86,7 +86,7 @@ void ByteQueue::Clear(void)
 	readOffset=writeOffset=lengthAllocated=0;
 	data=0;
 }
-// 0x00026000
+// 0x00026540
 unsigned ByteQueue::GetBytesWritten(void) const
 {
 	if (writeOffset>=readOffset)
@@ -94,12 +94,12 @@ unsigned ByteQueue::GetBytesWritten(void) const
 	else
 		return (writeOffset-1)+(lengthAllocated-readOffset);
 }
-// 0x00026020
+// 0x00026560
 void ByteQueue::IncrementReadOffset(unsigned length)
 {
 	readOffset=(readOffset+length) % lengthAllocated;
 }
-// 0x00026040
+// 0x00026580
 void ByteQueue::Print(void)
 {
 	unsigned i;

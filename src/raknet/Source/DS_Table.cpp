@@ -21,7 +21,7 @@ void ExtendRows(Table::Row* input, int index)
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x00029160
+// 0x000296a0
 void FreeRow(Table::Row* input, int index)
 {
 	unsigned i;
@@ -31,13 +31,13 @@ void FreeRow(Table::Row* input, int index)
 	}
 	delete input;
 }
-// 0x00026c60
+// 0x000271a0
 Table::Cell::Cell()
 {
 	isEmpty=true;
 }
-// 0x00028a20
-// 0x00027a10 thunk to 0x00026ed0
+// 0x00028f60
+// 0x00027f50 thunk to 0x00027410
 Table::Cell::~Cell()
 {
 	Clear();
@@ -69,7 +69,7 @@ Table::Cell::Cell( const Table::Cell & input)
 		memcpy(c, input.c, i);
 	}
 }
-// 0x00026d30
+// 0x00027270
 void Table::Cell::Set(int input)
 {
 	assert(isEmpty);
@@ -77,7 +77,7 @@ void Table::Cell::Set(int input)
 	c=0;
 	isEmpty=false;
 }
-// 0x00026d50
+// 0x00027290
 void Table::Cell::Set(char *input)
 {
 	assert(isEmpty);
@@ -92,7 +92,7 @@ void Table::Cell::Set(char *input)
 	i=0;
 	isEmpty=false;
 }
-// 0x00026db0
+// 0x000272f0
 void Table::Cell::Set(char *input, int inputLength)
 {
 	assert(isEmpty);
@@ -121,7 +121,7 @@ void Table::Cell::Get(char *output)
 	assert(isEmpty==false);
 	strcpy(output, c);
 }
-// 0x00026e40
+// 0x00027380
 void Table::Cell::Get(char *output, int *outputLength)
 {
 	assert(isEmpty==false);
@@ -129,7 +129,7 @@ void Table::Cell::Get(char *output, int *outputLength)
 	if (outputLength)
 		*outputLength=i;
 }
-// 0x00026e70
+// 0x000273b0
 Table::Cell::Cell(int intValue, char *charValue, ColumnType type)
 {
 	if (type==NUMERIC)
@@ -147,7 +147,7 @@ Table::Cell::Cell(int intValue, char *charValue, ColumnType type)
 
 	isEmpty=false;
 }
-// 0x00026ed0
+// 0x00027410
 void Table::Cell::Clear(void)
 {
 	if (isEmpty==false)
@@ -164,13 +164,13 @@ Table::ColumnDescriptor::~ColumnDescriptor()
 {
 
 }
-// 0x00026f10
+// 0x00027450
 Table::ColumnDescriptor::ColumnDescriptor(char cn[_TABLE_MAX_COLUMN_NAME_LENGTH], ColumnType ct)
 {
 	columnType=ct;
 	strcpy(columnName, cn);
 }
-// 0x00027a20
+// 0x00027f60
 void Table::Row::UpdateCell(unsigned columnIndex, int value)
 {
 	cells[columnIndex]->Clear();
@@ -180,28 +180,28 @@ void Table::Row::UpdateCell(unsigned columnIndex, int value)
 //	cells[columnIndex]->c=0;
 //	cells[columnIndex]->isEmpty=false;
 }
-// 0x00027a50
+// 0x00027f90
 void Table::Row::UpdateCell(unsigned columnIndex, char *str)
 {
 	cells[columnIndex]->Clear();
 	cells[columnIndex]->Set(str);
 }
-// 0x00027a80
+// 0x00027fc0
 void Table::Row::UpdateCell(unsigned columnIndex, int byteLength, char *data)
 {
 	cells[columnIndex]->Clear();
 	cells[columnIndex]->Set(data,byteLength);
 }
-// 0x00029cd0
+// 0x0002a210
 Table::Table()
 {
 }
-// 0x00029cf0
+// 0x0002a230
 Table::~Table()
 {
 	Clear();
 }
-// 0x00028a60
+// 0x00028fa0
 unsigned Table::AddColumn(char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH], ColumnType columnType)
 {
 	if (columnName[0]==0)
@@ -237,7 +237,7 @@ void Table::RemoveColumn(unsigned columnIndex)
 		cur=cur->next;
 	}
 }
-// 0x00027ab0
+// 0x00027ff0
 unsigned Table::ColumnIndex(char columnName[_TABLE_MAX_COLUMN_NAME_LENGTH])
 {
 	unsigned columnIndex;
@@ -254,7 +254,7 @@ char* Table::ColumnName(unsigned index)
 	else
 		return (char*)columns[index].columnName;
 }
-// 0x00027b30
+// 0x00028070
 Table::ColumnType Table::GetColumnType(unsigned index)
 {
 	if (index >= columns.Size())
@@ -272,7 +272,7 @@ unsigned Table::GetRowCount(void) const
 {
 	return rows.Size();
 }
-// 0x000295f0
+// 0x00029b30
 Table::Row* Table::AddRow(unsigned rowId)
 {
 	Row *newRow;
@@ -302,7 +302,7 @@ Table::Row* Table::AddRow(unsigned rowId, DataStructures::List<Cell> &initialCel
 	rows.Insert(rowId, newRow);
 	return newRow;
 }
-// 0x000297a0
+// 0x00029ce0
 Table::Row* Table::AddRowColumns(unsigned rowId, Row *row, DataStructures::List<unsigned> columnIndices)
 {
 	Row *newRow = new Row;
@@ -325,7 +325,7 @@ Table::Row* Table::AddRowColumns(unsigned rowId, Row *row, DataStructures::List<
 	rows.Insert(rowId, newRow);
 	return newRow;
 }
-// 0x000298d0
+// 0x00029e10
 void Table::RemoveRow(unsigned rowId)
 {
 	Row *out;
@@ -403,7 +403,7 @@ Table::FilterQuery::FilterQuery(unsigned column, Cell *cell, FilterQueryType op)
 	cellValue=cell;
 	operation=op;
 }
-// 0x00028b50
+// 0x00029090
 Table::Row* Table::GetRowByID(unsigned rowId)
 {
 	Row *row;
@@ -429,7 +429,7 @@ Table::Row* Table::GetRowByIndex(unsigned rowIndex)
 	return 0;
 }
 
-// 0x00029d50
+// 0x0002a290
 void Table::QueryTable(unsigned *columnSubset, unsigned numColumnSubset, FilterQuery *inclusionFilters, unsigned numInclusionFilters, unsigned *rowIds, unsigned numRowIDs, Table *result)
 {
 	unsigned i;
@@ -500,7 +500,7 @@ void Table::QueryTable(unsigned *columnSubset, unsigned numColumnSubset, FilterQ
 	}
 }
 
-// 0x00029960
+// 0x00029ea0
 void Table::QueryRow(DataStructures::List<unsigned> &inclusionFilterColumnIndices, DataStructures::List<unsigned> &columnIndicesToReturn, unsigned key, Table::Row* row, FilterQuery *inclusionFilters, Table *result)
 {
 	bool pass;
@@ -605,7 +605,7 @@ __declspec(selectany) Table::SortQuery *_sortQueries;
 __declspec(selectany) unsigned _numSortQueries;
 __declspec(selectany) DataStructures::List<unsigned> *_columnIndices;
 __declspec(selectany) DataStructures::List<Table::ColumnDescriptor> *_columns;
-// 0x00027bb0
+// 0x000280f0
 int RowSort(Table::Row* const &first, Table::Row* const &second) // first is the one inserting, second is the one already there.
 {
 	unsigned i, columnIndex;
@@ -661,7 +661,7 @@ int RowSort(Table::Row* const &first, Table::Row* const &second) // first is the
 
 	return 0;
 }
-// 0x00029240
+// 0x00029780
 void Table::SortTable(Table::SortQuery *sortQueries, unsigned numSortQueries, Table::Row** out)
 {
 	unsigned i;
@@ -787,19 +787,19 @@ void Table::PrintRow(char *out, int outLength, char columnDelineator, bool print
 	}
 }
 
-// 0x00029c60
+// 0x0002a1a0
 void Table::Clear(void)
 {
 	rows.ForEachData(FreeRow);
 	rows.Clear();
 	columns.Clear(true);
 }
-// 0x00026f80
+// 0x000274c0
 List<Table::ColumnDescriptor>& Table::GetColumns(void)
 {
 	return columns;
 }
-// 0x00026f90
+// 0x000274d0
 DataStructures::BPlusTree<unsigned, Table::Row*, _TABLE_BPLUS_TREE_ORDER>& Table::GetRows(void)
 {
 	return rows;
@@ -809,7 +809,7 @@ DataStructures::Page<unsigned, DataStructures::Table::Row*, _TABLE_BPLUS_TREE_OR
 {
 	return rows.GetListHead();
 }
-// 0x00028b70
+// 0x000290b0
 void Table::DeleteRow(Table::Row *row)
 {
 	unsigned rowIndex;

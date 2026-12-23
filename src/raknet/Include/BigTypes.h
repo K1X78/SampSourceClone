@@ -362,9 +362,9 @@ namespace big
 
 
 
-	// 0x00039bd0
-	// 0x000395b0
-	// 0x000399e0
+	// 0x0003a110
+	// 0x00039af0
+	// 0x00039f20
 	BIGONETYPE bool ugreater( T &a, T &b )
 	{
 		for ( s32 ii = BIGWORDCOUNT( T ) - 1; ii >= 0; --ii )
@@ -485,11 +485,11 @@ namespace big
 	
 	// n <<= 1
 
-	// 0x00039ca0
+	// 0x0003a1e0
 
-	// 0x00039d60
+	// 0x0003a2a0
 
-	// 0x0003a000
+	// 0x0003a540
 	BIGONETYPE void shiftLeft1( T &n )
 	{
 		register word w_i, carry = 0;
@@ -505,11 +505,11 @@ namespace big
 	
 	// n <<= s (s <= WORDBITS)
 
-	// 0x00039900
+	// 0x00039e40
 
 
-	// 0x00039f70
-	// 0x00039c10
+	// 0x0003a4b0
+	// 0x0003a150
 	BIGONETYPE void shiftLeft( T &n, u32 s )
 	{
 		register s32 ii;
@@ -547,9 +547,9 @@ namespace big
 
 
 
-	// 0x00039dd0
-	// 0x00039ac0
-	// 0x00039cd0
+	// 0x0003a310
+	// 0x0003a000
+	// 0x0003a210
 	BIGONETYPE void ushiftRight1( T &n )
 	{
 		register word w_i, carry = 0;
@@ -703,9 +703,9 @@ namespace big
 
 
 
-	// 0x000397f0
-	// 0x00039850
-	// 0x00039ef0
+	// 0x00039d30
+	// 0x00039d90
+	// 0x0003a430
 	BIGONETYPE void add ( T &a, T &b )
 	{
 #if defined(NO_TEMPLATE_INLINE_ASSEMBLY) && defined(ASSEMBLY_INTEL_SYNTAX)
@@ -832,9 +832,9 @@ namespace big
 
 
 
-	// 0x00039d00
-	// 0x00039790
-	// 0x00039b40
+	// 0x0003a240
+	// 0x00039cd0
+	// 0x0003a080
 	BIGONETYPE void subtract( T &a, T &b )
 	{
 #if defined(NO_TEMPLATE_INLINE_ASSEMBLY) && defined(ASSEMBLY_INTEL_SYNTAX)
@@ -906,9 +906,9 @@ namespace big
 
 
 
-	// 0x00039610
-	// 0x00039660
-	// 0x00039750
+	// 0x00039b50
+	// 0x00039ba0
+	// 0x00039c90
 	BIGONETYPE void decrement( T &n )
 	{
 		for ( u32 ii = 0; ii < BIGWORDCOUNT( T ); ++ii )
@@ -934,9 +934,9 @@ namespace big
 	
 	// a *= a, unsigned
 
-	// 0x0003b3f0
+	// 0x0003b930
 
-	// 0x00039e50
+	// 0x0003a390
 	BIGONETYPE void usquare( T &a )
 	{
 		T a0, a1;
@@ -983,11 +983,11 @@ namespace big
 	
 	// m = a * b (&a != &b != &m), unsigned
 
-	// 0x0003ae80
+	// 0x0003b3c0
 
 
-	// 0x0003bce0
-	// 0x0003b4a0
+	// 0x0003c220
+	// 0x0003b9e0
 	BIGTWOTYPES void umultiply( T &a0, T &b0, Bigger &m )
 	{
 		Bigger a;
@@ -1031,9 +1031,9 @@ namespace big
 
 
 
-	// 0x0003b360
-	// 0x0003a040
-	// 0x0003a0d0
+	// 0x0003b8a0
+	// 0x0003a580
+	// 0x0003a610
 	BIGTWOTYPES void umultiply( Bigger &a0, T &b0 )
 	{
 		Bigger a;
@@ -1250,11 +1250,11 @@ namespace big
 	
 	// {q, r} = a / b (&q != &r), unsigned
 
-	// 0x0003b5f0
+	// 0x0003bb30
 
 
-	// 0x0003b8b0
-	// 0x0003af40
+	// 0x0003bdf0
+	// 0x0003b480
 	BIGONETYPE void udivide( T &a, T &b0, T &q, T &r )
 	{
 		T b;
@@ -1339,10 +1339,10 @@ namespace big
 	// r = a Mod b, unsigned
 
 
-	// 0x0003b0c0
-	// 0x0003b210
+	// 0x0003b600
+	// 0x0003b750
 
-	// 0x0003ba40
+	// 0x0003bf80
 	BIGONETYPE void umodulo( T &a, T &b0, T &r )
 	{
 		T b;

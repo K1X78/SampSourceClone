@@ -8,29 +8,29 @@
 #include "main.h"
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x001181b8
+// 0x000e6128
 extern __declspec(selectany) const float g_entityRadiansToDegrees = 57.2957763671875f;
-// 0x0011c660
+// 0x000ea638
 extern __declspec(selectany) const float g_entityEulerSign = -1.0f;
-// 0x0011b31c
+// 0x000e928c
 extern __declspec(selectany) const float g_entityBoundaryLift = 0.03999999910593033f;
 #include <math.h>
 #include "chatwindow.h"
 #include "game/game.h"
 #include "game/camera.h"
-// 0x0011e644
+// 0x000ec54c
 extern __declspec(selectany) const float g_entityUnavailableDistance = 100000.0f;
 #include "game/util.h"
-// 0x0018de60
+// 0x0014ffc8
 __declspec(selectany) GameEntityCollisionShape g_entityCollisionShapeA;
-// 0x0018de4c
+// 0x0014ffb4
 __declspec(selectany) GameEntityCollisionShape g_entityCollisionShapeB;
-// 0x0018de7c
+// 0x0014ffe4
 __declspec(selectany) void* g_entityCollisionEntity;
-// 0x0011e64c
+// 0x000ec554
 extern __declspec(selectany) const char g_entityDetachExceptionLabel[5] = "s113";
 
-// 0x0009e950
+// 0x0009eb10
 void CEntity::GetMatrix(CMatrix* matrix)
 {
     if (!m_pGameEntity || !m_pGameEntity->matrix)
@@ -49,7 +49,7 @@ void CEntity::GetMatrix(CMatrix* matrix)
     matrix->position.z = m_pGameEntity->matrix->position.z;
 }
 
-// 0x0009ea00
+// 0x0009ebc0
 void CEntity::SetMatrix(CMatrix matrix)
 {
     if (!m_pGameEntity || !m_pGameEntity->matrix)
@@ -68,7 +68,7 @@ void CEntity::SetMatrix(CMatrix matrix)
     m_pGameEntity->matrix->position.z = matrix.position.z;
 }
 
-// 0x0009eac0
+// 0x0009ec80
 void CEntity::UpdateRwFrame()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
@@ -96,7 +96,7 @@ void CEntity::UpdateRwFrame()
     }
 }
 
-// 0x0009eb20
+// 0x0009ece0
 void CEntity::GetSpeed(CVector* speed)
 {
     speed->x = m_pGameEntity->moveSpeed.x;
@@ -104,7 +104,7 @@ void CEntity::GetSpeed(CVector* speed)
     speed->z = m_pGameEntity->moveSpeed.z;
 }
 
-// 0x0009eb50
+// 0x0009ed10
 void CEntity::SetSpeed(CVector speed)
 {
     m_pGameEntity->moveSpeed.x = speed.x;
@@ -113,7 +113,7 @@ void CEntity::SetSpeed(CVector speed)
 }
 
 // Pushes the new speed onto the five-entry history and applies the average.
-// 0x0009eb80
+// 0x0009ed40
 void CEntity::SetAveragedSpeed(CVector speed)
 {
     CVector* entry = &m_aSpeedHistory[3];
@@ -143,7 +143,7 @@ void CEntity::SetAveragedSpeed(CVector speed)
     m_pGameEntity->moveSpeed.z = speed.z;
 }
 
-// 0x0009ec70
+// 0x0009ee30
 void CEntity::GetTurnSpeed(CVector* speed)
 {
     speed->x = m_pGameEntity->turnSpeed.x;
@@ -151,7 +151,7 @@ void CEntity::GetTurnSpeed(CVector* speed)
     speed->z = m_pGameEntity->turnSpeed.z;
 }
 
-// 0x0009eca0
+// 0x0009ee60
 void CEntity::SetTurnSpeed(CVector speed)
 {
     m_pGameEntity->turnSpeed.x = speed.x;
@@ -159,7 +159,7 @@ void CEntity::SetTurnSpeed(CVector speed)
     m_pGameEntity->turnSpeed.z = speed.z;
 }
 
-// 0x0009ecd0
+// 0x0009ee90
 void CEntity::ApplyTurnSpeed()
 {
     void* entity = m_pGameEntity;
@@ -176,7 +176,7 @@ void CEntity::ApplyTurnSpeed()
 }
 
 // GTA returns raw float bits in EAX, not an ST0 float result.
-// 0x0009ecf0
+// 0x0009eeb0
 float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 {
     void* entity = m_pGameEntity;
@@ -195,7 +195,7 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
     return distance;
 }
 
-// 0x0009ed30
+// 0x0009eef0
 void CEntity::GetBoundCentre(CVector* centre)
 {
     void* entity = m_pGameEntity;
@@ -213,7 +213,7 @@ void CEntity::GetBoundCentre(CVector* centre)
 }
 
 // GTA callees use their original ECX/stack ABI.
-// 0x0009ed60
+// 0x0009ef20
 void CEntity::GetBoundRect(DWORD argument)
 {
     void* entity = m_pGameEntity;
@@ -230,7 +230,7 @@ void CEntity::GetBoundRect(DWORD argument)
     // clang-format on
 }
 
-// 0x0009ed90
+// 0x0009ef50
 BOOL CEntity::SetModelIndex(int model)
 {
     if (!m_pGameEntity)
@@ -273,13 +273,13 @@ BOOL CEntity::SetModelIndex(int model)
     return loaded;
 }
 
-// 0x0009ee70
+// 0x0009f030
 int CEntity::GetModelIndex()
 {
     return m_pGameEntity->model;
 }
 
-// 0x0009ee80
+// 0x0009f040
 void CEntity::Teleport(float x, float y, float z)
 {
     GtaPhysical* entity = m_pGameEntity;
@@ -306,7 +306,7 @@ void CEntity::Teleport(float x, float y, float z)
 }
 
 // Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
-// 0x0009ef00
+// 0x0009f0c0
 float CEntity::GetDistanceToLocalPlayer()
 {
     CMatrix matrix, playerMatrix;
@@ -331,7 +331,7 @@ float CEntity::GetDistanceToLocalPlayer()
 }
 
 // Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
-// 0x0009efd0
+// 0x0009f190
 float CEntity::GetDistanceToCamera()
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
@@ -346,7 +346,7 @@ float CEntity::GetDistanceToCamera()
 }
 
 // Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
-// 0x0009f030
+// 0x0009f1f0
 float CEntity::GetDistanceToLocalPlayerNoHeight()
 {
     CMatrix matrix, playerMatrix;
@@ -369,7 +369,7 @@ float CEntity::GetDistanceToLocalPlayerNoHeight()
     return (float)sqrt(x * x + y * y);
 }
 
-// 0x0009f0f0
+// 0x0009f2b0
 float CEntity::GetDistanceToPoint(float x, float y, float z)
 {
     CMatrix matrix;
@@ -380,7 +380,7 @@ float CEntity::GetDistanceToPoint(float x, float y, float z)
     return (float)sqrt(dx * dx + dy * dy + dz * dz);
 }
 
-// 0x0009f140
+// 0x0009f300
 void CEntity::Add()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED && !m_pGameEntity->movingListNode)
@@ -395,20 +395,20 @@ void CEntity::Add()
     }
 }
 
-// 0x0009f210
+// 0x0009f3d0
 BOOL CEntity::DoesExist()
 {
     return m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED && m_pGameEntity->movingListNode ? TRUE : FALSE;
 }
 
-// 0x0009f240
+// 0x0009f400
 void CEntity::Remove()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED && m_pGameEntity->movingListNode)
         GameWorldRemove(m_pGameEntity);
 }
 
-// 0x0009f260
+// 0x0009f420
 BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float positiveY, float negativeY)
 {
     if (!m_pGameEntity)
@@ -468,7 +468,7 @@ BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float posi
     return FALSE;
 }
 
-// 0x0009f400
+// 0x0009f5c0
 BOOL CEntity::HasExceededWorldBoundries(float positiveX, float negativeX, float positiveY, float negativeY)
 {
     if (!m_pGameEntity)
@@ -486,7 +486,7 @@ BOOL CEntity::HasExceededWorldBoundries(float positiveX, float negativeX, float 
     return FALSE;
 }
 
-// 0x0009f470
+// 0x0009f630
 void CEntity::SetCollisionFlag(BOOL enabled)
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
@@ -498,7 +498,7 @@ void CEntity::SetCollisionFlag(BOOL enabled)
     }
 }
 
-// 0x0009f4a0
+// 0x0009f660
 DWORD CEntity::GetCollisionFlag()
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
@@ -506,7 +506,7 @@ DWORD CEntity::GetCollisionFlag()
     return *(BYTE*)&m_pGameEntity->entityFlags & GTA_ENTITY_USES_COLLISION;
 }
 
-// 0x0009f4c0
+// 0x0009f680
 void CEntity::SetCollisionProcessed(BOOL processed)
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
@@ -518,7 +518,7 @@ void CEntity::SetCollisionProcessed(BOOL processed)
     }
 }
 
-// 0x0009f500
+// 0x0009f6c0
 void CEntity::SetBackendFlag40000(BOOL enabled)
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
@@ -532,21 +532,21 @@ void CEntity::SetBackendFlag40000(BOOL enabled)
     }
 }
 
-// 0x0009f540
+// 0x0009f700
 void CEntity::SetBackendFlags80400()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
         m_pGameEntity->entityFlags |= 0x80400;
 }
 
-// 0x0009f560
+// 0x0009f720
 void CEntity::SetBackendHighFlag()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != GTA_VTABLE_DELETED)
         m_pGameEntity->entityFlags |= 0x80000000;
 }
 
-// 0x0009f580
+// 0x0009f740
 void CEntity::SetBackendFlag2000(BOOL clear)
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
@@ -571,7 +571,7 @@ void CEntity::SetBackendFlag2000(BOOL clear)
     // clang-format on
 }
 
-// 0x0009f5c0
+// 0x0009f780
 void CEntity::ClearBackendFlag8()
 {
     if (m_pGameEntity)
@@ -579,7 +579,7 @@ void CEntity::ClearBackendFlag8()
 }
 
 // GTA callees use their original ECX/stack ABI.
-// 0x0009f5d0
+// 0x0009f790
 void CEntity::SetClumpAlpha(DWORD argument)
 {
     if (!m_pGameEntity || !m_pGameEntity->rwObject || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
@@ -601,7 +601,7 @@ void CEntity::SetClumpAlpha(DWORD argument)
     // clang-format on
 }
 
-// 0x0009f610
+// 0x0009f7d0
 DWORD CEntity::GetRwObjectWord38()
 {
     GtaPhysical* entity = m_pGameEntity;
@@ -614,7 +614,7 @@ DWORD CEntity::GetRwObjectWord38()
 }
 
 // Native x87 precision/spill boundaries and repeated m_pGameEntity loads are significant.
-// 0x0009f630
+// 0x0009f7f0
 void CEntity::SetEulerRotation(float x, float y, float z)
 {
     x *= 0.017453292f;
@@ -639,7 +639,7 @@ void CEntity::SetEulerRotation(float x, float y, float z)
     m_pGameEntity->matrix->at.z = cosY * cosX;
 }
 
-// 0x0009f730
+// 0x0009f8f0
 void CEntity::GetEulerInverted(float* x, float* y, float* z)
 {
     if (m_pGameEntity)
@@ -667,7 +667,7 @@ void CEntity::GetEulerInverted(float* x, float* y, float* z)
     }
 }
 
-// 0x0009f7a0
+// 0x0009f960
 void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
 {
     if (!m_pGameEntity)
@@ -685,7 +685,7 @@ void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
 }
 
 // GTA callees use their original ECX/stack ABI.
-// 0x0009f810
+// 0x0009f9d0
 void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
 {
     void* entity = m_pGameEntity;
@@ -708,7 +708,7 @@ void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, D
 }
 
 // GTA callees use their original ECX/stack ABI.
-// 0x0009f840
+// 0x0009fa00
 void CEntity::AddAudioEvent(DWORD argument)
 {
     void* entity = m_pGameEntity;
@@ -727,7 +727,7 @@ void CEntity::AddAudioEvent(DWORD argument)
     // clang-format on
 }
 
-// 0x0009f870
+// 0x0009fa30
 int CEntity::GetModelAtomicCount()
 {
     if (m_pGameEntity)
@@ -739,7 +739,7 @@ int CEntity::GetModelAtomicCount()
     return -1;
 }
 
-// 0x0009f8a0
+// 0x0009fa60
 DWORD* CEntity::GetRwObject()
 {
     if (!m_pGameEntity)
@@ -749,7 +749,7 @@ DWORD* CEntity::GetRwObject()
 
 // Incoming ECX is unused; original owner/name is not established.
 // GTA SA virtual addresses: 0x00733160 and 0x00553260.
-// 0x0009f8b0
+// 0x0009fa70
 void __cdecl GameDetachBackendRwObject(void* entity, void* object)
 {
     if (!entity || !object)
@@ -788,7 +788,7 @@ void __cdecl GameDetachBackendRwObject(void* entity, void* object)
     {}
 }
 
-// 0x0009f960
+// 0x0009fb20
 void CEntity::RenderNow()
 {
     DWORD vtable = m_pGameEntity->vtable;
@@ -825,7 +825,7 @@ void CEntity::RenderNow()
     }
 }
 
-// 0x0009f9f0
+// 0x0009fbb0
 void CEntity::DeleteRwObject()
 {
     if (m_pGameEntity && m_pGameEntity->rwObject)
@@ -843,7 +843,7 @@ void CEntity::DeleteRwObject()
 }
 
 // GTA vtable slot 10 (+28), ProcessControl. Native does not check m_pGameEntity.
-// 0x0009fa20
+// 0x0009fbe0
 void CEntity::ProcessControl()
 {
     DWORD vtable = m_pGameEntity->vtable;
@@ -858,7 +858,7 @@ void CEntity::ProcessControl()
     // clang-format on
 }
 
-// 0x0009fa40
+// 0x0009fc00
 bool CEntity::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode)
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == GTA_VTABLE_DELETED)
@@ -879,7 +879,7 @@ bool CEntity::TestCollisionShapes(const GameEntityCollisionShape* first, const G
     return false;
 }
 
-// 0x0009fb20
+// 0x0009fce0
 bool CEntity::IsIgnored()
 {
     if (m_pGameEntity && m_pGameEntity == *(void**)0xb7cd68)
@@ -887,7 +887,7 @@ bool CEntity::IsIgnored()
     return false;
 }
 
-// 0x0009fb40
+// 0x0009fd00
 void CEntity::ApplyMatrix(CMatrix matrix)
 {
     DWORD address = (DWORD)m_pGameEntity;
@@ -911,7 +911,7 @@ void CEntity::ApplyMatrix(CMatrix matrix)
 
 
 // GTA callees use their original ECX/stack ABI.
-// 0x0009fba0
+// 0x0009fd60
 void CEntity::ApplyLinearSpeed()
 {
     if (m_pGameEntity)
@@ -927,7 +927,7 @@ void CEntity::ApplyLinearSpeed()
     }
 }
 
-// 0x0009fc20
+// 0x0009fde0
 BOOL CEntity::IsStationary()
 {
     if (!DoesExist())

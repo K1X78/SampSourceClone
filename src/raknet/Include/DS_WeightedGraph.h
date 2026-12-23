@@ -40,7 +40,7 @@ namespace DataStructures
 	class RAK_DLL_EXPORT WeightedGraph
 	{
 	public:
-		// 0x000215b0
+		// 0x00021af0
 		static void IMPLEMENT_DEFAULT_COMPARISON(void) {DataStructures::defaultMapKeyComparison<node_type>(node_type(),node_type());}
 
 		WeightedGraph();
@@ -86,7 +86,7 @@ namespace DataStructures
 	};
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00023280
+		// 0x000237c0
 		WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::WeightedGraph()
 	{
 		isValid=false;
@@ -94,7 +94,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x000239a0
+		// 0x00023ee0
 		WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::~WeightedGraph()
 	{
 		Clear();
@@ -139,14 +139,14 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00022f10
+		// 0x00023450
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::AddNode(const node_type &node)
 	{
 		adjacencyLists.SetNew(node, new DataStructures::Map<node_type, weight_type>);
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00022f50
+		// 0x00023490
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::RemoveNode(const node_type &node)
 	{
 		unsigned i;
@@ -174,7 +174,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-	// 0x00022770
+	// 0x00022cb0
 	bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::HasConnection(const node_type &node1, const node_type &node2)
 	{
 		if (node1==node2)
@@ -185,7 +185,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x000232a0
+		// 0x000237e0
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::AddConnection(const node_type &node1, const node_type &node2, weight_type weight)
 	{
 		if (node1==node2)
@@ -200,7 +200,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00023320
+		// 0x00023860
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::RemoveConnection(const node_type &node1, const node_type &node2)
 	{
 		adjacencyLists.Get(node2)->Delete(node1);
@@ -221,7 +221,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x000233a0
+		// 0x000238e0
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::Clear(void)
 	{
 		unsigned i;
@@ -233,7 +233,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00050540
+		// 0x00050a80
 		bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetShortestPath(DataStructures::List<node_type> &path, node_type startNode, node_type endNode, weight_type INFINITE_WEIGHT)
 	{
 		path.Clear();
@@ -313,28 +313,28 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00022850
+		// 0x00022d90
 		node_type WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetNodeAtIndex(unsigned nodeIndex) const
 	{
 		return adjacencyLists.GetKeyAtIndex(nodeIndex);
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-	// 0x000227c0 thunk to 0x000218b0
+	// 0x00022d00 thunk to 0x00021df0
 	unsigned WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetNodeCount(void) const
 	{
 		return adjacencyLists.Size();
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-	// 0x000227d0
+	// 0x00022d10
 	unsigned WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetConnectionCount(unsigned nodeIndex) const
 	{
         return adjacencyLists[nodeIndex]->Size();
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-	// 0x000227f0
+	// 0x00022d30
 	void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetConnectionAtIndex(unsigned nodeIndex, unsigned connectionIndex, node_type &outNode, weight_type &outWeight) const
 	{
 		outWeight=adjacencyLists[nodeIndex]->operator[](connectionIndex);
@@ -342,7 +342,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-	// 0x00050950
+	// 0x00050e90
 	bool WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GetSpanningTree(DataStructures::Tree<node_type> &outTree, DataStructures::List<node_type> *inputNodes, node_type startNode, weight_type INFINITE_WEIGHT )
 	{
 		// Find the shortest path from the start node to each of the input nodes.  Add this path to a new WeightedGraph if the result is reachable
@@ -409,7 +409,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x000500a0
+		// 0x000505e0
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::GenerateDisjktraMatrix(node_type startNode, weight_type INFINITE_WEIGHT)
 	{
 		costMatrix = new weight_type[adjacencyLists.Size() * adjacencyLists.Size()];
@@ -512,7 +512,7 @@ namespace DataStructures
 	}
 
 	template <class node_type, class weight_type, bool allow_unlinkedNodes>
-		// 0x00022340
+		// 0x00022880
 		void WeightedGraph<node_type, weight_type, allow_unlinkedNodes>::ClearDijkstra(void)
 	{
 		if (isValid)

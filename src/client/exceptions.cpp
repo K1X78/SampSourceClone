@@ -23,15 +23,15 @@ void ClientSendCrashReport();
 INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam);
 LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception);
 
-// 0x0015fa68
+// 0x00121a50
 __declspec(selectany) CONTEXT* g_clientExceptionContext;
-// 0x0015fa70
+// 0x00121a58
 __declspec(selectany) char g_clientCrashText[16384];
-// 0x00151960
+// 0x00113978
 extern BYTE* g_clientCrashPedContext;
-// 0x0018f584
+// 0x001516ec
 __declspec(selectany) WORD g_clientCrashLastRenderedObject;
-// 0x0005fc20
+// 0x00060160
 void ClientDumpNetworkState(char* text)
 {
     CPlayerPool* players = g_pNetGame->pools->players;
@@ -52,7 +52,7 @@ void ClientDumpNetworkState(char* text)
     }
 }
 
-// 0x0005fd50
+// 0x00060290
 void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords)
 {
     char line[16384];
@@ -77,7 +77,7 @@ void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords)
     }
 }
 
-// 0x0005fee0
+// 0x00060420
 void ClientDumpLoadedModules(char* text)
 {
     MODULEENTRY32 entry;
@@ -108,14 +108,14 @@ void ClientDumpLoadedModules(char* text)
     CloseHandle(snapshot);
 }
 
-// 0x00060070
+// 0x000605b0
 void ClientConstructCrashText(BOOL includeModules)
 {
     char text[16384];
     sprintf(g_clientCrashText,
             "SA-MP %s\r\nException At Address: 0x%08X\r\nBase: 0x%08X\r\n\r\nRegisters:\r\nEAX: 0x%08X\tEBX: 0x%08X\tECX: 0x%08X\tEDX: 0x%08X\r\nESI: 0x%08X\tEDI: 0x%08X\tEBP: "
             "0x%08X\tESP: 0x%08X\r\nEFLAGS: 0x%08X\r\n\r\nStack:\r\n",
-            "0.3.DL-R1", g_clientExceptionContext->Eip, g_clientModule, g_clientExceptionContext->Eax, g_clientExceptionContext->Ebx, g_clientExceptionContext->Ecx, g_clientExceptionContext->Edx, g_clientExceptionContext->Esi, g_clientExceptionContext->Edi, g_clientExceptionContext->Ebp, g_clientExceptionContext->Esp, g_clientExceptionContext->EFlags);
+            "0.3.7-R5", g_clientExceptionContext->Eip, g_clientModule, g_clientExceptionContext->Eax, g_clientExceptionContext->Ebx, g_clientExceptionContext->Ecx, g_clientExceptionContext->Edx, g_clientExceptionContext->Esi, g_clientExceptionContext->Edi, g_clientExceptionContext->Ebp, g_clientExceptionContext->Esp, g_clientExceptionContext->EFlags);
     ClientDumpMemory((const BYTE*)g_clientExceptionContext->Esp, 640, g_clientCrashText, TRUE);
     sprintf(text, "\r\nSCM Op: 0x%X, lDbg: %d LastRendObj: %u\r\n", g_scriptLastOpcode, g_scriptLocalDebug, (unsigned)g_clientCrashLastRenderedObject);
     strcat(g_clientCrashText, text);
@@ -134,7 +134,7 @@ void ClientConstructCrashText(BOOL includeModules)
     }
 }
 
-// 0x00060260
+// 0x000607a0
 void ClientSendCrashReport()
 {
     CHttpClient http;
@@ -146,7 +146,7 @@ void ClientSendCrashReport()
     http.ProcessURL(HTTP_POST, url, encoded, "www.sa-mp.com");
 }
 
-// 0x00060330
+// 0x00060870
 INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -181,7 +181,7 @@ INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam,
     return FALSE;
 }
 
-// 0x00060430
+// 0x00060970
 LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception)
 {
     g_clientExceptionContext = exception->ContextRecord;

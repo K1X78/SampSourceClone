@@ -15,7 +15,7 @@ void GameChangeBackendEntityModel(void* entity, DWORD model);
 // Raw helper; no full object type or vtable meaning established.
 DWORD __stdcall GameReadBackendDword(const void* backend);
 #pragma pack(push, 1)
-// samp.dll vtable RVA: 0x0011e30c
+// samp.dll vtable RVA: 0x000ec2e4
 class CEntity
 {
 public:
@@ -37,13 +37,13 @@ public:
     CVector m_aSpeedHistory[5];
     GtaPhysical* m_pGameEntity;
     DWORD m_nHandle;
-    // 0x0009bce0
+    // 0x0009c260
     CEntity()
     {
         memset(m_aSpeedHistory, 0, sizeof(m_aSpeedHistory));
     }
     // Native only resets the vptr; backend/history storage is untouched.
-    // 0x0009bd00
+    // 0x0009c280
     virtual ~CEntity() {}
     virtual void Add();
     virtual void Remove();

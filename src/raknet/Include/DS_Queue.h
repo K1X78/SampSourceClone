@@ -58,7 +58,7 @@ namespace DataStructures
 
 
 	template <class queue_type>
-		// 0x0004a120
+		// 0x0004a660
 		inline unsigned int Queue<queue_type>::Size( void ) const
 	{
 		if ( head <= tail )
@@ -83,20 +83,20 @@ namespace DataStructures
 
 	template <class queue_type>
 
-		// 0x00026360
-		// 0x0002e3b0
-		// 0x000391d0
-		// 0x00044b40
+		// 0x000268a0
+		// 0x0002e8f0
+		// 0x00039710
+		// 0x00045080
 
-		// 0x00043e30
-		// 0x00027670
-		// 0x0002ada0
-		// 0x0002c5b0
-		// 0x00036bf0
-		// 0x00049f00
-		// 0x0004e520
-		// 0x0004ea00
-		// 0x00020c90
+		// 0x00044370
+		// 0x00027bb0
+		// 0x0002b2e0
+		// 0x0002caf0
+		// 0x00037130
+		// 0x0004a440
+		// 0x0004ea60
+		// 0x0004ef40
+		// 0x000211d0
 		Queue<queue_type>::Queue()
 	{
 		allocation_size = 16;
@@ -107,18 +107,18 @@ namespace DataStructures
 
 	template <class queue_type>
 
-		// 0x00026390
-		// 0x0002e3e0
-		// 0x00039200
-		// 0x00043e60
-		// 0x00044b70
-		// 0x000276a0
-		// 0x00036c20
-		// 0x0004ea30
-		// 0x0004e550
-		// 0x00049f30
-		// 0x0002c5e0
-		// 0x0002add0
+		// 0x000268d0
+		// 0x0002e920
+		// 0x00039740
+		// 0x000443a0
+		// 0x000450b0
+		// 0x00027be0
+		// 0x00037160
+		// 0x0004ef70
+		// 0x0004ea90
+		// 0x0004a470
+		// 0x0002cb20
+		// 0x0002b310
 		Queue<queue_type>::~Queue()
 	{
 		if (allocation_size>0)
@@ -126,7 +126,7 @@ namespace DataStructures
 	}
 
 	template <class queue_type>
-		// 0x00020ef0
+		// 0x00021430
 		inline queue_type Queue<queue_type>::Pop( void )
 	{
 #ifdef _DEBUG
@@ -145,10 +145,10 @@ namespace DataStructures
 
 	template <class queue_type>
 
-		// 0x000392e0
-		// 0x00043b90
-		// 0x0004a010
-		// 0x0004e810
+		// 0x00039820
+		// 0x000440d0
+		// 0x0004a550
+		// 0x0004ed50
 		void Queue<queue_type>::PushAtHead( const queue_type& input, unsigned index )
 	{
 		if ( allocation_size == 0 )
@@ -217,20 +217,20 @@ namespace DataStructures
 
 	template <class queue_type>
 
-		// 0x00039220
-		// 0x0002e400
+		// 0x00039760
+		// 0x0002e940
 
-		// 0x000263b0
-		// 0x000276c0
-		// 0x0002adf0
-		// 0x00043e80
-		// 0x00044b90
-		// 0x00049f50
-		// 0x0004ea50
-		// 0x00036c40
-		// 0x0002c600
-		// 0x0004e570
-		// 0x00020d40
+		// 0x000268f0
+		// 0x00027c00
+		// 0x0002b330
+		// 0x000443c0
+		// 0x000450d0
+		// 0x0004a490
+		// 0x0004ef90
+		// 0x00037180
+		// 0x0002cb40
+		// 0x0004eab0
+		// 0x00021280
 		void Queue<queue_type>::Push( const queue_type& input )
 	{
 		if ( allocation_size == 0 )
@@ -336,8 +336,8 @@ namespace DataStructures
 	}
 
 	template <class queue_type>
-		// 0x00036da0
-		// 0x00039440
+		// 0x000372e0
+		// 0x00039980
 		inline void Queue<queue_type>::Clear ( void )
 	{
 		if ( allocation_size == 0 )
@@ -355,7 +355,7 @@ namespace DataStructures
 
 	template <class queue_type>
 
-		// 0x00044010
+		// 0x00044550
 		void Queue<queue_type>::Compress ( void )
 	{
 		queue_type* new_array;
@@ -404,8 +404,8 @@ namespace DataStructures
 	template <class queue_type>
 
 
-		// 0x0002e510
-		// 0x000440c0
+		// 0x0002ea50
+		// 0x00044600
 		void Queue<queue_type>::ClearAndForceAllocation( int size )
 	{
 		delete [] array;

@@ -479,7 +479,7 @@ public:
 // Defined out of the class body so the coverage parser can read it past the
 // RAK_DLL_EXPORT class macro; the definition is unchanged.
 
-// 0x00037ae0
+// 0x00038020
 inline RakPeerInterface::~RakPeerInterface()	{}
 
 #endif

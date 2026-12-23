@@ -1,21 +1,21 @@
 #include "game/modelfile.h"
-// 0x0011f8d8
+// 0x000ed734
 extern __declspec(selectany) const float g_modelCollisionVertexScale = 128.0f;
-// 0x0011f8dc
+// 0x000ed738
 extern __declspec(selectany) const float g_modelCollisionVertexInvScale = 0.0078125f;
 struct ModelCollisionVector
 {
     float x, y, z;
 };
 
-// 0x000b95d0
+// 0x000b8b90
 DWORD CModelCollisionFile::SetInitialHeaderSize()
 {
     size = 0x74;
     return 1;
 }
 
-// 0x000b95e0
+// 0x000b8ba0
 DWORD CModelCollisionFile::CalculateGeometryBounds(const CModelGeometry* geometry, float* minimum, float* maximum)
 {
     minimum[0] = 100000.0f;
@@ -44,7 +44,7 @@ DWORD CModelCollisionFile::CalculateGeometryBounds(const CModelGeometry* geometr
     return 1;
 }
 
-// 0x000b96e0
+// 0x000b8ca0
 DWORD CModelCollisionFile::SetGeometryBounds(const CModelGeometry* geometry)
 {
     CalculateGeometryBounds(geometry, bounds.minimum, bounds.maximum);
@@ -52,7 +52,7 @@ DWORD CModelCollisionFile::SetGeometryBounds(const CModelGeometry* geometry)
     return 1;
 }
 
-// 0x000b9710
+// 0x000b8cd0
 DWORD CModelCollisionFile::BuildGeometry(const CModelGeometry* geometry)
 {
     CalculateGeometryBounds(geometry, bounds.minimum, bounds.maximum);
@@ -92,7 +92,14 @@ DWORD CModelCollisionFile::BuildGeometry(const CModelGeometry* geometry)
     return 0;
 }
 
-// 0x000b98a0
+// Group building is disabled; the collision file is saved without groups.
+// 0x000b8e60
+DWORD CModelCollisionFile::BuildFaceGroups()
+{
+    return 0;
+}
+
+// 0x000b8e70
 bool CModelCollisionFile::ContainsVertex(const ModelCollisionVertex* vertex, const ModelCollisionBounds* bounds)
 {
     float p[3];
@@ -104,7 +111,7 @@ bool CModelCollisionFile::ContainsVertex(const ModelCollisionVertex* vertex, con
     return false;
 }
 
-// 0x000b9950
+// 0x000b8f20
 bool CModelCollisionFile::TriangleHasVertexInBounds(const ModelCollisionTriangle* triangle, const ModelCollisionBounds* bounds)
 {
     ModelCollisionVertex* points = vertices;
@@ -114,7 +121,7 @@ bool CModelCollisionFile::TriangleHasVertexInBounds(const ModelCollisionTriangle
     return false;
 }
 
-// 0x000b99c0
+// 0x000b8f90
 void CModelCollisionFile::MinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value)
 {
     if (value->values[0] < target->values[0])
@@ -125,7 +132,7 @@ void CModelCollisionFile::MinVertex(ModelCollisionVertex* target, const ModelCol
         target->values[2] = value->values[2];
 }
 
-// 0x000b9a00
+// 0x000b8fd0
 void CModelCollisionFile::MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value)
 {
     if (value->values[0] > target->values[0])
@@ -136,20 +143,7 @@ void CModelCollisionFile::MaxVertex(ModelCollisionVertex* target, const ModelCol
         target->values[2] = value->values[2];
 }
 
-// 0x000b9d10
-void CModelCollisionNode::CountLeaves(DWORD* count)
-{
-    CModelCollisionNode* node = this;
-    while (node->left)
-    {
-        node->left->CountLeaves(count);
-        node = node->right;
-    }
-    if (node->triangles.size() > 0)
-        ++*count;
-}
-
-// 0x000b9d50
+// 0x000b9150
 DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
 {
     CModelFileStream output;
@@ -208,19 +202,19 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     return 1;
 }
 
-// 0x000ba190
+// 0x000b9470
 DWORD CModelCollisionFile::AddSphere(ModelCollisionSphere* sphere)
 {
     return spheres.AddRecord(sphere);
 }
 
-// 0x000ba1a0
+// 0x000b9480
 DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
 {
     return boxes.AddRecord(box);
 }
 
-// 0x000ba240
+// 0x000b9490
 DWORD CModelCollisionFile::BuildBoxFromGeometry(const CModelGeometry* geometry)
 {
     CalculateGeometryBounds(geometry, bounds.minimum, bounds.maximum);
@@ -233,125 +227,4 @@ DWORD CModelCollisionFile::BuildBoxFromGeometry(const CModelGeometry* geometry)
     box->data[0] = 0;
     AddBox(box);
     return 1;
-}
-
-// 0x000ba320
-void CModelCollisionNode::WriteLeaves(CModelCollisionFile* file)
-{
-    CModelCollisionNode* node = this;
-    while (node->left)
-    {
-        node->left->WriteLeaves(file);
-        node = node->right;
-    }
-    if (node->triangles.size() > 0)
-    {
-        file->faceGroups[file->faceGroupCount].first = (WORD)file->triangleCount;
-        file->faceGroups[file->faceGroupCount].last = (WORD)(file->triangleCount + node->triangles.size() - 1);
-        ModelCollisionVertex minimum = file->vertices[node->triangles[0].vertices[0]];
-        ModelCollisionVertex maximum = file->vertices[node->triangles[0].vertices[0]];
-        for (DWORD i = 0; i < node->triangles.size(); ++i)
-        {
-            file->triangles[file->triangleCount + i] = node->triangles[i];
-            ModelCollisionVertex* vertices = file->vertices;
-            file->MinVertex(&minimum, &vertices[node->triangles[i].vertices[0]]);
-            file->MinVertex(&minimum, &vertices[node->triangles[i].vertices[1]]);
-            file->MinVertex(&minimum, &vertices[node->triangles[i].vertices[2]]);
-            file->MaxVertex(&maximum, &vertices[node->triangles[i].vertices[0]]);
-            file->MaxVertex(&maximum, &vertices[node->triangles[i].vertices[1]]);
-            file->MaxVertex(&maximum, &vertices[node->triangles[i].vertices[2]]);
-        }
-        file->faceGroups[file->faceGroupCount].bounds.minimum[0] = minimum.values[0] * g_modelCollisionVertexInvScale;
-        file->faceGroups[file->faceGroupCount].bounds.minimum[1] = minimum.values[1] * g_modelCollisionVertexInvScale;
-        file->faceGroups[file->faceGroupCount].bounds.minimum[2] = minimum.values[2] * g_modelCollisionVertexInvScale;
-        file->faceGroups[file->faceGroupCount].bounds.maximum[0] = maximum.values[0] * g_modelCollisionVertexInvScale;
-        file->faceGroups[file->faceGroupCount].bounds.maximum[1] = maximum.values[1] * g_modelCollisionVertexInvScale;
-        file->faceGroups[file->faceGroupCount].bounds.maximum[2] = maximum.values[2] * g_modelCollisionVertexInvScale;
-        ++file->faceGroupCount;
-        file->triangleCount += node->triangles.size();
-    }
-}
-
-// 0x000ba750
-// 0x000b95b0 scalar deleting destructor
-CModelCollisionNode::~CModelCollisionNode()
-{
-    delete left;
-    delete right;
-}
-
-// 0x000babf0
-void CModelCollisionNode::Split(CModelCollisionFile* file)
-{
-    CModelCollisionNode* first = new CModelCollisionNode;
-    left = first;
-    CModelCollisionNode* second = new CModelCollisionNode;
-    right = second;
-    *(ModelCollisionVector*)left->bounds.minimum = *(ModelCollisionVector*)bounds.minimum;
-    *(ModelCollisionVector*)left->bounds.maximum = *(ModelCollisionVector*)bounds.maximum;
-    *(ModelCollisionVector*)right->bounds.minimum = *(ModelCollisionVector*)bounds.minimum;
-    *(ModelCollisionVector*)right->bounds.maximum = *(ModelCollisionVector*)bounds.maximum;
-    float delta[3];
-    delta[0] = bounds.maximum[0] - bounds.minimum[0];
-    delta[1] = bounds.maximum[1] - bounds.minimum[1];
-    delta[2] = bounds.maximum[2] - bounds.minimum[2];
-    if (delta[0] > delta[1] && delta[0] > delta[2])
-    {
-        float half = delta[0] * 0.5f;
-        left->bounds.maximum[0] = half + bounds.minimum[0];
-        right->bounds.minimum[0] = half + bounds.minimum[0];
-    }
-    else if (delta[1] > delta[2])
-    {
-        float half = delta[1] * 0.5f;
-        left->bounds.maximum[1] = half + bounds.minimum[1];
-        right->bounds.minimum[1] = half + bounds.minimum[1];
-    }
-    else
-    {
-        float half = delta[2] * 0.5f;
-        left->bounds.maximum[2] = half + bounds.minimum[2];
-        right->bounds.minimum[2] = half + bounds.minimum[2];
-    }
-    for (DWORD i = 0; i < triangles.size(); ++i)
-    {
-        if (file->TriangleHasVertexInBounds(&triangles[i], &left->bounds))
-            left->triangles.push_back(triangles[i]);
-        else
-            right->triangles.push_back(triangles[i]);
-    }
-    // VC7 clear() is _Tidy(), so it releases capacity as well as elements.
-    triangles.clear();
-    if (left->triangles.size() > 80)
-        left->Split(file);
-    if (right->triangles.size() > 80)
-        right->Split(file);
-}
-
-// 0x000baec0
-DWORD CModelCollisionFile::BuildFaceGroups()
-{
-    CModelCollisionNode root;
-    DWORD i = 0;
-    while (i < triangleCount)
-    {
-        root.triangles.push_back(triangles[i]);
-        ++i;
-    }
-    memcpy(root.bounds.maximum, bounds.maximum, sizeof(bounds.maximum));
-    memcpy(root.bounds.minimum, bounds.minimum, sizeof(bounds.minimum));
-    root.Split(this);
-    DWORD count = 0;
-    if (root.left)
-    {
-        root.left->CountLeaves(&count);
-        root.right->CountLeaves(&count);
-    }
-    else if (root.triangles.size() > 0)
-        count = 1;
-    faceGroups = (ModelCollisionFaceGroup*)calloc(count, sizeof(ModelCollisionFaceGroup));
-    faceGroupCount = 0;
-    triangleCount = 0;
-    root.WriteLeaves(this);
-    return count;
 }

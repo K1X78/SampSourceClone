@@ -29,7 +29,7 @@ void UpdateServerCookie( int seedPeriod );
 #endif
 
 
-// 0x000431b0
+// 0x000436f0
 RakServer::RakServer()
 {
 	nextSeedUpdate = 0;
@@ -39,9 +39,9 @@ RakServer::RakServer()
 }
 
 
-// 0x00042640
+// 0x00042b80
 
-// 0x00043220
+// 0x00043760
 RakServer::~RakServer()
 {}
 
@@ -52,7 +52,7 @@ void RakServer::InitializeSecurity( const char *pubKeyE, const char *pubKeyN )
 }
 
 
-// 0x000426b0
+// 0x00042bf0
 void RakServer::DisableSecurity( void )
 {
 	RakPeer::DisableSecurity();
@@ -62,7 +62,7 @@ void RakServer::DisableSecurity( void )
 #pragma warning( disable : 4100 ) // warning C4100: 'depreciated' : unreferenced formal parameter
 #endif
 
-// 0x000426c0
+// 0x00042c00
 bool RakServer::Start( unsigned short AllowedPlayers, unsigned int depreciated, int threadSleepTimer, unsigned short port, const char *forceHostAddress )
 {
 	bool init;
@@ -96,7 +96,7 @@ bool RakServer::Start( unsigned short AllowedPlayers, unsigned int depreciated, 
 }
 
 
-// 0x00042740
+// 0x00042c80
 void RakServer::SetPassword( const char *_password )
 {
 	if ( _password )
@@ -544,7 +544,7 @@ PlayerID RakServer::GetPlayerIDFromIndexAnyState( int index )
 
 
 #ifdef SAMP_RAKNET_CLIENT
-// 0x00042df0
+// 0x00043330
 void RakServer::AddToBanList( const char *IP, unsigned long milliseconds )
 {
 	RakPeer::AddToBanList( IP, milliseconds );
@@ -611,7 +611,7 @@ RakNetStatisticsStruct * const RakServer::GetStatistics( const PlayerID playerId
 }
 
 
-// 0x00042ee0
+// 0x00043420
 RakNetTime RakServer::AdjustTimestamp( const PlayerID playerId, RakNetTime timestamp )
 {
 	// 0x45A7B0 -> 0x455E90.

@@ -55,15 +55,15 @@ typedef char NetGameSettingsTagsOffset[(offsetof(CNetGameSettings, showNameTags)
 typedef char NetGameSettingsTailOffset[(offsetof(CNetGameSettings, limitGlobalChatRadius) == 0x39) ? 1 : -1];
 struct CNetGamePools
 {
-    CMenuPool* menus;
-    CActorPool* actors;
-    CPlayerPool* players;
     CVehiclePool* vehicles;
+    CPlayerPool* players;
     CPickupPool* pickups;
     CObjectPool* objects;
+    CActorPool* actors;
     CGangZonePool* gangZones;
     CLabelPool* labels;
     CTextDrawPool* textDraws;
+    CMenuPool* menus;
 };
 class CNetGame
 {
@@ -78,26 +78,26 @@ public:
         StateRestarting = 11
     };
     // Raw selected client pointer; no initialization or connection-state gate.
-    // 0x00001a90
+    // 0x00001a50
     RakClientInterface* GetRakClient() { return rakClient; }
-    // 0x00017800
+    // 0x00017cf0
     CTextDrawPool* GetTextDrawPool() { return pools->textDraws; }
-    // 0x00017810
+    // 0x00017d00
     CGangZonePool* GetGangZonePool();
-    // 0x000a21f0
+    // 0x000a23d0
     DWORD GetUseCJWalk() { return settings->useCJWalk; }
 
-    // 0x0000e3e0
+    // 0x0000e550
     CLabelPool* GetLabelPool() { return pools->labels; }
-    // 0x0000e3f0
+    // 0x0000e560
     void SetLanMode(DWORD value) { lanMode = value; }
 
-    // 0x00002e50
+    // 0x00002e20
     CActorPool* GetActorPool() { return pools->actors; }
-    // 0x00002e60
+    // 0x00002e30
     DWORD GetState() { return gameState; }
     // Returns the raw DWORD at239, without bool normalization.
-    // 0x00002e70
+    // 0x00002e40
     BOOL LanMode() { return (BOOL)lanMode; }
     void UpdateNetwork();
     void Packet_AuthKey(Packet* packet);
@@ -142,21 +142,21 @@ public:
     void ResetLabelPool();
     void ResetActorPool();
     void RemoveMapIcon(BYTE index);
-    // 0x000081f0
+    // 0x00008500
     void SetGameState(DWORD state) { gameState = state; }
-    // 0x000081d0
+    // 0x000084e0
     CPickupPool* GetPickupPool() { return pools->pickups; }
     // Native tail adapter exposes the complete EDX:EAX counter result.
     __int64 GetCounter();
     void UpdatePlayersInfo();
-    // 0x000081e0
+    // 0x000084f0
     CMenuPool* GetMenuPool() { return pools->menus; }
-    // 0x00002e40
+    // 0x00002e10
     CObjectPool* GetObjectPool() { return pools->objects; }
     // Native coordinator allocation extent. Both strings have an extra byte;
     // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.
-    BYTE unknown00[0x2c];
     RakClientInterface* rakClient;
+    BYTE unknown04[0x2c];
     char hostOrIp[257];
     char hostName[257];
     BYTE disableVehicleCollisions;
@@ -193,7 +193,7 @@ public:
 #pragma pack(pop)
 typedef char NetGamePoolSetExtent[(sizeof(CNetGamePools) == 0x24) ? 1 : -1];
 typedef char NetGamePoolsOffset[(offsetof(CNetGame, pools) == 0x3de) ? 1 : -1];
-typedef char NetGameClientOffset[(offsetof(CNetGame, rakClient) == 0x2c) ? 1 : -1];
+typedef char NetGameClientOffset[(offsetof(CNetGame, rakClient) == 0x0) ? 1 : -1];
 typedef char NetGameHostOffset[(offsetof(CNetGame, hostOrIp) == 0x30) ? 1 : -1];
 typedef char NetGameHostNameOffset[(offsetof(CNetGame, hostName) == 0x131) ? 1 : -1];
 typedef char NetGameCollisionOffset[(offsetof(CNetGame, disableVehicleCollisions) == 0x232) ? 1 : -1];

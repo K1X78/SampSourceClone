@@ -16,13 +16,13 @@
 #pragma warning( push )
 #endif
 
-// 0x00056c80
+// 0x000571c0
 TelnetTransport::TelnetTransport()
 {
 	tcpInterface=0;
 }
-// 0x00057050
-// 0x00037950
+// 0x00057590
+// 0x00037e90
 TelnetTransport::~TelnetTransport()
 {
 	Stop();
@@ -30,14 +30,14 @@ TelnetTransport::~TelnetTransport()
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
-// 0x00056ca0
+// 0x000571e0
 bool TelnetTransport::Start(unsigned short port, bool serverMode)
 {
     AutoAllocate();
 	assert(serverMode);
 	return tcpInterface->Start(port, 64);
 }
-// 0x00056cc0
+// 0x00057200
 void TelnetTransport::Stop(void)
 {
 	if (tcpInterface==0) return;
@@ -66,7 +66,7 @@ void TelnetTransport::CloseConnection( PlayerID playerId )
 {
 	tcpInterface->CloseConnection(playerId);
 }
-// 0x00056d10
+// 0x00057250
 Packet* TelnetTransport::Receive( void )
 {
 	if (tcpInterface==0) return 0;
@@ -172,7 +172,7 @@ void TelnetTransport::DeallocatePacket( Packet *packet )
 	delete [] packet->data;
 	delete packet;
 }
-// 0x00056eb0
+// 0x000573f0
 PlayerID TelnetTransport::HasNewConnection(void)
 {
 	unsigned i;
@@ -226,7 +226,7 @@ PlayerID TelnetTransport::HasNewConnection(void)
 	}
 	return newConnection;
 }
-// 0x00056fb0
+// 0x000574f0
 PlayerID TelnetTransport::HasLostConnection(void)
 {
 	PlayerID playerId;
@@ -251,13 +251,13 @@ CommandParserInterface* TelnetTransport::GetCommandParser(void)
 {
 	return 0;
 }
-// 0x00056a80
+// 0x00056fc0
 void TelnetTransport::AutoAllocate(void)
 {
 	if (tcpInterface==0)
 		tcpInterface=new TCPInterface;
 }
-// 0x00056af0
+// 0x00057030
 bool TelnetTransport::ReassembleLine(TelnetTransport::TelnetClient* remoteClient, unsigned char c)
 {
 	if (c=='\n')

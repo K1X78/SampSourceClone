@@ -16,13 +16,13 @@
 class CCryptoContext
 {
 private:
-    // 0x0016c37c
+    // 0x0012e364
     static DWORD ms_dwRefCount;
-    // 0x0014077c
+    // 0x00102794
     static DWORD ms_dwProviderType;
-    // 0x0016c380
+    // 0x0012e368
     static LPSTR ms_szProviderName;
-    // 0x00140780
+    // 0x00102798
     static LPSTR ms_szContainerName;
 
     // samp.dll RVA: unknown (native global not established; unused legacy declaration)

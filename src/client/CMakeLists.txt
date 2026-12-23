@@ -112,8 +112,6 @@ set(SAMP_CLIENT_MODEL_SOURCES
     game/textdraw.cpp
     game/util.cpp
     game/vehicle.cpp
-    game/skinhierarchy.cpp
-    game/skinnedmesh.cpp
     game/modelcollision.cpp
     game/dfffile.cpp
     game/modelfile.cpp
@@ -200,7 +198,6 @@ target_compile_definitions(samp_client_settings INTERFACE
     # and DXUT strings are char (DXUT converted from its WCHAR original).
     _MBCS
     STRSAFE_NO_DEPRECATE
-    CURL_STATICLIB
     SAMP_DIRECT_GTA_GLOBALS
     # DXUT renders with the level 8 DirectSound interfaces.
     DIRECTSOUND_VERSION=0x0800
@@ -237,7 +234,7 @@ add_library(samp_client_tail OBJECT ${SAMP_CLIENT_TAIL_SOURCES})
 add_library(samp_client_pch OBJECT)
 add_library(samp_client_dll SHARED)
 # The usage requirements the units had from linking RakNet, curl, zlib and LZMA.
-foreach(_lib samp_raknet_client samp_curl samp_zlib samp_lzma)
+foreach(_lib samp_raknet_client samp_lzma)
     target_include_directories(samp_client_settings INTERFACE
         $<TARGET_PROPERTY:${_lib},INTERFACE_INCLUDE_DIRECTORIES>)
     target_compile_definitions(samp_client_settings INTERFACE
@@ -275,7 +272,7 @@ set_property(SOURCE
 # In the order of samp.dll's import directory, which follows the order of the
 # import libraries on the link line (kernel32 and bass are placed below).
 set(_samp_import_defs)
-foreach(_name user32 comctl32 advapi32 gdi32 wsock32 winmm psapi ws2_32 crypt32 shell32 dsound)
+foreach(_name user32 comctl32 advapi32 gdi32 wsock32 winmm psapi shell32 dsound)
     list(APPEND _samp_import_defs "${_samp_root}/third_party/ports/vc71/lib/${_name}.def")
 endforeach()
 set(_samp_import_libs)
@@ -283,15 +280,6 @@ foreach(_def IN LISTS _samp_import_defs)
     get_filename_component(_name "${_def}" NAME_WE)
     samp_vc71_import_library(samp_import_${_name} "${_def}")
     list(APPEND _samp_import_libs samp_import_${_name})
-endforeach()
-
-# samp.dll's curl library carries the WS2_32, CRYPT32 and ADVAPI32 import
-# members (archived into it): the linker pulls their thunks between the curl
-# objects that call them.
-foreach(_name ws2_32 crypt32 advapi32)
-    set_property(TARGET samp_curl APPEND PROPERTY STATIC_LIBRARY_OPTIONS
-        "$<TARGET_LINKER_FILE:samp_import_${_name}>")
-    add_dependencies(samp_curl samp_import_${_name})
 endforeach()
 
 string(REPLACE "/Include/" "/Lib/" _samp_winsdk_lib "${SAMP_WINSDK_INCLUDE}")
@@ -316,25 +304,21 @@ foreach(_target samp_client_net samp_client_pool samp_client_script samp_raknet_
 endforeach()
 
 # The object libraries link every object, in this order, as samp.dll keeps
-# functions nothing calls. curl (with zlib) is a static library: samp.dll
-# links only the curl and zlib objects it references, in the order the linker
-# pulls them, between the bass and ws2_32 import libraries. detours.lib comes
-# in through detours.h's #pragma comment(lib), after the C runtime library.
+# functions nothing calls. detours.lib comes in through detours.h's
+# #pragma comment(lib), after the C runtime library.
 target_link_libraries(samp_client_dll PRIVATE
     "${_samp_dxsdk_dir}/Lib/x86/d3dx9.lib"
     samp_import_user32 samp_import_comctl32 samp_import_advapi32
     kernel32.lib
     samp_import_gdi32 samp_import_wsock32 samp_import_winmm samp_import_psapi
     "${_samp_root}/third_party/bass/bass.lib"
-    # (dxguid's GUIDs precede curl's data in .rdata)
     "${_samp_dxsdk_dir}/Lib/x86/dxguid.lib"
-    samp::curl
-    samp_import_ws2_32 samp_import_crypt32 samp_import_shell32 samp_import_dsound
+    samp_import_shell32 samp_import_dsound
     "${_samp_winsdk_lib}/um/x86/uuid.lib"
 )
 # samp.dll's CodeView record names the PDB of the original build tree; its
 # length sets where .rdata$r, .xdata$x and the import tables start.
-set(SAMP_PDB_DIR "c:/sampcvs/main/saco/Release" CACHE PATH "Directory of samp.pdb")
+set(SAMP_PDB_DIR "c:/sampcvs037R4/sampcvs/main/saco/Release" CACHE PATH "Directory of samp.pdb")
 # (on a macOS host it is a folder of the Wine prefix's C: drive, which
 # tools/macos/wine_tool.py creates)
 if(CMAKE_HOST_WIN32)
@@ -373,11 +357,12 @@ set_target_properties(samp_client_dll PROPERTIES
 if(SAMP_PARITY_FILL)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
-        # samp.order places the local statics of the scroll bar and the frame timer.
+        # samp.order places the local statics of the scroll bar, the frame timer and the menu reader.
         add_custom_command(TARGET samp_client_dll PRE_LINK
             COMMAND Python3::Interpreter -I "${_samp_root}/src/client/parity/extern_statics.py"
                 "$<FILTER:$<TARGET_OBJECTS:samp_client_game>,INCLUDE,DXUTgui>"
                 "$<FILTER:$<TARGET_OBJECTS:samp_client_tail>,INCLUDE,/main[.]cpp>"
+                "$<FILTER:$<TARGET_OBJECTS:samp_client_script>,INCLUDE,scriptrpc>"
             COMMAND Python3::Interpreter -I "${_samp_root}/src/client/parity/drop_inlined.py"
                 "$<TARGET_OBJECTS:samp_client_game>"
                 "$<TARGET_OBJECTS:samp_client_ped>"

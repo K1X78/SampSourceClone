@@ -15,7 +15,7 @@ class CDXUTScrollBar;
 class CChat
 {
 public:
-    // 0x00068e00
+    // 0x000693c0
     LONG GetChatWindowBottom() { return m_nWindowBottom; }
     // Stores the raw timestamp byte and always requests redraw.
     void SetTimestamps(BYTE enabled);
@@ -74,9 +74,9 @@ public:
     long m_nScrollbarPos, m_nCharHeight, m_nTimestampWidth;
 
     CChat(IDirect3DDevice9*, CFonts*, const char*);
-    // 0x00060d30
+    // 0x000612b0
     int GetMode() { return m_nMode; }
-    // 0x00060d40
+    // 0x000612c0
     void SwitchMode()
     {
         int mode = m_nMode;

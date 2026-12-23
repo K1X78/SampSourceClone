@@ -42,7 +42,7 @@ namespace DataStructures
 	};
 
 	template <class TreeType>
-	// 0x0004efd0
+	// 0x0004f510
 	Tree<TreeType>::Tree()
 	{
 
@@ -56,14 +56,14 @@ namespace DataStructures
 	}
 
 	template <class TreeType>
-	// 0x0004f040
-	// 0x0004eff0
+	// 0x0004f580
+	// 0x0004f530
 	Tree<TreeType>::~Tree()
 	{
 	}
 
 	template <class TreeType>
-	// 0x0004f060
+	// 0x0004f5a0
 	void Tree<TreeType>::LevelOrderTraversal(DataStructures::List<Tree*> &output)
 	{
 		unsigned i;
@@ -90,7 +90,7 @@ namespace DataStructures
 	}
 
 	template <class TreeType>
-	// 0x0004f600
+	// 0x0004fb40
 	void Tree<TreeType>::DeleteDecendants(void)
 	{
         DataStructures::List<Tree*> output;

@@ -8,26 +8,26 @@
 #include "net/remoteplayer.h"
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x0011bcd0
+// 0x000e9c98
 extern __declspec(selectany) const float g_chatBubbleLineDistanceScale = 0.0125f;
-// 0x0011bccc
+// 0x000e9c94
 extern __declspec(selectany) const float g_chatBubbleDistanceBase = 0.065f;
-// 0x0011bcc8
+// 0x000e9c90
 extern __declspec(selectany) const float g_chatBubbleHeightLift = 0.2f;
 
-// 0x00066860
+// 0x00066de0
 CChatBubble::CChatBubble()
 {
     memset(entries, 0, sizeof(entries));
 }
 
-// 0x00066880
+// 0x00066e00
 // Not called.
 void CChatBubble::UnusedStub()
 {
 }
 
-// 0x00066890
+// 0x00066e10
 void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDistance, int lifespan)
 {
     if (player >= 1004)
@@ -45,7 +45,7 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
     entries[player].active = 1;
 }
 
-// 0x00066950
+// 0x00066ed0
 void CChatBubble::Draw()
 {
     if (!g_pGame->GetPlayerPed())

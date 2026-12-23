@@ -46,17 +46,17 @@
 //	return strcmp(key, data.filename);
 //}
 
-// 0x0002af80
+// 0x0002b4c0
 FileList::FileList()
 {
 }
-// 0x0002b510
-// 0x000256d0
+// 0x0002ba50
+// 0x00025c10
 FileList::~FileList()
 {
 	Clear();
 }
-// 0x0002c480
+// 0x0002c9c0
 void FileList::AddFile(const char *filepath, const char *filename, unsigned char context)
 {
 	if (filepath==0 || filename==0)
@@ -91,7 +91,7 @@ void FileList::AddFile(const char *filepath, const char *filename, unsigned char
 		delete [] data;
 
 }
-// 0x0002b560
+// 0x0002baa0
 void FileList::AddFile(const char *filename, const char *data, const unsigned dataLength, const unsigned fileLength, unsigned char context)
 {
 	if (filename==0)
@@ -132,7 +132,7 @@ void FileList::AddFile(const char *filename, const char *data, const unsigned da
 		
 	fileList.Insert(n);
 }
-// 0x0002b6c0
+// 0x0002bc00
 void FileList::AddFilesFromDirectory(const char *applicationDirectory, const char *subDirectory, bool writeHash, bool writeData, bool recursive, unsigned char context)
 {
 #ifndef _COMPATIBILITY_2
@@ -249,7 +249,7 @@ void FileList::AddFilesFromDirectory(const char *applicationDirectory, const cha
 	}
 #endif
 }
-// 0x0002af90
+// 0x0002b4d0
 void FileList::Clear(void)
 {
 	unsigned i;
@@ -260,7 +260,7 @@ void FileList::Clear(void)
 	}
 	fileList.Clear();
 }
-// 0x0002afe0
+// 0x0002b520
 void FileList::Serialize(RakNet::BitStream *outBitStream)
 {
 	outBitStream->WriteCompressed(fileList.Size());
@@ -281,7 +281,7 @@ void FileList::Serialize(RakNet::BitStream *outBitStream)
 			outBitStream->WriteCompressed(fileList[i].fileLength);
 	}
 }
-// 0x0002b0f0
+// 0x0002b630
 bool FileList::Deserialize(RakNet::BitStream *inBitStream)
 {
 	bool b, dataLenNonZero, fileLenMatchesDataLen;
@@ -342,7 +342,7 @@ bool FileList::Deserialize(RakNet::BitStream *inBitStream)
 
 	return true;
 }
-// 0x0002bcc0
+// 0x0002c200
 void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *dirSubset, const char *remoteSubdir)
 {
 	// For all files in this list that do not match the input list, write them to the output list.
@@ -412,7 +412,7 @@ void FileList::GetDeltaToCurrent(FileList *input, FileList *output, const char *
 		}
 	}
 }
-// 0x0002bec0
+// 0x0002c400
 void FileList::ListMissingOrChangedFiles(const char *applicationDirectory, FileList *missingOrChangedFiles, bool alwaysWriteHash, bool neverWriteHash)
 {
 	unsigned fileLength;
@@ -467,7 +467,7 @@ void FileList::ListMissingOrChangedFiles(const char *applicationDirectory, FileL
 		}
 	}
 }
-// 0x0002c140
+// 0x0002c680
 void FileList::PopulateDataFromDisk(const char *applicationDirectory, bool writeFileData, bool writeFileHash, bool removeUnknownFiles)
 {
 	FILE *fp;

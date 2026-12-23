@@ -14,7 +14,7 @@
 #endif
 
 
-// 0x0002de00
+// 0x0002e340
 bool WriteFileWithDirectories( const char *path, char *data, unsigned dataLength )
 {
 	int index;
@@ -92,7 +92,7 @@ bool WriteFileWithDirectories( const char *path, char *data, unsigned dataLength
 
 	return true;
 }
-// 0x0002def0
+// 0x0002e430
 bool IsSlash(unsigned char c)
 {
 	return c=='/' || c=='\\';

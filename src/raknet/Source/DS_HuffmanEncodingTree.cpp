@@ -24,22 +24,22 @@
 #endif
 
 
-// 0x00026220
+// 0x00026760
 HuffmanEncodingTree::HuffmanEncodingTree()
 {
 	root = 0;
 }
 
 
-// 0x00026a60
-// 0x000385f0
+// 0x00026fa0
+// 0x00038b30
 HuffmanEncodingTree::~HuffmanEncodingTree()
 {
 	FreeMemory();
 }
 
 
-// 0x00026780
+// 0x00026cc0
 void HuffmanEncodingTree::FreeMemory( void )
 {
 	if ( root == 0 )
@@ -77,7 +77,7 @@ void HuffmanEncodingTree::FreeMemory( void )
 
 // Given a frequency table of 256 elements, all with a frequency of 1 or more, generate the tree
 
-// 0x00026a80
+// 0x00026fc0
 void HuffmanEncodingTree::GenerateFromFrequencyTable( unsigned int frequencyTable[ 256 ] )
 {
 	int counter;
@@ -182,7 +182,7 @@ void HuffmanEncodingTree::GenerateFromFrequencyTable( unsigned int frequencyTabl
 
 // Pass an array of bytes to array and a preallocated BitStream to receive the output
 
-// 0x000268c0
+// 0x00026e00
 void HuffmanEncodingTree::EncodeArray( unsigned char *input, unsigned sizeInBytes, RakNet::BitStream * output )
 {		
 	unsigned counter;
@@ -214,7 +214,7 @@ void HuffmanEncodingTree::EncodeArray( unsigned char *input, unsigned sizeInByte
 	}
 }
 
-// 0x00026230
+// 0x00026770
 unsigned HuffmanEncodingTree::DecodeArray( RakNet::BitStream * input, unsigned sizeInBits, unsigned maxCharsToWrite, unsigned char *output )
 {
 	HuffmanEncodingTreeNode * currentNode;
@@ -249,7 +249,7 @@ unsigned HuffmanEncodingTree::DecodeArray( RakNet::BitStream * input, unsigned s
 
 // Pass an array of encoded bytes to array and a preallocated BitStream to receive the output
 
-// 0x00026290
+// 0x000267d0
 void HuffmanEncodingTree::DecodeArray( unsigned char *input, unsigned sizeInBits, RakNet::BitStream * output )
 {
 	HuffmanEncodingTreeNode * currentNode;
@@ -279,7 +279,7 @@ void HuffmanEncodingTree::DecodeArray( unsigned char *input, unsigned sizeInBits
 
 // Insertion sort.  Slow but easy to write in this case
 
-// 0x00026960
+// 0x00026ea0
 void HuffmanEncodingTree::InsertNodeIntoSortedList( HuffmanEncodingTreeNode * node, DataStructures::LinkedList<HuffmanEncodingTreeNode *> *huffmanEncodingTreeNodeList ) const
 {
 	if ( huffmanEncodingTreeNodeList->Size() == 0 )

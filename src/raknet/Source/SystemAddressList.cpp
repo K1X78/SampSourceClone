@@ -9,17 +9,17 @@ SystemAddressList::SystemAddressList()
 {
 
 }
-// 0x000548e0
+// 0x00054e20
 SystemAddressList::SystemAddressList(PlayerID system)
 {
 	systemList.Insert(system);
 }
-// 0x00054940
+// 0x00054e80
 void SystemAddressList::AddSystem(PlayerID system)
 {
 	systemList.Insert(system);
 }
-// 0x00054960
+// 0x00054ea0
 void SystemAddressList::RandomizeOrder(void)
 {
 	unsigned index, size, randIndex;
@@ -36,7 +36,7 @@ void SystemAddressList::RandomizeOrder(void)
 		}
 	}
 }
-// 0x000549e0
+// 0x00054f20
 void SystemAddressList::Serialize(RakNet::BitStream *out)
 {
 	out->Write((unsigned short) systemList.Size());
@@ -44,7 +44,7 @@ void SystemAddressList::Serialize(RakNet::BitStream *out)
 	for (index=0; index < systemList.Size(); index++)
 		out->Write(systemList[index]);
 }
-// 0x00054a70
+// 0x00054fb0
 bool SystemAddressList::Deserialize(RakNet::BitStream *in)
 {
 	unsigned short systemListSize;
@@ -69,7 +69,7 @@ bool SystemAddressList::Deserialize(RakNet::BitStream *in)
 	}
 	return true;
 }
-// 0x00054b10
+// 0x00055050
 void SystemAddressList::RemoveSystem(PlayerID system)
 {
 	unsigned i;
@@ -82,12 +82,12 @@ void SystemAddressList::RemoveSystem(PlayerID system)
 		}
 	}
 }
-// 0x000548c0
+// 0x00054e00
 DataStructures::List<PlayerID> * SystemAddressList::GetList(void)
 {
 	return &systemList;
 }
-// 0x00054b50
+// 0x00055090
 bool SystemAddressList::Save(const char *filename)
 {
 	RakNet::BitStream temp;
@@ -127,7 +127,7 @@ bool SystemAddressList::Load(const char *filename)
 	delete [] filedata;
 	return true;
 }
-// 0x00054d20
+// 0x00055260
 unsigned SystemAddressList::Size(void) const
 {
 	return systemList.Size();

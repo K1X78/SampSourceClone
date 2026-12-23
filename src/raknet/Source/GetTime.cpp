@@ -36,7 +36,7 @@ static timeval tp, initialTime;
 #endif
 
 
-// 0x0002e2b0
+// 0x0002e7f0
 RakNetTime RakNet::GetTime( void )
 {
 	if ( getTimeInitialized == false )
@@ -71,7 +71,7 @@ RakNetTime RakNet::GetTime( void )
 
 
 
-// 0x0002e310
+// 0x0002e850
 RakNetTimeNS RakNet::GetTimeNS( void )
 {
 	if ( getTimeInitialized == false )

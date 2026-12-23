@@ -39,7 +39,7 @@ struct GtaEntity
     DWORD* rwObject;
     DWORD entityFlags;
     WORD randomSeed;
-    short model;
+    WORD model;
     void* references;
     void* lastRenderedObject;
     WORD scanCode;

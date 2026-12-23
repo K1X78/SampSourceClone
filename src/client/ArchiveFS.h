@@ -33,7 +33,7 @@ typedef struct _AFS_ENTRYBT_NODE
     _AFS_ENTRYBT_NODE* pRNode;
     BYTE* pbData;
 
-    // 0x000641f0
+    // 0x00064770
     _AFS_ENTRYBT_NODE()
     {
         this->pEntry = NULL;
@@ -42,7 +42,7 @@ typedef struct _AFS_ENTRYBT_NODE
         this->pbData = NULL;
     }
 
-    // 0x00064200
+    // 0x00064780
     _AFS_ENTRYBT_NODE(SAA_ENTRY* pSAAEntry)
     {
         this->pEntry = pSAAEntry;
@@ -51,7 +51,7 @@ typedef struct _AFS_ENTRYBT_NODE
         this->pbData = NULL;
     }
 
-    // 0x00064220
+    // 0x000647a0
     void AddEntry(SAA_ENTRY* pSAAEntry)
     {
         if (this->pEntry == NULL)
@@ -77,7 +77,7 @@ typedef struct _AFS_ENTRYBT_NODE
         }
     }
 
-    // 0x000642b0
+    // 0x00064830
     _AFS_ENTRYBT_NODE* FindEntry(DWORD dwHash)
     {
         if (this->pEntry->dwFileNameHash == dwHash)
@@ -103,8 +103,8 @@ typedef struct _AFS_ENTRYBT_NODE
         }
     }
 
-    // 0x00064d80
-    // 0x000642e0 scalar deleting destructor
+    // 0x00065300
+    // 0x00064860 scalar deleting destructor
     ~_AFS_ENTRYBT_NODE()
     {
         if (this->pLNode != NULL)

@@ -38,7 +38,7 @@ public:
     const char* CopyColumn(const char* text, char* output, int limit);
     const char* CopyLine(const char* text, char* output, int limit);
     void Hide();
-    // 0x00002e90
+    // 0x00002e60
     BOOL IsActive() { return active; }
     BOOL PopulateList(const char* text, SIZE* size);
     int PopulateTable(const char* text, SIZE* size, BOOL header);

@@ -5,41 +5,41 @@
 #include <string.h>
 void DrawObjectPoolCollisionDebug();
 
-// 0x00156b74
+// 0x00118a54
 __declspec(selectany) DWORD g_objectPoolLastTick;
-// 0x00118130
+// 0x000e60a4
 extern __declspec(selectany) const float g_objectPoolSecondsPerTick = 0.001f;
 
 #include "game/custommodels.h"
 
-// 0x00156b5c
+// 0x00118a3c
 __declspec(selectany) GameEntityCollisionShape g_objectPoolRayOrigin;
-// 0x00156b48
+// 0x00118a28
 __declspec(selectany) GameEntityCollisionShape g_objectPoolRayEnd;
-// 0x00156b70
+// 0x00118a50
 __declspec(selectany) CObject* g_objectPoolRayDebugObject;
 
 #include "gui.h"
 #include "label.h"
-// 0x0011813c
+// 0x000e60b0
 extern __declspec(selectany) const char g_objectPoolRayOriginText[8] = "Sphere1";
-// 0x00118134
+// 0x000e60a8
 extern __declspec(selectany) const char g_objectPoolRayEndText[8] = "Sphere2";
 
-// 0x000126a0
+// 0x000127a0
 void CObjectPool::UpdateLargestId()
 {
     int largest = 0;
-    for (int i = 0; i < 2100; ++i)
+    for (int i = 0; i < 1000; ++i)
         if (active[i])
             largest = i;
     largestId = largest;
 }
 
-// 0x00012700
+// 0x00012800
 CObjectPool::CObjectPool()
 {
-    for (int i = 0; i < 2100; ++i)
+    for (int i = 0; i < 1000; ++i)
     {
         active[i] = 0;
         objects[i] = 0;
@@ -47,20 +47,20 @@ CObjectPool::CObjectPool()
     largestId = 0;
 }
 
-// 0x00012730
+// 0x00012830
 int CObjectPool::GetCount()
 {
     int count = 0;
-    for (int i = 0; i != 2100; i++)
+    for (int i = 0; i != 1000; i++)
         if (active[i])
             count++;
     return count;
 }
 
-// 0x00012750
+// 0x00012850
 BOOL CObjectPool::Delete(WORD id)
 {
-    if (id > 2100 || !active[id] || !objects[id])
+    if (id > 1000 || !active[id] || !objects[id])
         return FALSE;
     CObject* object = objects[id];
     CCamera* camera = g_pGame->GetCamera();
@@ -74,7 +74,7 @@ BOOL CObjectPool::Delete(WORD id)
     return TRUE;
 }
 
-// 0x000127d0
+// 0x000128d0
 BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation, float drawDistance)
 {
     if (objects[id])
@@ -98,7 +98,7 @@ BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation,
     return FALSE;
 }
 
-// 0x000128d0
+// 0x000129d0
 CObject* CObjectPool::Find(void* backend)
 {
     int largest = GetLargestId();
@@ -108,7 +108,7 @@ CObject* CObjectPool::Find(void* backend)
     return 0;
 }
 
-// 0x00012910
+// 0x00012a10
 int CObjectPool::GetId(void* backend)
 {
     int largest = largestId;
@@ -118,7 +118,7 @@ int CObjectPool::GetId(void* backend)
     return 0xffff;
 }
 
-// 0x00012950
+// 0x00012a50
 void CObjectPool::Process()
 {
     if (!g_objectPoolLastTick)
@@ -131,7 +131,7 @@ void CObjectPool::Process()
     g_objectPoolLastTick = now;
 }
 
-// 0x000129d0
+// 0x00012ad0
 void CObjectPool::UpdateAttachedObjectRotations()
 {
     for (int i = 0; i <= largestId; i++)
@@ -139,7 +139,7 @@ void CObjectPool::UpdateAttachedObjectRotations()
             objects[i]->UpdateAttachedObjectRotation();
 }
 
-// 0x00012a10
+// 0x00012b10
 void CObjectPool::ConstructMaterials()
 {
     for (int i = 0; i <= largestId; i++)
@@ -151,7 +151,7 @@ void CObjectPool::ConstructMaterials()
         }
 }
 
-// 0x00012a50
+// 0x00012b50
 void CObjectPool::ShutdownMaterials()
 {
     for (int i = 0; i <= largestId; i++)
@@ -163,7 +163,7 @@ void CObjectPool::ShutdownMaterials()
         }
 }
 
-// 0x00012a90
+// 0x00012b90
 void CObjectPool::Draw()
 {
     for (int i = 0; i <= largestId; ++i)
@@ -175,7 +175,7 @@ void CObjectPool::Draw()
         }
 }
 
-// 0x00012ad0
+// 0x00012bd0
 void CObjectPool::DrawLast()
 {
     float distances[1000];
@@ -210,7 +210,7 @@ void CObjectPool::DrawLast()
             ordered[j]->Draw();
 }
 
-// 0x00012ce0
+// 0x00012de0
 bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
     for (int i = 0; i <= largestId; i++)
@@ -225,7 +225,7 @@ bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, con
 }
 
 // Returns the closest object that the line from origin to end hits, or 0xffff.
-// 0x00012d70
+// 0x00012e70
 WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
 {
     GameEntityCollisionShape from, to;
@@ -271,7 +271,7 @@ WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVec
     return (WORD)selected;
 }
 
-// 0x00012f50
+// 0x00013050
 void DrawObjectPoolCollisionDebug()
 {
     if (!g_deviceLabel)
@@ -291,11 +291,11 @@ void DrawObjectPoolCollisionDebug()
     g_objectPoolRayDebugObject->Teleport(g_objectPoolRayEnd.centre.x, g_objectPoolRayEnd.centre.y, g_objectPoolRayEnd.centre.z);
 }
 
-// 0x00013060
-// 0x00008550 scalar deleting destructor
+// 0x00013160
+// 0x00008860 scalar deleting destructor
 CObjectPool::~CObjectPool()
 {
-    for (int i = 0; i < 2100; ++i)
+    for (int i = 0; i < 1000; ++i)
         Delete(i);
 }
 

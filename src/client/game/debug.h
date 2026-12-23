@@ -46,30 +46,6 @@ void GameDebugWriteHeightmap();
 void GameDebugOpenHeightmap();
 void __stdcall GameSetDebugFlag(BYTE value);
 
-#ifndef SAMP_GAME_DEBUG_PLACEMENT_H
-#define SAMP_GAME_DEBUG_PLACEMENT_H
-#pragma pack(push, 1)
-struct GameDebugPlacementRecord
-{
-    float x, y, z, qx, qy, qz, qw;
-    int model;
-    DWORD unknown20;
-    int raw24;
-};
-#pragma pack(pop)
-extern FILE* g_debugPlacementFile;
-extern const char g_debugPlacementFilename[];
-extern const char g_debugPlacementFormat[];
-extern const char g_debugEntityPlacementFormat[];
-extern const double g_debugEulerNegativeOne;
-extern const float g_debugPlacementMaxDrawDistance;
-extern const float g_debugPlacementMaxZ;
-// Raw GTA backend entity; not a SA-MP CEntity wrapper pointer.
-void GameDebugWriteEntityPlacement(void* entity, FILE* file);
-int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record);
-
-#endif
-
 extern DWORD g_debugHeightmapTileEnd;
 extern DWORD g_debugHeightmapFinished;
 extern DWORD g_debugHeightmapTilePrepared;
@@ -86,11 +62,9 @@ extern void* g_sceneColorRaster;
 extern void* g_sceneDepthRaster;
 extern void* g_sceneSavedColorRaster;
 extern void* g_sceneSavedDepthRaster;
-extern const char g_debugAllBuildingsFilename[];
 extern const char g_debugRasterFirstFilename[];
 extern const char g_debugRasterSecondFilename[];
 extern const char g_debugRasterDimensionsFormat[];
-void GameDebugExportWorldPlacements();
 void GameDebugBindRasterResult();
 void GameDebugWriteRasterImage(void* raster, const char* filename);
 void GameDebugDumpRasterImages();

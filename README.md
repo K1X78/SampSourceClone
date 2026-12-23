@@ -1,13 +1,13 @@
-# samp_clone
+# samp_clone: SA-MP 0.3.7-R5
 
-A byte-for-byte rebuild of **samp.dll**, the SA-MP 0.3.DL client, from C++ source code.
+A byte-for-byte rebuild of **samp.dll**, the SA-MP 0.3.7-R5 client, from C++ source code.
 
 Built with the same compiler the original was built with, the output is identical
-to the official `samp.dll`, every byte of all 1,466,368, including the PE header
+to the official `samp.dll`, every byte of all 1,204,224, including the PE header
 and its checksum:
 
 ```
-SHA-256  bccdb297464bd382625635be25585df07a8fa6668bc0015650708e3eb4ffcd4b
+SHA-256  b72b5dbe725f81864ca3f78bc7063bda56cc05fc7188af822fa7a754432553a2
 ```
 
 ## What's inside
@@ -16,7 +16,7 @@ SHA-256  bccdb297464bd382625635be25585df07a8fa6668bc0015650708e3eb4ffcd4b
 |---|---|
 | `src/client` | samp.dll: the client source |
 | `src/raknet`, `src/protocol` | the network layer |
-| `third_party` | libraries built from source (curl, zlib, LZMA, ttmath, DXUT) and the BASS and Detours libraries samp.dll links |
+| `third_party` | libraries built from source (LZMA, ttmath, DXUT) and the BASS and Detours libraries samp.dll links; curl and zlib are only used by the 0.3.DL version |
 | `tools/parity/stamp.py` | writes the link-time header fields (time stamp, PDB GUID, Rich header, checksum) |
 | `build.bat` | builds samp.dll and checks its SHA-256 |
 
@@ -51,7 +51,7 @@ build.bat
 It writes `dist\samp.dll` and prints its SHA-256 next to the expected one; the
 last line says `OK` when the file is byte for byte the official samp.dll.
 
-To use the DLL, copy it into a GTA San Andreas installation with SA-MP 0.3.DL.
+To use the DLL, copy it into a GTA San Andreas installation with SA-MP 0.3.7-R5.
 Neither the game nor SA-MP is part of this repository.
 
 ## Disclaimer

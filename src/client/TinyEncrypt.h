@@ -14,13 +14,13 @@
 class CTinyEncrypt
 {
 private:
-    // 0x00140798
+    // 0x001027b0
     static DWORD ms_dwRounds;
-    // 0x0014079c
+    // 0x001027b4
     static DWORD ms_dwInitDelta;
-    // 0x0016c3a8
+    // 0x0012e390
     static DWORD ms_dwInitSum;
-    // 0x0016c3ac
+    // 0x0012e394
     static BOOL ms_bInitDone;
 
     DWORD m_pdwKey[TEA_KEY_SIZE / sizeof(DWORD)];

@@ -71,7 +71,7 @@ static int left = -1; // can *randomMtNext++ this many times before reloading
 
 
 
-// 0x00043570
+// 0x00043ab0
 void seedMT( unsigned int seed )   // Defined in cokus_c.c
 {
 	//
@@ -131,7 +131,7 @@ void seedMT( unsigned int seed )   // Defined in cokus_c.c
 
 
 
-// 0x000435a0
+// 0x00043ae0
 unsigned int reloadMT( void )
 {
 	register unsigned int * p0 = randomMtState, *p2 = randomMtState + 2, *pM = randomMtState + M, s0, s1;
@@ -162,7 +162,7 @@ unsigned int reloadMT( void )
 
 
 
-// 0x000436c0
+// 0x00043c00
 unsigned int randomMT( void )
 {
 	unsigned int y;
@@ -185,7 +185,7 @@ unsigned int randomMT( void )
 }
 
 
-// 0x00043710
+// 0x00043c50
 float frandomMT( void )
 {
 	return ( float ) ( ( double ) randomMT() / 4294967296.0 );

@@ -3,16 +3,16 @@
 #include "game/actor.h"
 #include <windows.h>
 #pragma pack(push, 1)
-// Packed native creation request; custom model is separate from constructor model.
+// Packed native creation request.
 struct ActorCreateInfo
 {
     WORD id;
-    int model, customModel;
+    int model;
     CVector position;
     float heading, health;
     BYTE invulnerable;
 };
-typedef char NativeActorCreateInfoExtent[(sizeof(ActorCreateInfo) == 31) ? 1 : -1];
+typedef char NativeActorCreateInfoExtent[(sizeof(ActorCreateInfo) == 27) ? 1 : -1];
 class CActorPool
 {
     typedef char ActorBackendOffset[(offsetof(CActor, m_pGamePed) == 0x48) ? 1 : -1];

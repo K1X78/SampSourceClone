@@ -1,9 +1,9 @@
 #include "filechecks.h"
 #include <string.h>
-// 0x00063550
-// 0x000635d0 scalar deleting destructor
+// 0x00063ad0
+// 0x00063b50 scalar deleting destructor
 ArchiveNameSha1::~ArchiveNameSha1() {}
-// 0x00063560
+// 0x00063ae0
 void ArchiveNameSha1::Reset()
 {
     lengthLow = 0;
@@ -18,19 +18,19 @@ void ArchiveNameSha1::Reset()
     corrupted = false;
 }
 
-// 0x000635a0
+// 0x00063b20
 inline DWORD ArchiveNameSha1::CircularShift(int bits, DWORD word)
 {
     return ((word << bits) & 0xFFFFFFFF) | ((word & 0xFFFFFFFF) >> (32 - bits));
 }
 
-// 0x000635c0
+// 0x00063b40
 ArchiveNameSha1::ArchiveNameSha1()
 {
     Reset();
 }
 
-// 0x000635f0
+// 0x00063b70
 void ArchiveNameSha1::ProcessBlock()
 {
     const DWORD K[] = {0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6};
@@ -109,7 +109,7 @@ void ArchiveNameSha1::ProcessBlock()
     blockIndex = 0;
 }
 
-// 0x00063c20
+// 0x000641a0
 void ArchiveNameSha1::Pad()
 {
     if (blockIndex > 55)
@@ -142,7 +142,7 @@ void ArchiveNameSha1::Pad()
     ProcessBlock();
 }
 
-// 0x00063ce0
+// 0x00064260
 bool ArchiveNameSha1::Result(DWORD* digest)
 {
     if (corrupted)
@@ -157,7 +157,7 @@ bool ArchiveNameSha1::Result(DWORD* digest)
     return true;
 }
 
-// 0x00063d30
+// 0x000642b0
 void ArchiveNameSha1::Input(const BYTE* data, DWORD length)
 {
     if (!length)
@@ -190,25 +190,25 @@ void ArchiveNameSha1::Input(const BYTE* data, DWORD length)
     }
 }
 
-// 0x00063da0
+// 0x00064320
 void ArchiveNameSha1::Input(const char* data, DWORD length)
 {
     Input((const BYTE*)data, length);
 }
 
-// 0x00063db0
+// 0x00064330
 void ArchiveNameSha1::Input(BYTE value)
 {
     Input(&value, 1);
 }
 
-// 0x00063dc0
+// 0x00064340
 void ArchiveNameSha1::Input(char value)
 {
     Input((const BYTE*)&value, 1);
 }
 
-// 0x00063dd0
+// 0x00064350
 ArchiveNameSha1& ArchiveNameSha1::operator<<(const char* text)
 {
     while (*text)
@@ -219,7 +219,7 @@ ArchiveNameSha1& ArchiveNameSha1::operator<<(const char* text)
     return *this;
 }
 
-// 0x00063e00
+// 0x00064380
 ArchiveNameSha1& ArchiveNameSha1::operator<<(const BYTE* text)
 {
     while (*text)
@@ -230,14 +230,14 @@ ArchiveNameSha1& ArchiveNameSha1::operator<<(const BYTE* text)
     return *this;
 }
 
-// 0x00063e30
+// 0x000643b0
 ArchiveNameSha1& ArchiveNameSha1::operator<<(char value)
 {
     Input((const BYTE*)&value, 1);
     return *this;
 }
 
-// 0x00063e50
+// 0x000643d0
 ArchiveNameSha1& ArchiveNameSha1::operator<<(BYTE value)
 {
     Input(&value, 1);

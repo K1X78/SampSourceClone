@@ -18,45 +18,45 @@
 #include <stdio.h>
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x0017e988
+// 0x00140af8
 __declspec(selectany) CMatrix g_nametagVehicleMatrix;
-// 0x0017eb08
+// 0x00140c78
 __declspec(selectany) char g_nametagName[128];
-// 0x0017eb88
+// 0x00140cf8
 __declspec(selectany) CMatrix g_nametagLocalMatrix;
-// 0x0017ebcc
+// 0x00140d3c
 __declspec(selectany) CVector g_nametagBone;
-// 0x0017ebf4
+// 0x00140d64
 __declspec(selectany) CVector g_nametagDrawPosition;
-// 0x0011c7a4
+// 0x000ea77c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
-// 0x0011c7b8
+// 0x000ea790
 extern __declspec(selectany) const char g_nametagNameFormat[8] = "%s (%d)";
-// 0x00140878
+// 0x00102890
 extern PlayerTagVertex g_playerTagVertices[12];
-// 0x0011c674
+// 0x000ea64c
 extern __declspec(selectany) const float g_playerTagFillScale = 0.38461539149284363f;
-// 0x0011c678
+// 0x000ea650
 extern __declspec(selectany) const float g_playerTagInnerBottom = 23.0f;
-// 0x0011c67c
+// 0x000ea654
 extern __declspec(selectany) const float g_playerTagHalfWidth = 19.0f;
-// 0x0011c680
+// 0x000ea658
 extern __declspec(selectany) const float g_playerTagOuterRight = 21.0f;
-// 0x0011c684
+// 0x000ea65c
 extern __declspec(selectany) const float g_playerTagOuterBottom = 24.0f;
-// 0x0011c688
+// 0x000ea660
 extern __declspec(selectany) const float g_playerTagOuterTop = 18.0f;
-// 0x00117874
+// 0x000e5804
 extern __declspec(selectany) const float g_playerTagOuterLeft = 20.0f;
-// 0x0011797c
+// 0x000e590c
 extern __declspec(selectany) const float g_playerTagArmourOffset = 8.0f;
-// 0x0011c670
+// 0x000ea648
 extern __declspec(selectany) const float g_playerTagDistanceHeight = 0.0475f;
-// 0x00118388
+// 0x000e6304
 extern __declspec(selectany) const char g_playerTagStatusBack[2] = "C";
-// 0x00118370
+// 0x000e62ec
 extern __declspec(selectany) const char g_playerTagStatusFront[2] = "E";
-// 0x0006d090
+// 0x0006d650
 void CPlayerTags::OnLostDevice()
 {
     if (state)
@@ -67,7 +67,7 @@ void CPlayerTags::OnLostDevice()
     if (sprite)
         sprite->OnLostDevice();
 }
-// 0x0006d0c0
+// 0x0006d680
 void CPlayerTags::OnResetDevice()
 {
     if (sprite)
@@ -76,14 +76,14 @@ void CPlayerTags::OnResetDevice()
         device->CreateStateBlock(D3DSBT_ALL, &state);
 }
 
-// 0x0006c720
+// 0x0006cce0
 // Defined here, ahead of the name tag code that calls it, as the original does.
 BOOL CDeathWindow::AreAuxiliaryFontsInitialized()
 {
     return auxiliaryFontsInitialized;
 }
 
-// 0x0006c730
+// 0x0006ccf0
 CPlayerTags::CPlayerTags(IDirect3DDevice9* value)
 {
     device = value;
@@ -92,7 +92,7 @@ CPlayerTags::CPlayerTags(IDirect3DDevice9* value)
     D3DXCreateSprite(device, &sprite);
 }
 
-// 0x0006c760
+// 0x0006cd20
 CPlayerTags::~CPlayerTags()
 {
     if (state)
@@ -104,7 +104,7 @@ CPlayerTags::~CPlayerTags()
         sprite = 0;
     }
 }
-// 0x0006c790
+// 0x0006cd50
 void CPlayerTags::EndHealthBar()
 {
     if (sprite)
@@ -112,19 +112,19 @@ void CPlayerTags::EndHealthBar()
     if (state)
         state->Apply();
 }
-// 0x0006c7c0
+// 0x0006cd80
 void CPlayerTags::BeginLabel()
 {
     if (sprite)
         sprite->Begin(0x10);
 }
-// 0x0006c7d0
+// 0x0006cd90
 void CPlayerTags::EndLabel()
 {
     if (sprite)
         sprite->End();
 }
-// 0x0006d0f0
+// 0x0006d6b0
 void CPlayerTags::BeginHealthBar()
 {
     if (!state)
@@ -146,7 +146,7 @@ void CPlayerTags::BeginHealthBar()
     device->SetRenderState(D3DRS_ZENABLE, FALSE);
 }
 
-// 0x0006cae0
+// 0x0006d0a0
 void CPlayerTags::DrawHealthBar(const CVector* position, float health, float armour, float distance)
 {
     CVector point;
@@ -219,7 +219,7 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
         device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(PlayerTagVertex));
     }
 }
-// 0x0006c7e0
+// 0x0006cda0
 void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
 {
     CVector point;
@@ -274,9 +274,9 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
 }
 
 // Legacy0.2x renderer retained in DL alongside the newer screen-space tags.
-// 0x00140998
+// 0x001029b0
 extern __declspec(align(4)) BYTE g_legacyPlayerTagStorage[448];
-// 0x0011c6bc
+// 0x000ea694
 extern __declspec(selectany) const char g_legacyPlayerTagTextureName[] = "bland.png";
 struct LegacyHealthBarVertex
 {
@@ -287,7 +287,7 @@ struct LegacyHealthBarVertex
 #define HealthBarBGVertices ((LegacyHealthBarVertex*)(g_legacyPlayerTagStorage + 64))
 #define HealthBarVertices ((LegacyHealthBarVertex*)(g_legacyPlayerTagStorage + 128))
 #define HealthBarVertices_s LegacyHealthBarVertex
-// 0x0006d8b0
+// 0x0006de70
 void CLegacyPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float fTu, float fTv)
 {
     x = fX;
@@ -296,7 +296,7 @@ void CLegacyPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float f
     tu = fTu;
     tv = fTv;
 }
-// 0x0006d8e0
+// 0x0006dea0
 CLegacyPlayerTags::CLegacyPlayerTags(IDirect3DDevice9* pDevice)
 {
     m_pDevice = pDevice;
@@ -310,7 +310,7 @@ CLegacyPlayerTags::CLegacyPlayerTags(IDirect3DDevice9* pDevice)
     m_fScale = 0.0075f;
 }
 
-// 0x0006d910
+// 0x0006ded0
 CLegacyPlayerTags::~CLegacyPlayerTags()
 {
     if (m_pTexture)
@@ -323,7 +323,7 @@ CLegacyPlayerTags::~CLegacyPlayerTags()
         m_pNewStates->Release();
 }
 
-// 0x0006df10
+// 0x0006e4d0
 void CLegacyPlayerTags::Begin()
 {
     if ((!m_pOldStates) || (!m_pNewStates))
@@ -336,7 +336,7 @@ void CLegacyPlayerTags::Begin()
     m_pNewStates->Apply();
 }
 
-// 0x0006df50
+// 0x0006e510
 void CLegacyPlayerTags::End()
 {
     if (!m_pOldStates)
@@ -348,7 +348,7 @@ void CLegacyPlayerTags::End()
     m_pOldStates->Apply();
 }
 
-// 0x0006df80
+// 0x0006e540
 void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD dwColor, float fHealth)
 {
     if ((!m_pVB) || (!m_pTexture))
@@ -413,7 +413,7 @@ void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD
     // --- end: HealthBar drawing ---
 }
 
-// 0x0006d950
+// 0x0006df10
 void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
 {
     float width = (float)g_legacyPlayerTagStorage[c + 192];
@@ -431,7 +431,7 @@ void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pV
     pVB[5].Initialise(x2, y2, u2, v2);
 }
 
-// 0x0006da80
+// 0x0006e040
 void CLegacyPlayerTags::DeleteDeviceObjects()
 {
     if (m_pVB)
@@ -453,7 +453,7 @@ void CLegacyPlayerTags::DeleteDeviceObjects()
     }
 }
 
-// 0x0006dad0
+// 0x0006e090
 void CLegacyPlayerTags::RestoreDeviceObjects()
 {
     if (!m_pTexture)

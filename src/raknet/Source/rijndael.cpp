@@ -33,7 +33,7 @@
 
 #include "rijndael-boxes.h"
 
-// 0x001578b8
+// 0x001198a0
 #ifdef SAMP_RAKNET_CLIENT
 __declspec(selectany) int ROUNDS;
 #else
@@ -63,7 +63,7 @@ static word8 shifts[3][4][2] = {
   }
 }; 
 
-// 0x0004cbb0
+// 0x0004d0f0
 word8 mul(word8 a, word8 b) {
    // multiply two elements of GF(2^m)
    // needed for MixColumn and InvMixColumn
@@ -112,7 +112,7 @@ void Substitution(word8 a[4][4], word8 box[256], word8 BC) {
 			a[i][j] = box[a[i][j]] ;
 }
    
-// 0x0004cd00
+// 0x0004d240
 void MixColumn(word8 a[4][4], word8 BC) {
       // Mix the four bytes of every column in a linear way
 	
@@ -223,7 +223,7 @@ int rijndaelKeyEnctoDec (int keyBits __UNUS, word8 W[MAXROUNDS+1][4][4])
 	return 0;
 }	
 
-// 0x0004d0b0
+// 0x0004d5f0
 int rijndaelEncrypt (word8 a[16], word8 b[16], word8 rk[MAXROUNDS+1][4][4])
 {
 	// Encryption of one block. 
@@ -371,7 +371,7 @@ int rijndaelEncryptRound (word8 a[4][4],
 }   
 
 
-// 0x0004d740
+// 0x0004dc80
 int rijndaelDecrypt (word8 a[16], word8 b[16], word8 rk[MAXROUNDS+1][4][4])
 {
 	int r;
@@ -563,7 +563,7 @@ int cipherInit(cipherInstance *cipher, BYTE mode, char *IV)
 }
 
 
-// 0x0004dd00
+// 0x0004e240
 int blockEncrypt(cipherInstance *cipher,
 	keyInstance *key, BYTE *input, int inputByteLen, BYTE *outBuffer)
 {
@@ -659,7 +659,7 @@ int blockEncrypt(cipherInstance *cipher,
 	return numBlocks*128;
 }
 
-// 0x0004e020
+// 0x0004e560
 int blockDecrypt(cipherInstance *cipher,
 	keyInstance *key, BYTE *input, int inputByteLen, BYTE *outBuffer)
 {

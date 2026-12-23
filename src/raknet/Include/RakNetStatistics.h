@@ -87,7 +87,7 @@ struct RAK_DLL_EXPORT RakNetStatisticsStruct
 	unsigned field_124;
 
 
-	// 0x00037b20
+	// 0x00038060
 #ifdef SAMP_RAKNET_CLIENT
 	// samp.dll's operator returns nothing (ret 4, no copy out)
 	void operator +=(const RakNetStatisticsStruct& other)

@@ -5,7 +5,7 @@
 #include <string.h>
 #include "SocketLayer.h"
 
-// 0x00156b90
+// 0x00118b74
 __declspec(selectany) unsigned short SocketLayer::datagramPortKey;
 
 unsigned char datagramEncryptionTable[256] =
@@ -28,7 +28,7 @@ unsigned char datagramEncryptionTable[256] =
     0x78, 0xDF, 0xD0, 0x57, 0x5D, 0x84, 0x41, 0x7E, 0xCE, 0xF7, 0x32, 0xC3, 0xD5, 0x20, 0x0B, 0xA7
 };
 
-// 0x0001f0f0
+// 0x0001f630
 unsigned char DatagramChecksum(const unsigned char *data, int length)
 {
 	unsigned char checksum = 0;
@@ -37,7 +37,7 @@ unsigned char DatagramChecksum(const unsigned char *data, int length)
 	return checksum;
 }
 
-// 0x0001f120
+// 0x0001f660
 void ScrambleDatagram(unsigned char evenKey, unsigned char oddKey, unsigned char *data, int length)
 {
 	int odd = 0;
@@ -57,7 +57,7 @@ void ScrambleDatagram(unsigned char evenKey, unsigned char oddKey, unsigned char
 	}
 }
 
-// 0x0001f170
+// 0x0001f6b0
 void EncodeDatagram(unsigned char *output, const char *data, int *length)
 {
 	unsigned char portKey = static_cast<unsigned char>(SocketLayer::datagramPortKey);

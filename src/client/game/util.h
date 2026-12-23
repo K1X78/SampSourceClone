@@ -136,7 +136,7 @@ bool __stdcall GameWeaponFireInstantHit(void* weapon, void* shooter, const CVect
                                         DWORD crossHair, DWORD effects);
 bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter);
 extern DWORD g_playerDefaultColors[1000];
-// 0x0018f6c0
+// 0x00151828
 extern DWORD g_playerColors[1000];
 namespace PlayerColors
 {
@@ -219,6 +219,9 @@ float GameVectorLengthSquared(const CVector* vector);
 // Inclusive signed unit bounds for all components; unordered values rejected.
 bool GameIsVectorWithinUnitBounds(const CVector* vector);
 
+// Strict bounds of a move or turn speed; unordered values rejected.
+bool GameIsSpeedVectorValid(const CVector* vector);
+
 // Sequential stores and input reloads preserve native alias behavior.
 void GameVectorCrossProductLocal(CVector* out, const CVector* left, const CVector* right);
 
@@ -229,6 +232,9 @@ float GameVectorLength(const CVector* vector);
 // Separate native entry, same arithmetic as RVA000B4640; original name unknown.
 // April 2005 D3DX inline reproduces this native body; wrapper name is descriptive.
 float GameVectorLengthSquared4820(const CVector* vector);
+
+// Stores the input vector scaled to length one; a zero vector is not checked.
+void GameNormalizeVectorLocal(CVector* out, const CVector* vector);
 
 // x squared plus y squared then z squared; cdecl.
 float GameLengthSquared3D(float x, float y, float z);

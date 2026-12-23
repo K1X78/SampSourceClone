@@ -12,7 +12,7 @@ class CVehicle : public CEntity
 {
 public:
     // Stores the raw byte; does not reset/create the objective blip.
-    // 0x0000e290
+    // 0x0000e400
     void SetObjective(BYTE objective) { m_byteObjective = objective; }
     void SetBackendFloat94CAnd950(float first, float second);
 
@@ -142,7 +142,7 @@ int GameGetVehicleSubtype(void* vehicle);
 extern DWORD g_vehicleDetachingTrailer;
 extern const float g_vehicleTrainSpeedMinimum;
 extern const float g_vehicleTrainSpeedMaximum;
-// 0x0011812c
+// 0x000e60a0
 // The native 200.0f shared by the enter/exit-vehicle RPCs,
 // CVehiclePool::Process, CVehicle::ProcessMarkers and the object camera
 // check; stored data, read on every use.
@@ -150,6 +150,8 @@ extern const float g_vehicleMarkerDistance;
 void __stdcall GameRemoveNonPlayerDriver(void* vehicle);
 extern void* g_vehicleTrainCursor;
 extern DWORD g_vehicleLastCreatedHandle;
+// The component AddComponent asked for last; the script exception message names it.
+extern WORD g_vehicleLastComponent;
 extern const float g_vehicleCreationLift;
 extern const char g_vehicleBadCarriageWarning[29];
 extern const char g_vehicleCreationWarning[42];

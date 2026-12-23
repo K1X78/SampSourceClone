@@ -2,17 +2,17 @@
 #include "game/util.h"
 #include "main.h"
 #include <stdlib.h>
-// 0x0018dc24
+// 0x0014fd90
 __declspec(selectany) DWORD g_integrityVehicleChecksum;
-// 0x0018dc28
+// 0x0014fd94
 __declspec(selectany) DWORD g_integrityPedChecksum;
-// 0x0018dc2c
+// 0x0014fd98
 __declspec(selectany) DWORD g_integrityComparisons;
-// 0x0018dc30
+// 0x0014fd9c
 __declspec(selectany) DWORD g_integrityPending;
-// 0x0018dc34
+// 0x0014fda0
 __declspec(selectany) BYTE g_integritySuppressCount;
-// 0x0009d690
+// 0x0009d850
 DWORD* GameIntegrityVehicleArray()
 {
     DWORD* vehicles;
@@ -22,7 +22,7 @@ DWORD* GameIntegrityVehicleArray()
     _asm mov vehicles, eax
     return vehicles;
 }
-// 0x0009d6b0
+// 0x0009d870
 DWORD* GameIntegrityPedArray()
 {
     DWORD* peds;
@@ -32,7 +32,7 @@ DWORD* GameIntegrityPedArray()
     _asm mov peds, eax
     return peds;
 }
-// 0x0009d6d0
+// 0x0009d890
 DWORD GameIntegrityXor(const DWORD* data, DWORD count)
 {
     DWORD value = 0;
@@ -40,7 +40,7 @@ DWORD GameIntegrityXor(const DWORD* data, DWORD count)
         value ^= data[i];
     return value;
 }
-// 0x0009d6f0
+// 0x0009d8b0
 void GameDeviceIntegrityCycle()
 {
     DWORD vehicles = 0, peds = 0;
@@ -87,7 +87,7 @@ void GameDeviceIntegrityCycle()
     }
 }
 
-// 0x0015548c
+// 0x00117478
 extern DWORD g_clientIntegrityFrameMarker;
 
 // 0x002aca78

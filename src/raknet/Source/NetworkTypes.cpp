@@ -81,38 +81,38 @@ char* my_itoa( int value, char* result, int base ) {
 // For peer to peer, this will transmit the playerId of the system that created the object in addition to localSystemId.  This allows
 // Any system to create unique ids locally.
 // All systems must use the same value for this variable.
-// 0x00156bdc
+// 0x00118bc0
 __declspec(selectany) bool NetworkID::peerToPeerMode=false;
 
 
-// 0x000331a0
+// 0x000336e0
 bool PlayerID::operator==( const PlayerID& right ) const
 {
 	return binaryAddress == right.binaryAddress && port == right.port;
 }
 
 
-// 0x000331d0
+// 0x00033710
 bool PlayerID::operator!=( const PlayerID& right ) const
 {
 	return binaryAddress != right.binaryAddress || port != right.port;
 }
 
 
-// 0x00033200
+// 0x00033740
 bool PlayerID::operator>( const PlayerID& right ) const
 {
 	return ( ( binaryAddress > right.binaryAddress ) || ( ( binaryAddress == right.binaryAddress ) && ( port > right.port ) ) );
 }
 
 
-// 0x00033230
+// 0x00033770
 bool PlayerID::operator<( const PlayerID& right ) const
 {
 	return ( ( binaryAddress < right.binaryAddress ) || ( ( binaryAddress == right.binaryAddress ) && ( port < right.port ) ) );
 }
 __declspec(selectany) char playerIDString[22];
-// 0x00033260
+// 0x000337a0
 char *PlayerID::ToString(bool writePort) const
 {
 #ifdef _COMPATIBILITY_1
@@ -145,7 +145,7 @@ void PlayerID::SetBinaryAddress(const char *str)
 #endif
 }
 
-// 0x00033300
+// 0x00033840
 NetworkID& NetworkID::operator = ( const NetworkID& input )
 {
 	playerId = input.playerId;
@@ -154,7 +154,7 @@ NetworkID& NetworkID::operator = ( const NetworkID& input )
 }
 
 
-// 0x00033320
+// 0x00033860
 bool NetworkID::operator==( const NetworkID& right ) const
 {
 	if (NetworkID::peerToPeerMode)
@@ -163,7 +163,7 @@ bool NetworkID::operator==( const NetworkID& right ) const
 		return localSystemId==right.localSystemId;
 }
 
-// 0x00033370
+// 0x000338b0
 bool NetworkID::operator!=( const NetworkID& right ) const
 {
 	if (NetworkID::peerToPeerMode)
@@ -173,7 +173,7 @@ bool NetworkID::operator!=( const NetworkID& right ) const
 }
 
 
-// 0x000333c0
+// 0x00033900
 bool NetworkID::operator>( const NetworkID& right ) const
 {
 	if (NetworkID::peerToPeerMode)
@@ -183,7 +183,7 @@ bool NetworkID::operator>( const NetworkID& right ) const
 }
 
 
-// 0x00033420
+// 0x00033960
 bool NetworkID::operator<( const NetworkID& right ) const
 {
 	if (NetworkID::peerToPeerMode)
@@ -192,7 +192,7 @@ bool NetworkID::operator<( const NetworkID& right ) const
 		return localSystemId<right.localSystemId;
 }
 
-// 0x00033480
+// 0x000339c0
 bool NetworkID::IsPeerToPeerMode(void)
 {
 	return peerToPeerMode;

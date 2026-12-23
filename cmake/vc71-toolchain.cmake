@@ -1,5 +1,5 @@
 # samp.dll's compiler: Visual C++ .NET 2003 (cl and link 13.10.3077), the
-# compiler the official samp.dll 0.3.DL was built with.
+# compiler the official samp.dll 0.3.7-R5 was built with.
 #
 #   cmake -S . -B build/vc71-cmake -G Ninja --toolchain cmake/vc71-toolchain.cmake
 #   cmake --build build/vc71-cmake

@@ -42,7 +42,7 @@ int ReplicaManager::RemoteObjectComp( Replica* const &key, const ReplicaManager:
 	return 1;
 }
 
-// 0x00049e30
+// 0x0004a370
 int ReplicaManager::ParticipantStructComp( const PlayerID &key, ReplicaManager::ParticipantStruct * const &data )
 {
 	if (key < data->playerId)
@@ -52,7 +52,7 @@ int ReplicaManager::ParticipantStructComp( const PlayerID &key, ReplicaManager::
 	return 1;
 }
 
-// 0x0004b360
+// 0x0004b8a0
 ReplicaManager::ReplicaManager()
 {
 	_constructionCB=0;
@@ -64,8 +64,8 @@ ReplicaManager::ReplicaManager()
 	defaultScope=false;
 	autoConstructToNewParticipants=false;
 }
-// 0x0004cae0
-// 0x000378e0
+// 0x0004d020
+// 0x00037e20
 ReplicaManager::~ReplicaManager()
 {
 	Clear();
@@ -75,7 +75,7 @@ void ReplicaManager::SetAutoParticipateNewConnections(bool autoAdd)
 {
 	autoParticipateNewConnections=autoAdd;
 }
-// 0x0004c5a0
+// 0x0004cae0
 void ReplicaManager::AddParticipant(PlayerID playerId)
 {
 	assert(playerId!=UNASSIGNED_PLAYER_ID);
@@ -109,7 +109,7 @@ void ReplicaManager::AddParticipant(PlayerID playerId)
 		}
 	}
 }
-// 0x0004cb40
+// 0x0004d080
 void ReplicaManager::RemoveParticipant(PlayerID playerId)
 {
 	assert(playerId!=UNASSIGNED_PLAYER_ID);
@@ -126,7 +126,7 @@ void ReplicaManager::RemoveParticipant(PlayerID playerId)
 	}
 }
 
-// 0x0004c6c0
+// 0x0004cc00
 void ReplicaManager::Construct(Replica *replica, bool isCopy, PlayerID playerId, bool broadcast)
 {
 	assert(replica);
@@ -171,7 +171,7 @@ void ReplicaManager::Construct(Replica *replica, bool isCopy, PlayerID playerId,
 		}
 	}
 }
-// 0x0004b400
+// 0x0004b940
 void ReplicaManager::Destruct(Replica *replica, PlayerID playerId, bool broadcast)
 {
 	assert(replica);
@@ -232,7 +232,7 @@ void ReplicaManager::Destruct(Replica *replica, PlayerID playerId, bool broadcas
 	if (replicaReferenced==false)
 		replicatedObjects.RemoveAtIndex(replicatedObjectsIndex);
 }
-// 0x0004b690
+// 0x0004bbd0
 void ReplicaManager::ReferencePointer(Replica *replica)
 {
 	// Start tracking this object, if we are not already
@@ -273,7 +273,7 @@ void ReplicaManager::DereferencePointer(Replica *replica)
 			participantStruct->remoteObjectList.RemoveAtIndex(tempIndex);
 	}
 }
-// 0x0004b790
+// 0x0004bcd0
 void ReplicaManager::SetScope(Replica *replica, bool inScope, PlayerID playerId, bool broadcast)
 {
 	assert(replica);
@@ -325,7 +325,7 @@ void ReplicaManager::SetScope(Replica *replica, bool inScope, PlayerID playerId,
 		}
 	}
 }
-// 0x0004b8c0
+// 0x0004be00
 void ReplicaManager::SignalSerializeNeeded(Replica *replica, PlayerID playerId, bool broadcast)
 {
 	assert(replica);
@@ -459,7 +459,7 @@ Replica *ReplicaManager::GetReplicaAtIndex(unsigned index)
 {
 	return replicatedObjects[index].replica;
 }
-// 0x0004c7c0
+// 0x0004cd00
 void ReplicaManager::Clear(void)
 {
 	// Free all memory
@@ -474,7 +474,7 @@ void ReplicaManager::OnAttach(RakPeerInterface *peer)
 {
 	rakPeer=peer;
 }
-// 0x0004bae0
+// 0x0004c020
 void ReplicaManager::Update(RakPeerInterface *peer)
 {
 	if (participantList.Size()==0)
@@ -833,7 +833,7 @@ void ReplicaManager::OnDisconnect(RakPeerInterface *peer)
 {
 	Clear();
 }
-// 0x0004c830
+// 0x0004cd70
 PluginReceiveResult ReplicaManager::OnReceive(RakPeerInterface *peer, Packet *packet)
 {
 	unsigned char packetIdentifier;
@@ -950,7 +950,7 @@ ReplicaManager::ParticipantStruct* ReplicaManager::GetParticipantByPlayerID(cons
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #pragma warning( disable : 4701 ) // warning C4701: local variable <variable name> may be used without having been initialized
 #endif
-// 0x0004af80
+// 0x0004b4c0
 ReplicaReturnResult ReplicaManager::ProcessReceivedCommand(ParticipantStruct *participantStruct, ReceivedCommand *receivedCommand)
 {
 	Replica *replica = (Replica*) NetworkIDGenerator::GET_BASE_OBJECT_FROM_ID(receivedCommand->networkID);
@@ -1023,8 +1023,8 @@ ReplicaReturnResult ReplicaManager::ProcessReceivedCommand(ParticipantStruct *pa
 	return REPLICA_CANCEL_PROCESS;
 }
 
-// 0x0004c6a0
-// 0x0004c4c0
+// 0x0004cbe0
+// 0x0004ca00
 ReplicaManager::ParticipantStruct::~ParticipantStruct()
 {
 	ReceivedCommand *receivedCommand;

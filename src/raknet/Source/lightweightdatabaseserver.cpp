@@ -18,18 +18,18 @@ static const int DROP_SERVER_INTERVAL=75000;
 #pragma warning( push )
 #endif
 
-// 0x0002edb0
+// 0x0002f2f0
 int LightweightDatabaseServer::DatabaseTableComp( char* const &key1, char* const &key2 )
 {
 	return strcmp(key1, key2);
 }
 
-// 0x0002ffe0
+// 0x00030520
 LightweightDatabaseServer::LightweightDatabaseServer()
 {
 
 }
-// 0x00030000
+// 0x00030540
 LightweightDatabaseServer::~LightweightDatabaseServer()
 {
 	Clear();
@@ -48,7 +48,7 @@ DataStructures::Page<unsigned, DataStructures::Table::Row*, _TABLE_BPLUS_TREE_OR
 		database.Get(tableName)->table.GetRows().GetListHead();
 	return 0;
 }
-// 0x00030050
+// 0x00030590
 DataStructures::Table* LightweightDatabaseServer::AddTable(char *tableName,
 														   bool allowRemoteQuery,
 														   bool allowRemoteUpdate,
@@ -152,7 +152,7 @@ bool LightweightDatabaseServer::RemoveTable(char *tableName)
 	delete databaseTable;
 	return true;
 }
-// 0x0002f6d0
+// 0x0002fc10
 void LightweightDatabaseServer::Clear(void)
 {
 	unsigned i;
@@ -179,7 +179,7 @@ void LightweightDatabaseServer::OnAttach(RakPeerInterface *peer)
 {
 
 }
-// 0x0002f760
+// 0x0002fca0
 void LightweightDatabaseServer::Update(RakPeerInterface *peer)
 {
 	RakNetTime time=0;
@@ -286,7 +286,7 @@ void LightweightDatabaseServer::OnCloseConnection(RakPeerInterface *peer, Player
 {
 	RemoveRowsFromIP(playerId);
 }
-// 0x000302f0
+// 0x00030830
 void LightweightDatabaseServer::OnQueryRequest(RakPeerInterface *peer, Packet *packet)
 {
 	RakNet::BitStream inBitstream(packet->data, packet->length, false);
@@ -342,7 +342,7 @@ void LightweightDatabaseServer::OnQueryRequest(RakPeerInterface *peer, Packet *p
 	peer->Send(&outBitstream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, packet->playerId, false);			
 
 }
-// 0x00030680
+// 0x00030bc0
 void LightweightDatabaseServer::OnUpdateRow(RakPeerInterface *peer, Packet *packet)
 {
 	RakNet::BitStream inBitstream(packet->data, packet->length, false);
@@ -438,7 +438,7 @@ void LightweightDatabaseServer::OnUpdateRow(RakPeerInterface *peer, Packet *pack
 		}
 	}
 }
-// 0x000309e0
+// 0x00030f20
 void LightweightDatabaseServer::OnRemoveRow(RakPeerInterface *peer, Packet *packet)
 {
 	RakNet::BitStream inBitstream(packet->data, packet->length, false);
@@ -452,7 +452,7 @@ void LightweightDatabaseServer::OnRemoveRow(RakPeerInterface *peer, Packet *pack
 	databaseTable->table.RemoveRow(rowId);
 }
 
-// 0x0002fa30
+// 0x0002ff70
 void LightweightDatabaseServer::OnPong(RakPeerInterface *peer, Packet *packet)
 {
 	unsigned databaseIndex;
@@ -487,7 +487,7 @@ void LightweightDatabaseServer::OnPong(RakPeerInterface *peer, Packet *packet)
 	}
 }
 
-// 0x0002fb20
+// 0x00030060
 LightweightDatabaseServer::DatabaseTable * LightweightDatabaseServer::DeserializeClientHeader(RakNet::BitStream *inBitstream, RakPeerInterface *peer, Packet *packet, int mode)
 {
 	RakNet::BitStream outBitstream;
@@ -537,7 +537,7 @@ LightweightDatabaseServer::DatabaseTable * LightweightDatabaseServer::Deserializ
 	return databaseTable;
 }
 
-// 0x0002f320
+// 0x0002f860
 DataStructures::Table::Row * LightweightDatabaseServer::GetRowFromIP(DatabaseTable *databaseTable, PlayerID playerId, unsigned *rowKey)
 {
 	DataStructures::BPlusTree<unsigned, DataStructures::Table::Row*, _TABLE_BPLUS_TREE_ORDER> &rows = databaseTable->table.GetRows();
@@ -560,7 +560,7 @@ DataStructures::Table::Row * LightweightDatabaseServer::GetRowFromIP(DatabaseTab
 	}
 	return 0;
 }
-// 0x0002f020
+// 0x0002f560
 bool LightweightDatabaseServer::RowHasIP(DataStructures::Table::Row *row, PlayerID playerId, unsigned systemIdColumnIndex)
 {
 	RakAssert(row->cells[systemIdColumnIndex]->isEmpty==false);
@@ -568,7 +568,7 @@ bool LightweightDatabaseServer::RowHasIP(DataStructures::Table::Row *row, Player
 		return true;
 	return false;
 }
-// 0x0002f3e0
+// 0x0002f920
 DataStructures::Table::Row * LightweightDatabaseServer::AddRow(LightweightDatabaseServer::DatabaseTable *databaseTable, PlayerID playerId, bool hasRowId, unsigned rowId)
 {
 	DataStructures::Table::Row *row;
@@ -602,7 +602,7 @@ DataStructures::Table::Row * LightweightDatabaseServer::AddRow(LightweightDataba
 
 	return row;
 }
-// 0x0002fd90
+// 0x000302d0
 void LightweightDatabaseServer::RemoveRowsFromIP(PlayerID playerId)
 {
 	// Remove rows for tables that do so on a system disconnect

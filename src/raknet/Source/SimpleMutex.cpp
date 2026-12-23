@@ -18,7 +18,7 @@
 #include <assert.h>
 
 
-// 0x000532a0
+// 0x000537e0
 SimpleMutex::SimpleMutex()
 {
 #ifdef _WIN32
@@ -32,7 +32,7 @@ SimpleMutex::SimpleMutex()
 }
 
 
-// 0x000532b0
+// 0x000537f0
 SimpleMutex::~SimpleMutex()
 {
 #ifdef _WIN32
@@ -50,7 +50,7 @@ SimpleMutex::~SimpleMutex()
 #endif
 
 
-// 0x000532c0
+// 0x00053800
 void SimpleMutex::Lock(void)
 {
 #ifdef _WIN32
@@ -92,7 +92,7 @@ void SimpleMutex::Lock(void)
 }
 
 
-// 0x000532d0
+// 0x00053810
 void SimpleMutex::Unlock(void)
 {
 #ifdef _WIN32

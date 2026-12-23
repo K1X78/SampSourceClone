@@ -5,7 +5,7 @@
 class CPed;
 struct CVector;
 #pragma pack(push, 1)
-// samp.dll vtable RVA: 0x0011f434; seven slots, allocated extent 16 bytes.
+// samp.dll vtable RVA: 0x000ed324; seven slots, allocated extent 16 bytes.
 class CTask
 {
 public:
@@ -29,7 +29,7 @@ public:
 typedef char TaskSize[(sizeof(CTask) == 16) ? 1 : -1];
 typedef char TaskBackendOffset[(offsetof(CTask, m_pTaskType) == 12) ? 1 : -1];
 typedef char TaskPedOffset[(offsetof(CTask, m_pPlayerPed) == 8) ? 1 : -1];
-// samp.dll vtable RVA: 0x0011f450
+// samp.dll vtable RVA: 0x000ed340
 class CTaskJetpack : public CTask
 {
 public:
@@ -37,7 +37,7 @@ public:
     CTaskJetpack(BYTE* task);
     virtual ~CTaskJetpack();
 };
-// samp.dll vtable RVA: 0x0011f46c
+// samp.dll vtable RVA: 0x000ed35c
 class CTaskTakeDamageFall : public CTask
 {
 public:
@@ -49,7 +49,7 @@ public:
 typedef char JetpackWrapperSize[(sizeof(CTaskJetpack) == 16) ? 1 : -1];
 typedef char FallWrapperSize[(sizeof(CTaskTakeDamageFall) == 16) ? 1 : -1];
 // Descriptive wrapper names inferred from established GTA backend identities.
-// samp.dll vtable RVA: 0x0011f488
+// samp.dll vtable RVA: 0x000ed378
 class CTaskUseGoggles : public CTask
 {
 public:
@@ -58,7 +58,7 @@ public:
     virtual ~CTaskUseGoggles();
 #endif
 };
-// samp.dll vtable RVA: 0x0011f4a4
+// samp.dll vtable RVA: 0x000ed394
 class CTaskGoToPoint : public CTask
 {
 public:
@@ -68,7 +68,7 @@ public:
     virtual ~CTaskGoToPoint();
 #endif
 };
-// samp.dll vtable RVA: 0x0011f4c0
+// samp.dll vtable RVA: 0x000ed3b0
 class CTaskKillPedOnFootArmed : public CTask
 {
 public:

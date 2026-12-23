@@ -2,7 +2,7 @@
 #include "game/textdraw.h"
 #include "gui.h"
 
-// 0x0001e260
+// 0x0001e7a0
 CTextDrawPool::CTextDrawPool()
 {
     for (int i = 0; i != 2304; ++i)
@@ -13,7 +13,7 @@ CTextDrawPool::CTextDrawPool()
     GameInitializeTextDrawTextures();
 }
 
-// 0x0001e2b0
+// 0x0001e7f0
 void CTextDrawPool::Delete(WORD id)
 {
     CTextDraw* draw = draws[id];
@@ -24,7 +24,7 @@ void CTextDrawPool::Delete(WORD id)
     active[id] = 0;
 }
 
-// 0x0001e2f0
+// 0x0001e830
 void CTextDrawPool::Draw()
 {
     int i = 0;
@@ -35,7 +35,7 @@ void CTextDrawPool::Draw()
             draws[i]->Draw();
 }
 
-// 0x0001e330
+// 0x0001e870
 void CTextDrawPool::CreatePreviews()
 {
     for (int i = 0; i != 2304; i++)
@@ -43,7 +43,7 @@ void CTextDrawPool::CreatePreviews()
             draws[i]->CreatePreview();
 }
 
-// 0x0001e360
+// 0x0001e8a0
 void CTextDrawPool::OnLostDevice()
 {
     for (int i = 0; i != 2304; i++)
@@ -51,8 +51,8 @@ void CTextDrawPool::OnLostDevice()
             draws[i]->OnLostDevice();
 }
 
-// 0x0001e390
-// 0x000084d0 scalar deleting destructor
+// 0x0001e8d0
+// 0x000087e0 scalar deleting destructor
 CTextDrawPool::~CTextDrawPool()
 {
     for (int i = 0; i < 2304; ++i)
@@ -66,7 +66,7 @@ CTextDrawPool::~CTextDrawPool()
     }
 }
 
-// 0x0001e3d0
+// 0x0001e910
 CTextDraw* CTextDrawPool::Create(WORD id, const TextDrawTransmit* info, const char* text)
 {
     if (draws[id])

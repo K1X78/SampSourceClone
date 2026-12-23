@@ -12,7 +12,7 @@
 #include <windows.h>
 #include "NetworkTypes.h"
 
-// 0x00060520
+// 0x00060aa0
 void CFileSystem::Unload()
 {
     if (!m_bLoaded)
@@ -34,7 +34,7 @@ void CFileSystem::Unload()
     m_bLoaded = false;
 }
 
-// 0x00060580
+// 0x00060b00
 DWORD CFileSystem::GetFileIndex(char* szFileName)
 {
     if (!m_bLoaded)
@@ -51,7 +51,7 @@ DWORD CFileSystem::GetFileIndex(char* szFileName)
     return FS_INVALID_FILE;
 }
 
-// 0x000605e0
+// 0x00060b60
 DWORD CFileSystem::GetFileSize(DWORD dwFileIndex)
 {
     if ((!m_bLoaded) || (dwFileIndex == FS_INVALID_FILE) || (dwFileIndex >= m_dwFileCount))
@@ -60,7 +60,7 @@ DWORD CFileSystem::GetFileSize(DWORD dwFileIndex)
     return m_pFileList[dwFileIndex].dwRealSize;
 }
 
-// 0x00060610
+// 0x00060b90
 BYTE* CFileSystem::GetFileData(DWORD dwFileIndex)
 {
     if ((!m_bLoaded) || (dwFileIndex == FS_INVALID_FILE) || (dwFileIndex >= m_dwFileCount))
@@ -69,7 +69,7 @@ BYTE* CFileSystem::GetFileData(DWORD dwFileIndex)
     return m_pFileData[dwFileIndex];
 }
 
-// 0x00060640
+// 0x00060bc0
 void CFileSystem::DecryptData(BYTE* pData, DWORD dwDataLen, WORD wKey)
 {
     BYTE x, o;
@@ -84,15 +84,15 @@ void CFileSystem::DecryptData(BYTE* pData, DWORD dwDataLen, WORD wKey)
     }
 }
 
-// 0x00060690
-// 0x00060780 scalar deleting destructor (vtable slot 0)
+// 0x00060c10
+// 0x00060d00 scalar deleting destructor (vtable slot 0)
 CFileSystem::~CFileSystem()
 {
     if (m_bLoaded)
         Unload();
 }
 
-// 0x000606b0
+// 0x00060c30
 bool CFileSystem::Load(char* szFileName)
 {
     if (m_bLoaded)
@@ -146,7 +146,7 @@ bool CFileSystem::Load(char* szFileName)
 
 //----------------------------------------------------------
 
-// 0x00060780 scalar deleting destructor (vtable slot 0) CFileSystem::~CFileSystem();
+// 0x00060d00 scalar deleting destructor (vtable slot 0) CFileSystem::~CFileSystem();
 
 //----------------------------------------------------------
 
@@ -162,7 +162,7 @@ bool CFileSystem::Load(char* szFileName)
 
 //----------------------------------------------------------
 
-// 0x00060500
+// 0x00060a80
 CFileSystem::CFileSystem()
 {
     m_bLoaded = false;

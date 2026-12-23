@@ -1,7 +1,7 @@
 #include "PacketConsoleLogger.h"
 #include "LogCommandParser.h"
 
-// 0x000334a0
+// 0x000339e0
 PacketConsoleLogger::PacketConsoleLogger()
 {
 	logCommandParser=0;

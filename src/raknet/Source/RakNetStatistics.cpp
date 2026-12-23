@@ -33,7 +33,7 @@ static unsigned __int64 lastReceivedBits;
 #endif
 
 
-// 0x000360d0
+// 0x00036610
 void StatisticsToString(RakNetStatisticsStruct* s,char* buffer,int verbosityLevel) {
     if (!s) {
         sprintf(buffer, "stats is a NULL pointer in statsToString\n");

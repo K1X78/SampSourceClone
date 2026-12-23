@@ -23,7 +23,7 @@ class CInput
 {
 public:
     // Returns the raw DWORD; distinct from the AL bool getter IsActive.
-    // 0x00002e80
+    // 0x00002e50
     DWORD GetEnabledState() { return m_bEnabled; }
     IDirect3DDevice9* m_pDevice;
     CDXUTDialog* m_pGameUi;

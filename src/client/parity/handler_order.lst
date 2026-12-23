@@ -1,3 +1,2 @@
 # Exception handlers samp.dll has earlier than the compiler emits them (see src/client/parity/order_handlers.py):
 # the handler of the first function goes in front of the handler of the second.
-??1CModelCollisionNode@@QAE@XZ ?_Xlen@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@IBEXXZ

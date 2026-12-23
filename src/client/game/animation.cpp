@@ -3,14 +3,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x001419d0
+// 0x001039e8
 char g_animationNames[1812][36] = {
 #include "game/animation_names.inc"
 };
-// 0x001871a8
+// 0x00149318
 __declspec(selectany) DWORD g_animationKeys[1812];
 
-// 0x0009c870
+// 0x0009cdf0
 WORD GameFindAnimation(const char* library, const char* name)
 {
     int i = 0;
@@ -27,7 +27,7 @@ WORD GameFindAnimation(const char* library, const char* name)
     return 0xffff;
 }
 
-// 0x0009c950
+// 0x0009ced0
 char* GameGetAnimationName(short index)
 {
     if (index > 1812 || index < 1)
@@ -35,7 +35,7 @@ char* GameGetAnimationName(short index)
     return g_animationNames[index - 1];
 }
 
-// 0x0009c980
+// 0x0009cf00
 void GameInitializeAnimationKeys()
 {
     char library[32], name[32];
@@ -53,7 +53,7 @@ void GameInitializeAnimationKeys()
     }
 }
 
-// 0x0009ca50
+// 0x0009cfd0
 WORD GameFindAnimationByKey(DWORD key)
 {
     for (int i = 0; i != 1812; i++)

@@ -23,7 +23,7 @@ namespace DataStructures
 
     template <class range_type>
 
-    // 0x00044590
+    // 0x00044ad0
     int RangeNodeComp(const range_type &a, const RangeNode<range_type> &b)
     {
         if (a<b.minIndex)
@@ -50,7 +50,7 @@ namespace DataStructures
 	};
 
 	template <class range_type>
-	// 0x00046a00
+	// 0x00046f40
 
 	unsigned RangeList<range_type>::Serialize(RakNet::BitStream *in, int maxBits, bool clearSerialized)
 	{
@@ -97,7 +97,7 @@ namespace DataStructures
 	}
 	template <class range_type>
 
-	// 0x000477e0
+	// 0x00047d20
 	bool RangeList<range_type>::Deserialize(RakNet::BitStream *out)
 	{
 		ranges.Clear();
@@ -129,7 +129,7 @@ namespace DataStructures
 
 	template <class range_type>
 
-	// 0x00048800
+	// 0x00048d40
 	RangeList<range_type>::RangeList()
 	{
 		RangeNodeComp<range_type>(0, RangeNode<range_type>());
@@ -137,14 +137,14 @@ namespace DataStructures
 
 	template <class range_type>
 
-	// 0x00048830
+	// 0x00048d70
 	RangeList<range_type>::~RangeList()
 	{
 		Clear();
 	}
 
 	template <class range_type>
-	// 0x000475d0
+	// 0x00047b10
 
 	void RangeList<range_type>::Insert(range_type index)
 	{
@@ -209,7 +209,7 @@ namespace DataStructures
 
 	template <class range_type>
 
-	// 0x000477d0 thunk to 0x00046d30
+	// 0x00047d10 thunk to 0x00047270
 	void RangeList<range_type>::Clear(void)
 	{
 		ranges.Clear();
@@ -217,7 +217,7 @@ namespace DataStructures
 
 	template <class range_type>
 
-	// 0x00045860 thunk to 0x00045850
+	// 0x00045da0 thunk to 0x00045d90
 	unsigned RangeList<range_type>::Size(void)
 	{
 		return ranges.Size();

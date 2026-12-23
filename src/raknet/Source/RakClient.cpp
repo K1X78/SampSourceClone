@@ -23,7 +23,7 @@
 #endif
 
 // Constructor
-// 0x00034660
+// 0x00034ba0
 RakClient::RakClient()
 {
 	unsigned i;
@@ -35,15 +35,15 @@ RakClient::RakClient()
 }
 
 // Destructor
-// 0x00033b60
-// 0x00034710
+// 0x000340a0
+// 0x00034c50
 RakClient::~RakClient()
 {}
 
 #ifdef _MSC_VER
 #pragma warning( disable : 4100 ) // warning C4100: 'depreciated' : unreferenced formal parameter
 #endif
-// 0x00033bf0
+// 0x00034130
 bool RakClient::Connect( const char* host, unsigned short serverPort, unsigned short clientPort, unsigned int depreciated, int threadSleepTimer )
 {
 	RakPeer::Disconnect( 100 );
@@ -76,7 +76,7 @@ bool RakClient::Connect( const char* host, unsigned short serverPort, unsigned s
 	return RakPeer::Connect( host, serverPort, ( char* ) password.GetData(), password.GetNumberOfBytesUsed() );
 }
 
-// 0x00033cb0 thunk to 0x000400e0
+// 0x000341f0 thunk to 0x00040620
 void RakClient::Disconnect( unsigned int blockDuration, unsigned char orderingChannel )
 {
 	RakPeer::Disconnect( blockDuration, orderingChannel );
@@ -88,7 +88,7 @@ void RakClient::InitializeSecurity( const char *privKeyP, const char *privKeyQ )
 	RakPeer::InitializeSecurity( privKeyP, privKeyQ, 0, 0 );
 }
 
-// 0x00033ce0
+// 0x00034220
 void RakClient::SetPassword( const char *_password )
 {
 	if ( _password == 0 || _password[ 0 ] == 0 )
@@ -275,7 +275,7 @@ Packet* RakClient::Receive( void )
 	return packet;
 }
 
-// 0x00033df0 thunk to 0x00038070
+// 0x00034330 thunk to 0x000385b0
 void RakClient::DeallocatePacket( Packet *packet )
 {
 	RakPeer::DeallocatePacket( packet );
@@ -357,7 +357,7 @@ bool RakClient::IsConnected( void ) const
 	return numberOfSystems == 1;
 }
 
-// 0x00033f90
+// 0x000344d0
 unsigned int RakClient::GetSynchronizedRandomInteger( void ) const
 {
 	if ( RakNet::GetTime() > nextSeedUpdate )
@@ -372,26 +372,26 @@ bool RakClient::GenerateCompressionLayer( unsigned int inputFrequencyTable[ 256 
 	return RakPeer::GenerateCompressionLayer( inputFrequencyTable, inputLayer );
 }
 
-// 0x00033fc0 thunk to 0x0003a760
+// 0x00034500 thunk to 0x0003aca0
 bool RakClient::DeleteCompressionLayer( bool inputLayer )
 {
 	return RakPeer::DeleteCompressionLayer( inputLayer );
 }
 
 // for samp compatibility
-// 0x00033fd0 thunk to 0x000380b0
+// 0x00034510 thunk to 0x000385f0
 void RakClient::RegisterAsRemoteProcedureCall( int* uniqueID, void ( *functionPointer ) ( RPCParameters *rpcParms ) )
 {
 	RakPeer::RegisterAsRemoteProcedureCall( uniqueID, functionPointer );
 }
 
-// 0x00033fe0 thunk to 0x000380e0
+// 0x00034520 thunk to 0x00038620
 void RakClient::RegisterClassMemberRPC( int* uniqueID, void *functionPointer )
 {
 	RakPeer::RegisterClassMemberRPC( uniqueID, functionPointer );
 }
 
-// 0x00033ff0 thunk to 0x00038110
+// 0x00034530 thunk to 0x00038650
 void RakClient::UnregisterAsRemoteProcedureCall( int* uniqueID )
 {
 	RakPeer::UnregisterAsRemoteProcedureCall( uniqueID );
@@ -438,25 +438,25 @@ bool RakClient::GetSendFrequencyTable( unsigned int outputFrequencyTable[ 256 ] 
 	return RakPeer::GetOutgoingFrequencyTable( outputFrequencyTable );
 }
 
-// 0x00034170 thunk to 0x00038610
+// 0x000346b0 thunk to 0x00038b50
 float RakClient::GetCompressionRatio( void ) const
 {
 	return RakPeer::GetCompressionRatio();
 }
 
-// 0x00034180 thunk to 0x00038650
+// 0x000346c0 thunk to 0x00038b90
 float RakClient::GetDecompressionRatio( void ) const
 {
 	return RakPeer::GetDecompressionRatio();
 }
 
-// 0x00034190 thunk to 0x0003a7e0
+// 0x000346d0 thunk to 0x0003ad20
 void RakClient::AttachPlugin( PluginInterface *messageHandler )
 {
 	RakPeer::AttachPlugin(messageHandler);
 }
 
-// 0x000341a0 thunk to 0x0003a820
+// 0x000346e0 thunk to 0x0003ad60
 void RakClient::DetachPlugin( PluginInterface *messageHandler )
 {
 	RakPeer::DetachPlugin(messageHandler);
@@ -480,7 +480,7 @@ void RakClient::SetStaticServerData( const char *data, const int length )
 	RakPeer::SetRemoteStaticData( remoteSystemList[ 0 ].playerId, data, length );
 }
 
-// 0x00034ba0
+// 0x000350e0
 RakNet::BitStream * RakClient::GetStaticClientData( const PlayerID playerId )
 {
 	int i;
@@ -504,7 +504,7 @@ RakNet::BitStream * RakClient::GetStaticClientData( const PlayerID playerId )
 	return 0;
 }
 
-// 0x00034c00
+// 0x00035140
 void RakClient::SetStaticClientData( const PlayerID playerId, const char *data, const int length )
 {
 	int i;
@@ -565,60 +565,60 @@ PlayerID RakClient::GetPlayerID( void ) const
 		return myID;
 }
 
-// 0x00034330
+// 0x00034870
 PlayerID RakClient::GetInternalID( void ) const
 {
 	return RakPeer::GetInternalID();
 }
 
-// 0x00034350
+// 0x00034890
 const char* RakClient::PlayerIDToDottedIP( const PlayerID playerId ) const
 {
 	return RakPeer::PlayerIDToDottedIP( playerId );
 }
 
-// 0x00034370 thunk to 0x0003a870
+// 0x000348b0 thunk to 0x0003adb0
 void RakClient::PushBackPacket( Packet *packet, bool pushAtHead )
 {
 	RakPeer::PushBackPacket(packet, pushAtHead);
 }
 
-// 0x00034380 thunk to 0x00038690
+// 0x000348c0 thunk to 0x00038bd0
 void RakClient::SetRouterInterface( RouterInterface *routerInterface )
 {
 	RakPeer::SetRouterInterface(routerInterface);
 }
-// 0x00034390 thunk to 0x000386a0
+// 0x000348d0 thunk to 0x00038be0
 void RakClient::RemoveRouterInterface( RouterInterface *routerInterface )
 {
 	RakPeer::RemoveRouterInterface(routerInterface);
 }
 
-// 0x000343a0
+// 0x000348e0
 void RakClient::SetTimeoutTime( RakNetTime timeMS )
 {
 	RakPeer::SetTimeoutTime( timeMS, GetServerID() );
 }
 
-// 0x000343e0 thunk to 0x00038320
+// 0x00034920 thunk to 0x00038860
 bool RakClient::SetMTUSize( int size )
 {
 	return RakPeer::SetMTUSize( size );
 }
 
-// 0x000343f0 thunk to 0x00038370
+// 0x00034930 thunk to 0x000388b0
 int RakClient::GetMTUSize( void ) const
 {
 	return RakPeer::GetMTUSize();
 }
 
-// 0x00034400 thunk to 0x00038420
+// 0x00034940 thunk to 0x00038960
 void RakClient::AllowConnectionResponseIPMigration( bool allow )
 {
 	RakPeer::AllowConnectionResponseIPMigration( allow );
 }
 
-// 0x00034410 thunk to 0x0003a5f0
+// 0x00034950 thunk to 0x0003ab30
 void RakClient::AdvertiseSystem( const char *host, unsigned short remotePort, const char *data, int dataLength )
 {
 	RakPeer::AdvertiseSystem( host, remotePort, data, dataLength );
@@ -630,19 +630,19 @@ RakNetStatisticsStruct* const RakClient::GetStatistics( void )
 	return RakPeer::GetStatistics( remoteSystemList[ 0 ].playerId );
 }
 
-// 0x00034450
+// 0x00034990
 void RakClient::ApplyNetworkSimulator( double maxSendBPS, unsigned short minExtraPing, unsigned short extraPingVariance)
 {
 	RakPeer::ApplyNetworkSimulator( maxSendBPS, minExtraPing, extraPingVariance );
 }
 
-// 0x00034470 thunk to 0x00038740
+// 0x000349b0 thunk to 0x00038c80
 bool RakClient::IsNetworkSimulatorActive( void )
 {
 	return RakPeer::IsNetworkSimulatorActive();
 }
 
-// 0x00034480
+// 0x000349c0
 int RakClient::GetOtherClientIndexByPlayerID( const PlayerID playerId )
 {
 	unsigned i;
@@ -656,7 +656,7 @@ int RakClient::GetOtherClientIndexByPlayerID( const PlayerID playerId )
 	return -1;
 }
 
-// 0x000344c0
+// 0x00034a00
 int RakClient::GetFreeOtherClientIndex( void )
 {
 	unsigned i;

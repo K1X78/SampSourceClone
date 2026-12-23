@@ -35,7 +35,7 @@ class RAK_DLL_EXPORT RakServerInterface
 public:
 		///Destructor
 
-	// 0x00042600
+	// 0x00042b40
 	virtual ~RakServerInterface() {}
 
 	/// Call this to initiate the server with the number of players you want to be allowed connected at once

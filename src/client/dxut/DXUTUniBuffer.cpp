@@ -19,19 +19,19 @@
 // including the NULL terminator.
 #define DXUT_MAX_EDITBOXLENGTH 0xFFFF
 // Static member initialization
-// 0x00180618
+// 0x00142788
 __declspec(selectany) HINSTANCE CUniBuffer::s_hDll = NULL;
 
-// 0x00140bfc
-// 0x00140c00
-// 0x00140c04
-// 0x00140c08
-// 0x00140c0c
-// 0x00140c10
-// 0x00140c14
+// 0x00102c14
+// 0x00102c18
+// 0x00102c1c
+// 0x00102c20
+// 0x00102c24
+// 0x00102c28
+// 0x00102c2c
 
 
-// 0x0009b700
+// 0x0009bc80
 void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
@@ -41,7 +41,7 @@ void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b1d0
+// 0x0009b750
 void CUniBuffer::Uninitialize()
 {
     if( s_hDll )
@@ -60,7 +60,7 @@ void CUniBuffer::Uninitialize()
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b240
+// 0x0009b7c0
 bool CUniBuffer::SetBufferSize( int nNewSize )
 {
     // If the current size is already the maximum allowed,
@@ -95,7 +95,7 @@ bool CUniBuffer::SetBufferSize( int nNewSize )
 //--------------------------------------------------------------------------------------
 // Uniscribe -- Analyse() analyses the string in the buffer
 //--------------------------------------------------------------------------------------
-// 0x0009b310
+// 0x0009b890
 HRESULT CUniBuffer::Analyse()
 {
     if( m_Analysis )
@@ -146,7 +146,7 @@ HRESULT CUniBuffer::Analyse()
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b440
+// 0x0009b9c0
 CUniBuffer::~CUniBuffer()
 {
     delete[] m_pwszBuffer;
@@ -155,7 +155,7 @@ CUniBuffer::~CUniBuffer()
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b470
+// 0x0009b9f0
 WCHAR& CUniBuffer::operator[]( int n )  // No param checking
 {
     // This version of operator[] is called only
@@ -166,14 +166,14 @@ WCHAR& CUniBuffer::operator[]( int n )  // No param checking
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b480
+// 0x0009ba00
 void CUniBuffer::Clear()
 {
     *m_pwszBuffer = L'\0';
     m_bAnalyseRequired = true;
 }
 
-// 0x0009b490
+// 0x0009ba10
 bool CUniBuffer::InsertChar( int nIndex, WCHAR wChar )
 {
     assert( nIndex >= 0 );
@@ -214,7 +214,7 @@ bool CUniBuffer::InsertChar( int nIndex, WCHAR wChar )
 // Inserts the char at specified index.
 // If nIndex == -1, insert to the end.
 //--------------------------------------------------------------------------------------
-// 0x0009b520
+// 0x0009baa0
 bool CUniBuffer::InsertChar(int index, char value)
 {
     DWORD wide = 0;
@@ -243,7 +243,7 @@ bool CUniBuffer::InsertChar(int index, char value)
 // Removes the char at specified index.
 // If nIndex == -1, remove the last char.
 //--------------------------------------------------------------------------------------
-// 0x0009b5d0
+// 0x0009bb50
 bool CUniBuffer::RemoveChar( int nIndex )
 {
     if( !lstrlenW( m_pwszBuffer ) || nIndex < 0 || nIndex >= lstrlenW( m_pwszBuffer ) )
@@ -259,7 +259,7 @@ bool CUniBuffer::RemoveChar( int nIndex )
 // If nCount == -1, the entire string is inserted.
 // If nIndex == -1, insert to the end.
 //--------------------------------------------------------------------------------------
-// 0x0009b630
+// 0x0009bbb0
 bool CUniBuffer::InsertString( int nIndex, const WCHAR *pStr, int nCount )
 {
     assert( nIndex >= 0 );
@@ -288,7 +288,7 @@ bool CUniBuffer::InsertString( int nIndex, const WCHAR *pStr, int nCount )
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b770
+// 0x0009bcf0
 HRESULT CUniBuffer::CPtoX( int nCP, BOOL bTrail, int *pX )
 {
     assert( pX );
@@ -305,7 +305,7 @@ HRESULT CUniBuffer::CPtoX( int nCP, BOOL bTrail, int *pX )
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b7b0
+// 0x0009bd30
 HRESULT CUniBuffer::XtoCP( int nX, int *pCP, int *pnTrail )
 {
     assert( pCP && pnTrail );
@@ -334,7 +334,7 @@ HRESULT CUniBuffer::XtoCP( int nX, int *pCP, int *pnTrail )
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009b840
+// 0x0009bdc0
 void CUniBuffer::GetPriorItemPos( int nCP, int *pPrior )
 {
     *pPrior = nCP;  // Default is the char itself
@@ -367,7 +367,7 @@ void CUniBuffer::GetPriorItemPos( int nCP, int *pPrior )
     
 
 //--------------------------------------------------------------------------------------
-// 0x0009b8d0
+// 0x0009be50
 void CUniBuffer::GetNextItemPos( int nCP, int *pPrior )
 {
     *pPrior = nCP;  // Default is the char itself
@@ -406,7 +406,7 @@ void CUniBuffer::GetNextItemPos( int nCP, int *pPrior )
     *pPrior = *_ScriptString_pcOutChars( m_Analysis ) - 1;
 }
 
-// 0x0009b9a0
+// 0x0009bf20
 bool CUniBuffer::SetText( LPCWSTR wszText )
 {
     assert( wszText != NULL );
@@ -432,7 +432,7 @@ bool CUniBuffer::SetText( LPCWSTR wszText )
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009ba00
+// 0x0009bf80
 bool CUniBuffer::SetText(const char* text)
 {
     if (lstrlenA(text) > 1024)
@@ -444,7 +444,7 @@ bool CUniBuffer::SetText(const char* text)
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009ba60
+// 0x0009bfe0
 void CUniBuffer::Initialize()
 {
     if( s_hDll )
@@ -472,7 +472,7 @@ void CUniBuffer::Initialize()
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0009bbb0
+// 0x0009c130
 CUniBuffer::CUniBuffer( int nInitialSize )
 {
     CUniBuffer::Initialize();  // ensure static vars are properly init'ed first
@@ -489,7 +489,7 @@ CUniBuffer::CUniBuffer( int nInitialSize )
         SetBufferSize( nInitialSize );
 }
 
-// 0x0009bbf0
+// 0x0009c170
 bool CUniBuffer::OverwriteAnsiChar(int index, char value)
 {
     DWORD wide = 0;

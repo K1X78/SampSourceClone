@@ -3,20 +3,18 @@
 #include "main.h"
 #include <stdlib.h>
 #include <string.h>
-// 0x00117cd8
+// 0x000e5ca8
 extern __declspec(selectany) const char g_customDeleteDffPattern[] = "%s\\0x%X.dff";
-// 0x00117ce4
+// 0x000e5cb4
 extern __declspec(selectany) const char g_customDeleteTxdPattern[] = "%s\\0x%X.txd";
-// 0x00117cf0
+// 0x000e5cc0
 extern __declspec(selectany) const char g_customDeleteTempPattern[] = "%s\\%s";
-// 0x00117d24
+// 0x000e5cf4
 extern __declspec(selectany) const char g_customFindTempPattern[] = "%s/*.temp";
-// 0x00117d18
+// 0x000e5ce8
 extern __declspec(selectany) const char g_customFindDffPattern[] = "%s/*.dff";
-// 0x00117d0c
+// 0x000e5cdc
 extern __declspec(selectany) const char g_customFindTxdPattern[] = "%s/*.txd";
-DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download);
-BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy);
 void __cdecl CustomModelDownloadThread(void* argument);
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length);
 DWORD __cdecl CustomModelFileCrc(const char* filename);
@@ -59,9 +57,9 @@ __declspec(selectany) CCustomModels* g_customModels;
 #include <string.h>
 #include <stdio.h>
 #include <sys/stat.h>
-// 0x00117c30
+// 0x000e5bc0
 extern __declspec(selectany) const char g_customServerCachePattern[] = "%s\\%s.%d";
-// 0x00117c3c
+// 0x000e5bcc
 extern __declspec(selectany) const char g_customLocalCachePattern[] = "%s\\local";
 #include "Alloc.h"
 #include "BitStream.h"
@@ -71,51 +69,48 @@ extern __declspec(selectany) const char g_customLocalCachePattern[] = "%s\\local
 #include "config.h"
 #include "gui.h"
 #include "net/netgame.h"
-#include <curl/curl.h>
 #include <process.h>
 typedef char NativeLzmaSizeExtent[(sizeof(SizeT) == 4) ? 1 : -1];
-// 0x00117e1c
+// 0x000e5e4c
 extern __declspec(selectany) const char g_customDownloadSizeError[] = "[error] file 0x%X bad length got:%u expected:%u. Deleting..";
-// 0x00117de8
+// 0x000e5e18
 extern __declspec(selectany) const char g_customDownloadCrcError[] = "[error] file 0x%X bad checksum (0x%X). Deleting..";
 // 0x002ac390
 __declspec(selectany) char g_customProxy[261];
-// 0x00117e58
-extern __declspec(selectany) const char g_customUserAgent[] = "SAMP/0.3";
-// 0x00117e9c
+// 0x000e5c28
 extern __declspec(selectany) const char g_customLogUrlsOption[] = "logurls";
-// 0x00117e8c
+// 0x000e5c18
 extern __declspec(selectany) const char g_customUrlLogFormat[] = "[url 0x%X]: %s";
-// 0x00117e64
+// 0x000e5bf0
 extern __declspec(selectany) const char g_customNoFreeWorkerError[] = "[error] AddURLRequest: No free slots!";
-// 0x00117ed8
+// 0x000e5d38
 extern __declspec(selectany) const char g_customUrlInfoError[] = "DownloadRedirect: Can't fill download info!";
-// 0x00117ea4
+// 0x000e5d00
 extern __declspec(selectany) const char g_customUrlOpenError[] = "DownloadRedirect: Can't open temp file for writing!";
-// 0x00140378
+// 0x00102390
 extern DWORD g_customCrcTable[256];
-// 0x00156b44
+// 0x00118a24
 __declspec(selectany) CCustomModels* g_customDownloadManager;
-// 0x00117cfc
+// 0x000e5ccc
 extern __declspec(selectany) const char g_customTemporaryPathPattern[] = "%s/%05d_%X.temp";
-// 0x00117d30
+// 0x000e5d34
 extern __declspec(selectany) const char g_customDownloadWriteMode[] = "wb";
-// 0x00117d34
+// 0x000e5d64
 extern __declspec(selectany) const char g_customFillDownloadError[] = "Can't fill download info for CRC: 0x%X";
-// 0x00117c48
+// 0x000e5bd8
 extern __declspec(selectany) const char g_customDffCachePattern[] = "%s/0x%X.dff";
-// 0x00117c54
+// 0x000e5be4
 extern __declspec(selectany) const char g_customTxdCachePattern[] = "%s/0x%X.txd";
-// 0x00117d60
+// 0x000e5d90
 extern __declspec(selectany) const int g_customRequestDffRpc = 181;
-// 0x00117d5c
+// 0x000e5d8c
 extern __declspec(selectany) const int g_customRequestTxdRpc = 182;
-// 0x00117d64
+// 0x000e5d94
 extern __declspec(selectany) const int g_customRequestsCompleteRpc = 184;
 
 // Cache mutation and manifest completion stay with the same manager class.
 
-// 0x0000b990
+// 0x0000bcb0
 void CCustomModels::ClearTransferStorage()
 {
     memset(&m_Download, 0, sizeof(m_Download));
@@ -123,7 +118,7 @@ void CCustomModels::ClearTransferStorage()
         memset(&m_Workers[i], 0, sizeof(CustomModelWorker));
 }
 
-// 0x0000b9c0
+// 0x0000bce0
 DWORD CCustomModels::SanitizeCacheHost(char* output, DWORD capacity, const char* host)
 {
     DWORD length = (DWORD)strlen(host);
@@ -142,7 +137,7 @@ DWORD CCustomModels::SanitizeCacheHost(char* output, DWORD capacity, const char*
     return written;
 }
 
-// 0x0000ba40
+// 0x0000bd60
 void CCustomModels::Initialize()
 {
     if (m_bInitialized)
@@ -160,7 +155,7 @@ void CCustomModels::Initialize()
     m_nTransferState = 2;
 }
 
-// 0x0000bb10
+// 0x0000be30
 bool CCustomModels::IsDffCached(DWORD hash)
 {
     char path[264];
@@ -173,7 +168,7 @@ bool CCustomModels::IsDffCached(DWORD hash)
     return false;
 }
 
-// 0x0000bba0
+// 0x0000bec0
 bool CCustomModels::IsTxdCached(DWORD hash)
 {
     char path[264];
@@ -186,7 +181,7 @@ bool CCustomModels::IsTxdCached(DWORD hash)
     return false;
 }
 
-// 0x0000bc30
+// 0x0000bf50
 void CCustomModels::WriteDownload(CustomModelDownload* download, const void* data, DWORD length)
 {
     if (!download)
@@ -200,7 +195,7 @@ void CCustomModels::WriteDownload(CustomModelDownload* download, const void* dat
         g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 1, download->downloaded, 0, -1, 0);
 }
 
-// 0x0000bca0
+// 0x0000bfc0
 int CCustomModels::FindWorkerByFile(void* file)
 {
     for (int i = 0; i != 6; ++i)
@@ -209,16 +204,7 @@ int CCustomModels::FindWorkerByFile(void* file)
     return -1;
 }
 
-// 0x0000bcd0
-DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download)
-{
-    CCustomModels* manager = g_customDownloadManager;
-    if (manager && download)
-        manager->WriteDownload((CustomModelDownload*)download, data, size * count);
-    return size * count;
-}
-
-// 0x0000bd10
+// 0x0000c0c0
 void CCustomModels::StopWorkers()
 {
     for (int i = 0; i < 6; ++i)
@@ -226,7 +212,7 @@ void CCustomModels::StopWorkers()
     m_bWorkersStarted = 0;
 }
 
-// 0x0000bd40
+// 0x0000c0f0
 bool CCustomModels::PauseReadyWorker()
 {
     if (!m_bWorkersStarted)
@@ -242,7 +228,7 @@ bool CCustomModels::PauseReadyWorker()
     return false;
 }
 
-// 0x0000bd90
+// 0x0000c140
 void CCustomModels::ResumeReadyWorker()
 {
     if (!m_bWorkersStarted)
@@ -257,7 +243,7 @@ void CCustomModels::ResumeReadyWorker()
     }
 }
 
-// 0x0000bde0
+// 0x0000c190
 int CCustomModels::CountReadyWorkers()
 {
     int count = 0;
@@ -267,7 +253,7 @@ int CCustomModels::CountReadyWorkers()
     return count;
 }
 
-// 0x0000beb0
+// 0x0000c260
 DWORD CCustomModels::CountEnabledActiveWorkers()
 {
     DWORD count = 0;
@@ -277,7 +263,7 @@ DWORD CCustomModels::CountEnabledActiveWorkers()
     return count;
 }
 
-// 0x0000bf40
+// 0x0000c2f0
 DWORD CCustomModels::CountEnabledPausedWorkers()
 {
     DWORD count = 0;
@@ -287,7 +273,7 @@ DWORD CCustomModels::CountEnabledPausedWorkers()
     return count;
 }
 
-// 0x0000bfd0
+// 0x0000c460
 bool CCustomModels::VerifyTxd(const char* filename, DWORD hash)
 {
     CTxdFile file;
@@ -304,7 +290,7 @@ bool CCustomModels::VerifyTxd(const char* filename, DWORD hash)
     return true;
 }
 
-// 0x0000c0b0
+// 0x0000c540
 DWORD CCustomModels::ParseCacheHash(const char* filename)
 {
     if (filename[0] != '0' || filename[1] != 'x')
@@ -314,7 +300,7 @@ DWORD CCustomModels::ParseCacheHash(const char* filename)
     return strtoul(digits, 0, 16);
 }
 
-// 0x0000c100
+// 0x0000c590
 BOOL CCustomModels::DeleteCachedDff(DWORD hash)
 {
     char path[264];
@@ -322,7 +308,7 @@ BOOL CCustomModels::DeleteCachedDff(DWORD hash)
     return DeleteFileA(path);
 }
 
-// 0x0000c140
+// 0x0000c5d0
 BOOL CCustomModels::DeleteCachedTxd(DWORD hash)
 {
     char path[264];
@@ -330,7 +316,7 @@ BOOL CCustomModels::DeleteCachedTxd(DWORD hash)
     return DeleteFileA(path);
 }
 
-// 0x0000c180
+// 0x0000c610
 BOOL CCustomModels::DeleteTemporaryFile(const char* filename)
 {
     char path[264];
@@ -338,7 +324,7 @@ BOOL CCustomModels::DeleteTemporaryFile(const char* filename)
     return DeleteFileA(path);
 }
 
-// 0x0000c1c0
+// 0x0000c650
 BOOL CCustomModels::LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash)
 {
     char name[28], txd[264], dff[264];
@@ -362,7 +348,7 @@ BOOL CCustomModels::LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD t
     return FALSE;
 }
 
-// 0x0000c2e0
+// 0x0000c770
 BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash)
 {
     char name[28], txd[264], dff[264];
@@ -386,7 +372,7 @@ BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWOR
     return FALSE;
 }
 
-// 0x0000c6e0
+// 0x0000cb70
 bool CCustomModels::IsDffRequested(DWORD hash)
 {
     DWORD count = GetRecordCount();
@@ -399,7 +385,7 @@ bool CCustomModels::IsDffRequested(DWORD hash)
     return false;
 }
 
-// 0x0000c720
+// 0x0000cbb0
 bool CCustomModels::IsTxdRequested(DWORD hash)
 {
     DWORD count = GetRecordCount();
@@ -412,7 +398,7 @@ bool CCustomModels::IsTxdRequested(DWORD hash)
     return false;
 }
 
-// 0x0000c760
+// 0x0000cbf0
 void CCustomModels::AbortDownload(CustomModelDownload* download, int error, const char* detail)
 {
     if (!download)
@@ -435,7 +421,7 @@ void CCustomModels::AbortDownload(CustomModelDownload* download, int error, cons
     m_nTransferState = 2;
 }
 
-// 0x0000c7e0
+// 0x0000cc70
 int CCustomModels::FindResourceIndex(BYTE type, DWORD hash)
 {
     DWORD count = GetRecordCount();
@@ -459,7 +445,7 @@ int CCustomModels::FindResourceIndex(BYTE type, DWORD hash)
     return -1;
 }
 
-// 0x0000c830
+// 0x0000ccc0
 bool CCustomModels::FillDownloadInfo(BYTE type, DWORD hash, CustomModelDownload* download)
 {
     int index = FindResourceIndex(type, hash);
@@ -485,7 +471,7 @@ bool CCustomModels::FillDownloadInfo(BYTE type, DWORD hash, CustomModelDownload*
     return true;
 }
 
-// 0x0000c8e0
+// 0x0000cd70
 int CCustomModels::CountMissingResources()
 {
     if (!m_bManifestComplete)
@@ -506,7 +492,7 @@ int CCustomModels::CountMissingResources()
     return missing;
 }
 
-// 0x0000c950
+// 0x0000cde0
 bool CCustomModels::HasEarlierResourceRequest(int endIndex, DWORD hash)
 {
     if (!m_bManifestComplete)
@@ -525,7 +511,7 @@ bool CCustomModels::HasEarlierResourceRequest(int endIndex, DWORD hash)
     return false;
 }
 
-// 0x0000c9b0
+// 0x0000ce40
 int CCustomModels::MarkResourceRequests()
 {
     if (!m_bManifestComplete)
@@ -558,7 +544,7 @@ int CCustomModels::MarkResourceRequests()
     return (int)pending;
 }
 
-// 0x0000ca40
+// 0x0000ced0
 bool CCustomModels::HasResourceHash(DWORD hash)
 {
     if (!m_bManifestComplete)
@@ -573,7 +559,7 @@ bool CCustomModels::HasResourceHash(DWORD hash)
     return false;
 }
 
-// 0x0000ca90
+// 0x0000cf20
 void CCustomModels::PurgeUnusedCache()
 {
     char temp[264], dff[264], txd[264];
@@ -625,7 +611,7 @@ void CCustomModels::PurgeUnusedCache()
     }
 }
 
-// 0x0000cbf0
+// 0x0000d080
 void CCustomModels::RefreshCachedResources()
 {
     if (!m_bManifestComplete)
@@ -648,7 +634,7 @@ void CCustomModels::RefreshCachedResources()
     PurgeUnusedCache();
 }
 
-// 0x0000cc80
+// 0x0000d110
 bool CCustomModels::IsPedEntry(int model)
 {
     DWORD count = GetRecordCount();
@@ -661,7 +647,7 @@ bool CCustomModels::IsPedEntry(int model)
     return false;
 }
 
-// 0x0000ccc0
+// 0x0000d150
 bool CCustomModels::IsObjectEntry(int model)
 {
     DWORD count = GetRecordCount();
@@ -674,7 +660,7 @@ bool CCustomModels::IsObjectEntry(int model)
     return false;
 }
 
-// 0x0000cd00
+// 0x0000d190
 BYTE CCustomModels::GetLoadedFlag(int model)
 {
     DWORD count = GetRecordCount();
@@ -687,13 +673,13 @@ BYTE CCustomModels::GetLoadedFlag(int model)
     return 0;
 }
 
-// 0x0000cd40
+// 0x0000d1d0
 void CCustomModels::ReleaseObjectEntry(int model)
 {
     (void)model;
 }
 
-// 0x0000cd50
+// 0x0000d1e0
 void CCustomModels::ProcessDelayedReleases()
 {
     DWORD count = GetRecordCount(), index = 0;
@@ -720,7 +706,7 @@ void CCustomModels::ProcessDelayedReleases()
         while (++index != count);
 }
 
-// 0x0000cdb0
+// 0x0000d240
 DWORD CCustomModels::GetObjectDffHash(int model)
 {
     DWORD count = GetRecordCount(), index = 0;
@@ -735,7 +721,7 @@ DWORD CCustomModels::GetObjectDffHash(int model)
     return 0;
 }
 
-// 0x0000cdf0
+// 0x0000d280
 DWORD CCustomModels::GetObjectTextureHash(int model)
 {
     DWORD count = GetRecordCount();
@@ -748,7 +734,7 @@ DWORD CCustomModels::GetObjectTextureHash(int model)
     return 0;
 }
 
-// 0x0000ce30
+// 0x0000d2c0
 BOOL CCustomModels::DoesExist(int model)
 {
     DWORD count = GetRecordCount();
@@ -767,7 +753,7 @@ BOOL CCustomModels::DoesExist(int model)
     return FALSE;
 }
 
-// 0x0000ce90
+// 0x0000d320
 BOOL CCustomModels::LoadObjectEntry(int model)
 {
     DWORD count = GetRecordCount();
@@ -789,7 +775,7 @@ BOOL CCustomModels::LoadObjectEntry(int model)
     return FALSE;
 }
 
-// 0x0000cf00
+// 0x0000d390
 BYTE CCustomModels::GetObjectFirstHour(int model)
 {
     DWORD count = GetRecordCount();
@@ -802,7 +788,7 @@ BYTE CCustomModels::GetObjectFirstHour(int model)
     return 0;
 }
 
-// 0x0000cf40
+// 0x0000d3d0
 BYTE CCustomModels::GetObjectLastHour(int model)
 {
     DWORD count = GetRecordCount();
@@ -815,7 +801,7 @@ BYTE CCustomModels::GetObjectLastHour(int model)
     return 0;
 }
 
-// 0x0000d030
+// 0x0000d4c0
 void CCustomModels::SetExpectedRecordCount(DWORD count)
 {
     m_nExpectedRecords = count;
@@ -828,7 +814,7 @@ void CCustomModels::SetExpectedRecordCount(DWORD count)
     }
 }
 
-// 0x0000d070
+// 0x0000d500
 void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length)
 {
     BYTE properties[5] = {0x5d, 0, 0, 1, 0}, output[4096];
@@ -858,7 +844,7 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
         AbortDownload(0, 5002, 0);
 }
 
-// 0x0000d1c0
+// 0x0000d750
 BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
 {
     if (!FillDownloadInfo(type, hash, &m_Download))
@@ -877,7 +863,7 @@ BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
     return TRUE;
 }
 
-// 0x0000d270
+// 0x0000d800
 BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD size)
 {
     (void)index;
@@ -897,7 +883,7 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     return TRUE;
 }
 
-// 0x0000d390
+// 0x0000d920
 void CCustomModels::Process()
 {
     if (m_nTransferState != 2 || m_bRequestsComplete || !m_bManifestComplete)
@@ -947,7 +933,7 @@ void CCustomModels::Process()
     }
 }
 
-// 0x0000d550
+// 0x0000dae0
 DWORD CCustomModels::AddRecord(DWORD index, const CustomModelRecord* record)
 {
     CustomModelRecord* copy = (CustomModelRecord*)calloc(1, 94);
@@ -959,7 +945,7 @@ DWORD CCustomModels::AddRecord(DWORD index, const CustomModelRecord* record)
     return index;
 }
 
-// 0x0000d5a0
+// 0x0000db30
 DWORD CCustomModels::DeleteRecord(DWORD index)
 {
     CustomModelRecord* record = GetRecord(index);
@@ -972,7 +958,7 @@ DWORD CCustomModels::DeleteRecord(DWORD index)
     return 0xffffffff;
 }
 
-// 0x0000d890
+// 0x0000de20
 CCustomModels::CCustomModels()
 {
     m_bInitialized = 0;
@@ -989,7 +975,7 @@ CCustomModels::CCustomModels()
     m_bWorkersStarted = 0;
 }
 
-// 0x0000da80
+// 0x0000e010
 bool CCustomModels::VerifyDff(const char* filename, DWORD hash)
 {
     CDffFile file;
@@ -1011,7 +997,7 @@ bool CCustomModels::VerifyDff(const char* filename, DWORD hash)
     return true;
 }
 
-// 0x0000dbd0
+// 0x0000e160
 void CCustomModels::FinishDownload(CustomModelDownload* download)
 {
     if (!download)
@@ -1092,60 +1078,19 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
     m_nTransferState = 2;
 }
 
-// 0x0000de60
+// 0.3.7 has no download code: the fetch and the worker thread do nothing.
+// 0x0000bff0
 BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy)
 {
-    CURL* curl = curl_easy_init();
-    if (!curl)
-        return FALSE;
-    worker->failed = 0;
-    worker->result = 0;
-    curl_easy_setopt(curl, (CURLoption)10002, worker->url);
-    curl_easy_setopt(curl, (CURLoption)10102, g_netEmptyShoppingSubsection);
-    curl_easy_setopt(curl, (CURLoption)10018, g_customUserAgent);
-    curl_easy_setopt(curl, (CURLoption)43, 1L);
-    curl_easy_setopt(curl, (CURLoption)20011, CustomModelDownloadWrite);
-    curl_easy_setopt(curl, (CURLoption)10001, &worker->download);
-    curl_easy_setopt(curl, (CURLoption)45, 1L);
-    if (proxy && strlen(proxy))
-        curl_easy_setopt(curl, (CURLoption)10004, proxy);
-    CURLcode result = curl_easy_perform(curl);
-    if (result)
-    {
-        worker->failed = 1;
-        worker->result = result;
-    }
-    curl_easy_cleanup(curl);
-    if (worker->failed)
-    {
-        const char* detail = curl_easy_strerror(result);
-        g_customDownloadManager->AbortDownload(&worker->download, (int)worker->result, detail);
-    }
-    else
-        g_customDownloadManager->FinishDownload(&worker->download);
     return TRUE;
 }
 
-// 0x0000df90
+// 0x0000c000
 void __cdecl CustomModelDownloadThread(void* argument)
 {
-    const char* proxy = CustomModelGetProxy();
-    curl_global_init(3);
-    CustomModelWorker* worker = (CustomModelWorker*)argument;
-    while (!worker->stop)
-    {
-        if (worker->active)
-        {
-            CustomModelFetchUrl(worker, proxy);
-            worker->active = 0;
-        }
-        Sleep(1);
-    }
-    curl_global_cleanup();
-    worker->enabled = 0;
 }
 
-// 0x0000dff0
+// 0x0000c010
 bool CCustomModels::StartWorkers()
 {
     for (int i = 0; i < 6; ++i)
@@ -1173,7 +1118,7 @@ bool CCustomModels::StartWorkers()
     return true;
 }
 
-// 0x0000e0a0
+// 0x0000c380
 void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
 {
     if (g_pChat && g_pConfig && g_pConfig->GetIntValue(g_customLogUrlsOption))
@@ -1196,7 +1141,7 @@ void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
         g_pChat->AddDebugMessage(g_customNoFreeWorkerError);
 }
 
-// 0x0000e180
+// 0x0000d650
 void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
 {
     CustomModelDownload download;

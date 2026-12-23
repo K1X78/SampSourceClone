@@ -7,7 +7,7 @@ class CAudio
 public:
     BOOL m_bSoundLoaded;
     bool m_bOutdoorAmbienceTrackDisabled;
-    // samp.dll RVA: unknown (inline initialization in CGame RVA 0x0009fdc0; standalone entry not established)
+    // samp.dll RVA: unknown (inline initialization in CGame RVA 0x0009ff80; standalone entry not established)
     CAudio() : m_bSoundLoaded(FALSE), m_bOutdoorAmbienceTrackDisabled(false) {}
     int GetRadioStation();
     void StartRadio(int station);

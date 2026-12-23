@@ -11,112 +11,113 @@
 __declspec(selectany) void* g_vehicleTrainCursor;
 // 0x002abe68
 __declspec(selectany) DWORD g_vehicleLastCreatedHandle;
-// 0x0011e33c
+__declspec(selectany) WORD g_vehicleLastComponent;
+// 0x000ec314
 extern __declspec(selectany) const float g_vehicleCreationLift = 0.25f;
-// 0x0011f7e0
+// 0x000ed6dc
 extern __declspec(selectany) const char g_vehicleBadCarriageWarning[29] = "Warning: bad train carriages";
-// 0x0011f800
+// 0x000ed6fc
 extern __declspec(selectany) const char g_vehicleCreationWarning[42] = "Warning: couldn't create vehicle type: %u";
 #include "game/playerped.h"
 #include "game/entity.h"
-// 0x0018f5dc
+// 0x00151744
 __declspec(selectany) DWORD g_vehicleDetachingTrailer;
 #include "game/quaternion.h"
-// 0x001181a0
+// 0x000e6110
 extern __declspec(selectany) const float g_vehicleTrainSpeedMinimum = -100.0f;
-// 0x001181a4
+// 0x000e6114
 extern __declspec(selectany) const float g_vehicleTrainSpeedMaximum = 100.0f;
 #include "net/vehiclepool.h"
-// 0x0011812c
+// 0x000e60a0
 extern __declspec(selectany) const float g_vehicleMarkerDistance = 200.0f;
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "gui.h"
-// 0x0011f7a4
+// 0x000ed6a0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleChangeInteriorCommand = {0x840, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f678
+// 0x000ed574
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleIsSunkCommand = {0x2bf, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f7b8
+// 0x000ed6b4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleAttachTrailerCommand = {0x893, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f7cc
+// 0x000ed6c8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleDetachTrailerCommand = {0x7ac, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f77c
+// 0x000ed678
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleRemoveComponentCommand = {0x6e8, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f72c
+// 0x000ed628
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehiclePaintjobCommand = {0x6ed, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f614
+// 0x000ed510
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleRotationCommand = {0x175, {0x69, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f6a0
+// 0x000ed59c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleProofsCommand = {0x2ac, {0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f790
+// 0x000ed68c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleDamageableCommand = {0x53f, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f6b4
+// 0x000ed5b0
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleWarpPedCommand = {0x362, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f740
+// 0x000ed63c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleAddComponentCommand = {0x6e7, {0x69, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f754
+// 0x000ed650
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleComponentLoadedCommand = {0x6ea, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f768
+// 0x000ed664
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleRequestComponentCommand = {0x6e9, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f628
+// 0x000ed524
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleCreateMarkerCommand = {0x161, {0x69, 0x69, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f63c
+// 0x000ed538
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleDestroyMarkerCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f650
+// 0x000ed54c
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleMarkerColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f664
+// 0x000ed560
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleMarkerModeCommand = {0x168, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f600
+// 0x000ed4fc
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleDestroyCommand = {0xa6, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f6dc
+// 0x000ed5d8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleDestroyTrainCommand = {0x7bd, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f5ec
+// 0x000ed4e8
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleCreateCommand = {0xa5, {0x69, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f6f0
+// 0x000ed5ec
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleGasTankExplosionCommand = {0x9c4, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f718
+// 0x000ed614
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleHydraulicsCommand = {0x7ff, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0011f6c8
+// 0x000ed5c4
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleCreateTrainCommand = {0x6d8, {0x69, 0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}}
 ;
-// 0x0015541c: no code reads it
+// 0x00117444: no code reads it
 BYTE* g_vehicleUnusedPedContext = (BYTE*)0x00B7CD74;
-// 0x0011f704
+// 0x000ed600
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleLockedCommand = {0x519, "ii"}
 ;
-// 0x0011f68c
+// 0x000ed588
 extern __declspec(selectany) const Scripting::OpcodeInfo g_vehicleWreckedCommand = {0x119, "i"}
 ;
 
-// 0x000b6bd0
+// 0x000b7090
 void CVehicle::ChangeInterior(int interior)
 {
     if (GamePoolVehicleGetAt(m_nHandle))
         Scripting::ProcessCommand(&g_vehicleChangeInteriorCommand, m_nHandle, interior);
 }
 
-// 0x000b6c00
+// 0x000b70c0
 void CVehicle::ResetPointers()
 {
     if (m_pGameVehicle)
@@ -126,7 +127,7 @@ void CVehicle::ResetPointers()
     }
 }
 
-// 0x000b6c20
+// 0x000b70e0
 BOOL CVehicle::HasDriver()
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) && m_pGameVehicle)
@@ -138,7 +139,7 @@ BOOL CVehicle::HasDriver()
     return FALSE;
 }
 
-// 0x000b6c70
+// 0x000b7130
 BOOL CVehicle::IsOccupied()
 {
     if (m_pGameVehicle)
@@ -150,7 +151,7 @@ BOOL CVehicle::IsOccupied()
     return FALSE;
 }
 
-// 0x000b6cd0
+// 0x000b7190
 void CVehicle::SetInvulnerable(BOOL enabled)
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) && *(DWORD*)m_pGameVehicle != 0x863c40)
@@ -170,7 +171,7 @@ void CVehicle::SetInvulnerable(BOOL enabled)
     }
 }
 
-// 0x000b6d70
+// 0x000b7230
 void CVehicle::SetLocked(BOOL locked)
 {
     if (!m_pGameVehicle)
@@ -181,7 +182,7 @@ void CVehicle::SetLocked(BOOL locked)
         Scripting::ProcessCommand(&g_vehicleLockedCommand, m_nHandle, 0);
 }
 
-// 0x000b6db0
+// 0x000b7270
 void CVehicle::SetBackendFlag428Bit5(BOOL enabled)
 {
     if (!m_pGameVehicle)
@@ -192,20 +193,20 @@ void CVehicle::SetBackendFlag428Bit5(BOOL enabled)
         *((BYTE*)m_pGameVehicle + 0x428) |= 0x20;
 }
 
-// 0x000b6de0
+// 0x000b72a0
 float CVehicle::GetHealth()
 {
     return m_pGameVehicle ? m_pGameVehicle->health : g_objectScaleLowerBound;
 }
 
-// 0x000b6e00
+// 0x000b72c0
 void CVehicle::SetHealth(float health)
 {
     if (m_pGameVehicle)
         m_pGameVehicle->health = health;
 }
 
-// 0x000b6e20
+// 0x000b72e0
 void CVehicle::SetColor(int primary, int secondary)
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle))
@@ -218,7 +219,7 @@ void CVehicle::SetColor(int primary, int secondary)
     m_bColorChanged = TRUE;
 }
 
-// 0x000b6e70
+// 0x000b7330
 void CVehicle::UpdateColor()
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) && m_bColorChanged && !m_bInModShop)
@@ -231,13 +232,13 @@ void CVehicle::UpdateColor()
     }
 }
 
-// 0x000b6ed0
+// 0x000b7390
 int CVehicle::GetSubtype()
 {
     return m_pGameVehicle ? GameGetVehicleSubtype(m_pGameVehicle) : 0;
 }
 
-// 0x000b6ef0
+// 0x000b73b0
 DWORD CVehicle::IsSunk()
 {
     if (!m_pGameVehicle)
@@ -245,7 +246,7 @@ DWORD CVehicle::IsSunk()
     return Scripting::ProcessCommand(&g_vehicleIsSunkCommand, m_nHandle);
 }
 
-// 0x000b6f10
+// 0x000b73d0
 BOOL CVehicle::IsWrecked()
 {
     if (!m_pGameVehicle)
@@ -253,7 +254,7 @@ BOOL CVehicle::IsWrecked()
     return Scripting::ProcessCommand(&g_vehicleWreckedCommand, m_nHandle);
 }
 
-// 0x000b6f30
+// 0x000b73f0
 BOOL CVehicle::DriverIsPlayerPed()
 {
     if (m_pGameVehicle)
@@ -265,7 +266,7 @@ BOOL CVehicle::DriverIsPlayerPed()
     return FALSE;
 }
 
-// 0x000b6f60
+// 0x000b7420
 BOOL CVehicle::HasPlayerPed()
 {
     if (m_pGameVehicle)
@@ -277,7 +278,7 @@ BOOL CVehicle::HasPlayerPed()
     return FALSE;
 }
 
-// 0x000b6fa0
+// 0x000b7460
 BOOL CVehicle::IsTrainPart()
 {
     if (m_pGameVehicle)
@@ -289,14 +290,14 @@ BOOL CVehicle::IsTrainPart()
     return FALSE;
 }
 
-// 0x000b6fe0
+// 0x000b74a0
 BOOL CVehicle::HasTurret()
 {
     int model = ((CEntity*)this)->GetModelIndex();
     return model == 0x1b0 || model == 0x234 || model == 0x197 || model == 0x259;
 }
 
-// 0x000b7010
+// 0x000b74d0
 void CVehicle::SetBackendBytes1f6And514(BYTE value)
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle))
@@ -312,25 +313,25 @@ void CVehicle::SetBackendBytes1f6And514(BYTE value)
     }
 }
 
-// 0x000b7080
+// 0x000b7540
 void CVehicle::EnableSiren(int enabled)
 {
     m_pGameVehicle->vehicleFlags[5] = (BYTE)((m_pGameVehicle->vehicleFlags[5] & 0x7f) | ((BYTE)enabled << 7));
 }
 
-// 0x000b70a0
+// 0x000b7560
 BOOL CVehicle::SirenEnabled()
 {
     return (m_pGameVehicle->vehicleFlags[5] & 0x80) == 0x80;
 }
 
-// 0x000b70c0
+// 0x000b7580
 void CVehicle::SetBackendWord45c(WORD value)
 {
     m_pGameVehicle->extendedRemovalRange = value;
 }
 
-// 0x000b70e0
+// 0x000b75a0
 void CVehicle::SetLandingGearState(int state)
 {
     if (m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 5)
@@ -361,7 +362,7 @@ void CVehicle::SetLandingGearState(int state)
     }
 }
 
-// 0x000b7170
+// 0x000b7630
 BOOL CVehicle::GetLandingGearState()
 {
     if (!m_pGameVehicle)
@@ -382,21 +383,21 @@ BOOL CVehicle::GetLandingGearState()
     return TRUE;
 }
 
-// 0x000b71d0
+// 0x000b7690
 // Not called.
 BOOL CVehicle::UnusedQuery()
 {
     return FALSE;
 }
 
-// 0x000b71e0
+// 0x000b76a0
 void CVehicle::SetHydraThrusters(DWORD value)
 {
     if (m_pGameVehicle)
         ((GtaAutomobile*)m_pGameVehicle)->thrusterAngle = value;
 }
 
-// 0x000b7200
+// 0x000b76c0
 DWORD CVehicle::GetHydraThrusters()
 {
     return m_pGameVehicle ? ((GtaAutomobile*)m_pGameVehicle)->thrusterAngle : 0;
@@ -404,7 +405,7 @@ DWORD CVehicle::GetHydraThrusters()
 
 // Keep x87 return in ST0: no float spill between distance call and FCOMP.
 // Raw wrapper views do not establish the full allocation extent.
-// 0x000b7220
+// 0x000b76e0
 void CVehicle::ProcessMarkers()
 {
     if (!m_pGameVehicle)
@@ -449,7 +450,7 @@ void CVehicle::ProcessMarkers()
     }
 }
 
-// 0x000b7380
+// 0x000b7840
 void CVehicle::Lock(BOOL locked)
 {
     if (locked)
@@ -464,7 +465,7 @@ void CVehicle::Lock(BOOL locked)
     }
 }
 
-// 0x000b73b0
+// 0x000b7870
 BOOL CVehicle::UpdateLastDrivenTime()
 {
     if (m_pGameVehicle && m_pGameVehicle->driver)
@@ -476,26 +477,26 @@ BOOL CVehicle::UpdateLastDrivenTime()
     return FALSE;
 }
 
-// 0x000b73e0
+// 0x000b78a0
 void CVehicle::SetBackendFloat94CAnd950(float first, float second)
 {
     memcpy(&((GtaAutomobile*)m_pGameVehicle)->turretVertical, &first, 4);
     memcpy(&((GtaAutomobile*)m_pGameVehicle)->turretHorizontal, &second, 4);
 }
 
-// 0x000b7400
+// 0x000b78c0
 float CVehicle::GetBackendFloat94C()
 {
     return ((GtaAutomobile*)m_pGameVehicle)->turretVertical;
 }
 
-// 0x000b7410
+// 0x000b78d0
 float CVehicle::GetBackendFloat950()
 {
     return ((GtaAutomobile*)m_pGameVehicle)->turretHorizontal;
 }
 
-// 0x000b7420
+// 0x000b78e0
 float CVehicle::GetTrainSpeed()
 {
     if (!m_pGameVehicle)
@@ -505,7 +506,7 @@ float CVehicle::GetTrainSpeed()
     return speed;
 }
 
-// 0x000b7440
+// 0x000b7900
 void CVehicle::SetTrainSpeed(float speed)
 {
     if (speed > g_vehicleTrainSpeedMaximum || speed < g_vehicleTrainSpeedMinimum)
@@ -514,7 +515,7 @@ void CVehicle::SetTrainSpeed(float speed)
         ((GtaTrain*)m_pGameVehicle)->speed = speed;
 }
 
-// 0x000b7480
+// 0x000b7940
 void CVehicle::SetTires(BYTE tires)
 {
     if (m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1)
@@ -553,7 +554,7 @@ void CVehicle::SetTires(BYTE tires)
     }
 }
 
-// 0x000b7570
+// 0x000b7a30
 BYTE CVehicle::GetTires()
 {
     BYTE result = 0;
@@ -586,7 +587,7 @@ BYTE CVehicle::GetTires()
     return result;
 }
 
-// 0x000b7600
+// 0x000b7ac0
 void CVehicle::UpdateDamage(DWORD panels, DWORD doors, BYTE lights)
 {
     if (!m_pGameVehicle)
@@ -617,19 +618,19 @@ void CVehicle::UpdateDamage(DWORD panels, DWORD doors, BYTE lights)
     // clang-format on
 }
 
-// 0x000b76c0
+// 0x000b7b80
 DWORD CVehicle::GetPanelsDamage()
 {
     return m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1 ? ((GtaAutomobile*)m_pGameVehicle)->panelStatus : 0;
 }
 
-// 0x000b76f0
+// 0x000b7bb0
 DWORD CVehicle::GetDoorsDamage()
 {
     return m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1 ? ((GtaAutomobile*)m_pGameVehicle)->doorStatus : 0;
 }
 
-// 0x000b7720
+// 0x000b7be0
 BYTE CVehicle::GetLightsDamage()
 {
     if (m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1)
@@ -637,7 +638,7 @@ BYTE CVehicle::GetLightsDamage()
     return 0;
 }
 
-// 0x000b7750
+// 0x000b7c10
 void CVehicle::AttachTrailer()
 {
     CVehicle* trailer = m_pTrailer;
@@ -645,7 +646,7 @@ void CVehicle::AttachTrailer()
         Scripting::ProcessCommand(&g_vehicleAttachTrailerCommand, trailer->m_nHandle, m_nHandle);
 }
 
-// 0x000b7770
+// 0x000b7c30
 void CVehicle::DetachTrailer()
 {
     g_vehicleDetachingTrailer = 1;
@@ -656,13 +657,13 @@ void CVehicle::DetachTrailer()
     g_vehicleDetachingTrailer = 0;
 }
 
-// 0x000b77c0
+// 0x000b7c80
 void CVehicle::SetTrailer(CVehicle* trailer)
 {
     m_pTrailer = trailer;
 }
 
-// 0x000b77d0
+// 0x000b7c90
 CVehicle* CVehicle::GetTrailer()
 {
     if (!m_pGameVehicle)
@@ -678,7 +679,7 @@ CVehicle* CVehicle::GetTrailer()
     return 0;
 }
 
-// 0x000b7830
+// 0x000b7cf0
 CVehicle* CVehicle::GetTractor()
 {
     if (!m_pGameVehicle)
@@ -697,7 +698,7 @@ CVehicle* CVehicle::GetTractor()
     return 0;
 }
 
-// 0x000b78b0
+// 0x000b7d70
 BOOL CVehicle::IsTrailer()
 {
     if (!m_pGameVehicle)
@@ -708,7 +709,7 @@ BOOL CVehicle::IsTrailer()
     return model == 0x1b3 || model == 0x1c2 || model == 0x248 || model == 0x24f || model == 0x25e || model == 0x25f || model == 0x260 || model == 0x262 || model == 0x263;
 }
 
-// 0x000b7910
+// 0x000b7dd0
 BOOL CVehicle::IsTowtruck()
 {
     if (!m_pGameVehicle)
@@ -721,7 +722,7 @@ BOOL CVehicle::IsTowtruck()
         return m_pGameVehicle->model == 0x20d;
 }
 
-// 0x000b7940
+// 0x000b7e00
 BOOL CVehicle::IsRC()
 {
     if (!m_pGameVehicle)
@@ -734,7 +735,7 @@ BOOL CVehicle::IsRC()
     return FALSE;
 }
 
-// 0x000b7990
+// 0x000b7e50
 void CVehicle::EnableLights(BYTE enabled)
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle))
@@ -752,7 +753,7 @@ void CVehicle::EnableLights(BYTE enabled)
     }
 }
 
-// 0x000b79f0
+// 0x000b7eb0
 BYTE CVehicle::GetBackendLightsDisabledFlag()
 {
     struct VehicleFlags
@@ -770,7 +771,7 @@ BYTE CVehicle::GetBackendLightsDisabledFlag()
     return 0;
 }
 
-// 0x000b7a20
+// 0x000b7ee0
 void CVehicle::RemovePassengers()
 {
     if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle))
@@ -793,7 +794,7 @@ void CVehicle::RemovePassengers()
     }
 }
 
-// 0x000b7b00
+// 0x000b7fc0
 BOOL CVehicle::AddComponent(WORD component)
 {
     DWORD result;
@@ -805,6 +806,7 @@ BOOL CVehicle::AddComponent(WORD component)
         return FALSE;
     if (GameGetVehicleSubtype(m_pGameVehicle) != 1)
         return FALSE;
+    g_vehicleLastComponent = component;
     unsigned int model = component;
     if (!Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))
     {
@@ -827,7 +829,7 @@ BOOL CVehicle::AddComponent(WORD component)
     return FALSE;
 }
 
-// 0x000b7be0
+// 0x000b80b0
 BOOL CVehicle::RemoveComponent(WORD component)
 {
     if (!m_pGameVehicle)
@@ -838,7 +840,7 @@ BOOL CVehicle::RemoveComponent(WORD component)
     return TRUE;
 }
 
-// 0x000b7c20
+// 0x000b80f0
 void CVehicle::SetPaintjob(BYTE paintjob)
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) && m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1 && paintjob <= 3)
@@ -847,26 +849,26 @@ void CVehicle::SetPaintjob(BYTE paintjob)
     }
 }
 
-// 0x000b7c70
+// 0x000b8140
 BOOL CVehicle::DoesExist()
 {
     return GamePoolVehicleGetAt(m_nHandle) != 0;
 }
 
-// 0x000b7c80
+// 0x000b8150
 void CVehicle::SetLicensePlateText(const char* text)
 {
     strncpy(m_szLicensePlateText, text, 32);
 }
 
-// 0x000b7ca0
+// 0x000b8170
 void CVehicle::SetRotation(float angle)
 {
     if (GamePoolVehicleGetAt(m_nHandle))
         Scripting::ProcessCommand(&g_vehicleRotationCommand, m_nHandle, (double)angle);
 }
 
-// 0x000b7cd0
+// 0x000b81a0
 void CVehicle::ConstructLicensePlate()
 {
     if (!m_pLicensePlateTexture)
@@ -877,7 +879,7 @@ void CVehicle::ConstructLicensePlate()
     }
 }
 
-// 0x000b7d20
+// 0x000b81f0
 void CVehicle::ShutdownLicensePlate()
 {
     IDirect3DTexture9** texture = &m_pLicensePlateTexture;
@@ -888,31 +890,31 @@ void CVehicle::ShutdownLicensePlate()
     }
 }
 
-// 0x000b7d40
+// 0x000b8210
 void CVehicle::SetEngineState(DWORD value)
 {
     m_dwEngineState = value;
 }
 
-// 0x000b7d50
+// 0x000b8220
 DWORD CVehicle::GetEngineState()
 {
     return m_dwEngineState;
 }
 
-// 0x000b7d60
+// 0x000b8230
 void CVehicle::SetLightsState(DWORD value)
 {
     m_dwLightsState = value;
 }
 
-// 0x000b7d70
+// 0x000b8240
 DWORD CVehicle::GetLightsState()
 {
     return m_dwLightsState;
 }
 
-// 0x000b7d80
+// 0x000b8250
 void CVehicle::OpenDoor(DWORD first, DWORD second, DWORD third)
 {
     if (m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1)
@@ -935,13 +937,13 @@ void CVehicle::OpenDoor(DWORD first, DWORD second, DWORD third)
     }
 }
 
-// 0x000b7de0
+// 0x000b82b0
 float CVehicle::GetBackendFloat648()
 {
     return m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) ? ((GtaBike*)m_pGameVehicle)->leanAngle : g_objectScaleLowerBound;
 }
 
-// 0x000b7e10
+// 0x000b82e0
 void CVehicle::SetBackendFloat64c(float speed)
 {
     if (m_pGameVehicle)
@@ -954,13 +956,13 @@ void CVehicle::SetBackendFloat64c(float speed)
     }
 }
 
-// 0x000b7e60
+// 0x000b8330
 BOOL CVehicle::HasSiren()
 {
     return m_dwSiren != 0;
 }
 
-// 0x000b7e70
+// 0x000b8340
 BYTE CVehicle::GetMaxPassengers()
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle))
@@ -968,7 +970,7 @@ BYTE CVehicle::GetMaxPassengers()
     return 0;
 }
 
-// 0x000b7ea0
+// 0x000b8370
 void CVehicle::SetWindowOpenFlag(BYTE window)
 {
     if (m_pGameVehicle)
@@ -987,7 +989,7 @@ void CVehicle::SetWindowOpenFlag(BYTE window)
     }
 }
 
-// 0x000b7ed0
+// 0x000b83a0
 void CVehicle::ClearWindowOpenFlag(BYTE window)
 {
     if (m_pGameVehicle)
@@ -1007,7 +1009,7 @@ void CVehicle::ClearWindowOpenFlag(BYTE window)
 }
 
 // Preserve base construction, untouched early-return bytes and native global reloads.
-// 0x000b7f00
+// 0x000b83d0
 CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD keepLoaded, BOOL siren)
 {
     DWORD handle = 0;
@@ -1135,8 +1137,8 @@ initialized:
     memset(m_szLicensePlateText, 0, 33);
 }
 
-// 0x000b8420
-// 0x000b8680 scalar deleting destructor
+// 0x000b88f0
+// 0x000b8b50 scalar deleting destructor
 CVehicle::~CVehicle()
 {
     m_pGameVehicle = (GtaVehicle*)GamePoolVehicleGetAt(m_nHandle);
@@ -1176,7 +1178,7 @@ CVehicle::~CVehicle()
 }
 
 // Preserve base qualification and virtual dispatch to an existing trailer.
-// 0x000b8540
+// 0x000b8a10
 void CVehicle::Add()
 {
     if (!CEntity::DoesExist())
@@ -1189,7 +1191,7 @@ void CVehicle::Add()
 }
 
 // Trailer is removed before the qualified base vehicle removal.
-// 0x000b8570
+// 0x000b8a40
 void CVehicle::Remove()
 {
     if (CEntity::DoesExist())
@@ -1203,7 +1205,7 @@ void CVehicle::Remove()
 
 // GTA SA backend: 0x004FCF40, ECX=original backend+138.
 // GTA SA shared word 0x00B6B990 is saved only around that backend call.
-// 0x000b85a0
+// 0x000b8a70
 void CVehicle::EnableEngine(BOOL enabled)
 {
     if (!m_pGameVehicle)

@@ -15,15 +15,15 @@
 #pragma warning( push )
 #endif
 
-// 0x00036a00
+// 0x00036f40
 RakNetTransportCommandParser::RakNetTransportCommandParser()
 {
 	RegisterCommand(1, "SetPassword","Changes the console password to whatever.");
 	RegisterCommand(0, "ClearPassword","Removes the console passwords.");
 	RegisterCommand(0, "GetPassword","Gets the console password.");
 }
-// 0x00036de0
-// 0x00036a80
+// 0x00037320
+// 0x00036fc0
 RakNetTransportCommandParser::~RakNetTransportCommandParser()
 {
 }
@@ -66,19 +66,19 @@ void RakNetTransportCommandParser::SendHelp(TransportInterface *transport, Playe
 	transport->Send(playerId, "Provides a secure connection between your console\r\n");
 	transport->Send(playerId, "and the console server.  Used to modify the console password.\r\n");
 }
-// 0x00036f10
+// 0x00037450
 RakNetTransport::RakNetTransport()
 {
 	rakPeer=0;
 }
-// 0x00036f80
-// 0x00037930
+// 0x000374c0
+// 0x00037e70
 RakNetTransport::~RakNetTransport()
 {
 	if (rakPeer)
 		RakNetworkFactory::DestroyRakPeerInterface(rakPeer);
 }
-// 0x00037000
+// 0x00037540
 bool RakNetTransport::Start(unsigned short port, bool serverMode)
 {
 	AutoAllocate();
@@ -92,7 +92,7 @@ bool RakNetTransport::Start(unsigned short port, bool serverMode)
 
 	return rakPeer->Initialize(8, port, 250, 0);
 }
-// 0x00037050
+// 0x00037590
 void RakNetTransport::Stop(void)
 {
 	if (rakPeer==0) return;
@@ -163,7 +163,7 @@ PlayerID RakNetTransport::HasLostConnection(void)
 		return lostConnections.Pop();
 	return UNASSIGNED_PLAYER_ID;
 }
-// 0x00036b30
+// 0x00037070
 void RakNetTransport::SetIncomingPassword(const char *password)
 {
 	if (password)
@@ -172,7 +172,7 @@ void RakNetTransport::SetIncomingPassword(const char *password)
 		rakPeer->SetIncomingPassword(0, 0);
 }
 __declspec(selectany) char transportPassword[256];
-// 0x00036b70
+// 0x000370b0
 char * RakNetTransport::GetIncomingPassword(void)
 {
 	
@@ -188,7 +188,7 @@ void RakNetTransport::DeallocatePacket( Packet *packet )
 	packet->data--; // Go back to ID_TRANSPORT_STRING, which we passed up in Receive()
 	rakPeer->DeallocatePacket(packet);
 }
-// 0x00036bc0
+// 0x00037100
 void RakNetTransport::AutoAllocate(void)
 {
 	if (rakPeer==0)

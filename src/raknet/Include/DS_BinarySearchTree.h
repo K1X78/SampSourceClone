@@ -163,7 +163,7 @@ namespace DataStructures
 	
 	public:
 
-		// 0x00032e60
+		// 0x000333a0
 		AVLBalancedBinarySearchTree()	{}
 		virtual ~AVLBalancedBinarySearchTree();
 		void Add ( const BinarySearchTreeType& input );
@@ -185,7 +185,7 @@ namespace DataStructures
 	};
 	
 	template <class BinarySearchTreeType>
-	// 0x00032db0
+	// 0x000332f0
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::BalanceTree( typename BinarySearchTree<BinarySearchTreeType>::node* current, bool rotateOnce )
 	{
 		int left_height, right_height;
@@ -234,7 +234,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032ea0
+	// 0x000333e0
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::Add ( const BinarySearchTreeType& input )
 	{
 	
@@ -243,7 +243,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032ec0
+	// 0x00033400
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::Del( const BinarySearchTreeType& input )
 	{
 		typename BinarySearchTree<BinarySearchTreeType>::node * current = BinarySearchTree<BinarySearchTreeType>::Del( input );
@@ -252,7 +252,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032c00
+	// 0x00033140
 	bool AVLBalancedBinarySearchTree<BinarySearchTreeType>::RightHigher( typename BinarySearchTree<BinarySearchTreeType>::node *A )
 	{
 		if ( A == 0 )
@@ -262,7 +262,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032c40
+	// 0x00033180
 	bool AVLBalancedBinarySearchTree<BinarySearchTreeType>::LeftHigher( typename BinarySearchTree<BinarySearchTreeType>::node *A )
 	{
 		if ( A == 0 )
@@ -272,7 +272,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x000326e0
+	// 0x00032c20
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::RotateRight( typename BinarySearchTree<BinarySearchTreeType>::node *C )
 	{
 		typename BinarySearchTree<BinarySearchTreeType>::node * A, *B, *D;
@@ -329,7 +329,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x000327a0
+	// 0x00032ce0
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::DoubleRotateRight( typename BinarySearchTree<BinarySearchTreeType>::node *A )
 	{
 		// The left side of the left child must be higher for the tree to balance with a right rotation.  If it isn't, rotate it left before the normal rotation so it is.
@@ -338,7 +338,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032740
+	// 0x00032c80
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::RotateLeft( typename BinarySearchTree<BinarySearchTreeType>::node *C )
 	{
 		typename BinarySearchTree<BinarySearchTreeType>::node * A, *B, *D;
@@ -395,7 +395,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x000327d0
+	// 0x00032d10
 	void AVLBalancedBinarySearchTree<BinarySearchTreeType>::DoubleRotateLeft( typename BinarySearchTree<BinarySearchTreeType>::node *A )
 	{
 		// The left side of the right child must be higher for the tree to balance with a left rotation.  If it isn't, rotate it right before the normal rotation so it is.
@@ -405,9 +405,9 @@ namespace DataStructures
 	
 	template <class BinarySearchTreeType>
 
-	// 0x00032d40
+	// 0x00033280
 
-	// 0x00032e80
+	// 0x000333c0
 	AVLBalancedBinarySearchTree<BinarySearchTreeType>::~AVLBalancedBinarySearchTree()
 	{
 		this->Clear();
@@ -421,7 +421,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032be0
+	// 0x00033120
 	unsigned int BinarySearchTree<BinarySearchTreeType>::Height( typename BinarySearchTree::node* starting_node )
 	{
 		if ( BinarySearchTree_size == 0 || starting_node == 0 )
@@ -432,7 +432,7 @@ namespace DataStructures
 	
 	// Recursively return the height of a binary tree
 	template <class BinarySearchTreeType>
-	// 0x00032800
+	// 0x00032d40
 	unsigned int BinarySearchTree<BinarySearchTreeType>::HeightRecursive( typename BinarySearchTree::node* current )
 	{
 		unsigned int left_height = 0, right_height = 0;
@@ -454,7 +454,7 @@ namespace DataStructures
 	
 	template <class BinarySearchTreeType>
 
-	// 0x00032580
+	// 0x00032ac0
 	BinarySearchTree<BinarySearchTreeType>::BinarySearchTree()
 	{
 		BinarySearchTree_size = 0;
@@ -463,16 +463,16 @@ namespace DataStructures
 	
 	template <class BinarySearchTreeType>
 
-	// 0x00032d30
+	// 0x00033270
 
-	// 0x00032d90
+	// 0x000332d0
 	BinarySearchTree<BinarySearchTreeType>::~BinarySearchTree()
 	{
 		this->Clear();
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032860
+	// 0x00032da0
 	BinarySearchTreeType*& BinarySearchTree<BinarySearchTreeType>::GetPointerToNode( const BinarySearchTreeType& element )
 	{
 		nodeFound = Find ( element, &nodeFound );
@@ -485,7 +485,7 @@ namespace DataStructures
 	
 	template <class BinarySearchTreeType>
 
-	// 0x000325a0
+	// 0x00032ae0
 	typename BinarySearchTree<BinarySearchTreeType>::node*& BinarySearchTree<BinarySearchTreeType>::Find( const BinarySearchTreeType& element, typename BinarySearchTree<BinarySearchTreeType>::node** parent )
 	{
 		node*& current = findCurrent;
@@ -546,7 +546,7 @@ namespace DataStructures
 	
 	template <class BinarySearchTreeType>
 
-	// 0x000326c0
+	// 0x00032c00
 	typename BinarySearchTree<BinarySearchTreeType>::node*& BinarySearchTree<BinarySearchTreeType>::FindParent( const BinarySearchTreeType& element )
 	{
 		Find ( element, &findParentNode );
@@ -587,7 +587,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032a70
+	// 0x00032fb0
 	typename BinarySearchTree<BinarySearchTreeType>::node* BinarySearchTree<BinarySearchTreeType>::Del( const BinarySearchTreeType& input )
 	{
 		typename BinarySearchTree::node * node_to_delete, *current, *parent;
@@ -726,7 +726,7 @@ namespace DataStructures
 	}
 	
 	template <class BinarySearchTreeType>
-	// 0x00032920
+	// 0x00032e60
 	typename BinarySearchTree<BinarySearchTreeType>::node* BinarySearchTree<BinarySearchTreeType>::Add ( const BinarySearchTreeType& input )
 	{
 		typename BinarySearchTree::node * current, *parent;
@@ -1140,7 +1140,7 @@ namespace DataStructures
 	
 	template <class BinarySearchTreeType>
 
-	// 0x00032890
+	// 0x00032dd0
 	inline void BinarySearchTree<BinarySearchTreeType>::Clear ( void )
 	{
 		typename BinarySearchTree::node * current, *parent;

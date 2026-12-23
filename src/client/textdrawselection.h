@@ -8,7 +8,7 @@ public:
     CTextDrawSelection();
     DWORD enabled, hoverColor;
     WORD hoveredId;
-    // 0x0000e410
+    // 0x0000e580
     DWORD IsEnabled() { return enabled; }
     void Enable(DWORD color);
     void UpdateHovered();

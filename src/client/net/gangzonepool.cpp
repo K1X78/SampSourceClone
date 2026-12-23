@@ -5,11 +5,11 @@
 #include <string.h>
 #include "NetworkTypes.h"
 // Native records are allocated with malloc and released with operator delete.
-// 0x001569a0
+// 0x00118880
 __declspec(selectany) BYTE g_gangZoneFlashPhase;
-// 0x001569a4
+// 0x00118884
 __declspec(selectany) DWORD g_gangZoneFlashTick;
-// 0x00002150
+// 0x00002120
 CGangZonePool::CGangZonePool()
 {
     for (WORD i = 0; i < 1024; ++i)
@@ -18,8 +18,8 @@ CGangZonePool::CGangZonePool()
         active[i] = 0;
     }
 }
-// 0x00002180
-// 0x000084f0 scalar deleting destructor
+// 0x00002150
+// 0x00008800 scalar deleting destructor
 CGangZonePool::~CGangZonePool()
 {
     for (WORD i = 0; i < 1024; ++i)
@@ -29,7 +29,7 @@ CGangZonePool::~CGangZonePool()
             zones[i] = 0;
         }
 }
-// 0x000021b0
+// 0x00002180
 void CGangZonePool::Create(WORD id, float minX, float minY, float maxX, float maxY, DWORD color)
 {
     if (zones[id])
@@ -50,19 +50,19 @@ void CGangZonePool::Create(WORD id, float minX, float minY, float maxX, float ma
     zones[id] = zone;
     active[id] = 1;
 }
-// 0x00002230
+// 0x00002200
 void CGangZonePool::StartFlashing(WORD id, DWORD color)
 {
     if (zones[id])
         zones[id]->flashColor = color;
 }
-// 0x00002250
+// 0x00002220
 void CGangZonePool::StopFlashing(WORD id)
 {
     if (zones[id])
         zones[id]->flashColor = zones[id]->color;
 }
-// 0x00002270
+// 0x00002240
 void CGangZonePool::Delete(WORD id)
 {
     if (zones[id])
@@ -72,7 +72,7 @@ void CGangZonePool::Delete(WORD id)
         active[id] = 0;
     }
 }
-// 0x000022a0
+// 0x00002270
 void CGangZonePool::Draw()
 {
     DWORD now = GetTickCount();

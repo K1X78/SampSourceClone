@@ -1,7 +1,6 @@
 #include "net/actorpool.h"
 #include "chatwindow.h"
 #include "game/actor.h"
-#include "game/custommodels.h"
 #include "main.h"
 #include "NetworkTypes.h"
 
@@ -120,7 +119,7 @@ WORD CActorPool::Find(void* ped)
 }
 
 // 0x000018e0
-// 0x000084b0 scalar deleting destructor
+// 0x000087c0 scalar deleting destructor
 CActorPool::~CActorPool()
 {
     for (WORD i = 0; i < 1000; ++i)
@@ -150,13 +149,6 @@ BOOL CActorPool::Create(const ActorCreateInfo* info)
         state2ee4[info->id] = 1;
         state3e84[info->id] = 0;
         UpdateLargestId();
-        if (g_customModels && info->customModel > 20000)
-        {
-            if (GameIsPedModel(info->customModel))
-                actors[info->id]->SetModelIndex(info->customModel);
-            else if (g_customModels->DoesExist(info->customModel))
-                actors[info->id]->SetModelIndex(info->customModel);
-        }
         return TRUE;
     }
     return FALSE;

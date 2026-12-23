@@ -11,7 +11,7 @@
 #include <string.h>
 #include "NetworkTypes.h"
 
-// 0x00057160
+// 0x000576a0
 int __cdecl NetHexDigit(int value)
 {
     value += 0x30;
@@ -20,7 +20,7 @@ int __cdecl NetHexDigit(int value)
     return value;
 }
 
-// 0x00057170
+// 0x000576b0
 void __cdecl NetDigestToHex(char* output, const BYTE* digest)
 {
     int offset = 0;
@@ -33,7 +33,7 @@ void __cdecl NetDigestToHex(char* output, const BYTE* digest)
     output[offset] = 0;
 }
 
-// 0x000571b0
+// 0x000576f0
 void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
 {
     ArchiveNameSha1 sha;
@@ -94,7 +94,7 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     NetDigestToHex(output, result);
 }
 
-// 0x0005fa60
+// 0x0005ffa0
 void __cdecl NetGenerateGpci(char* output, const char* seed, DWORD factor)
 {
     ArchiveNameSha1 sha;

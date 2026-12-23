@@ -3,14 +3,14 @@
 #include "config.h"
 #include "game/game.h"
 #include "main.h"
-// 0x0016c7cc
+// 0x0012e7b4
 __declspec(selectany) DWORD g_audioStreamHandle;
-// 0x001407b0
+// 0x001027c8
 char g_audioStreamAgent[10] = "SA-MP/0.3";
 void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output);
 void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output);
 
-// 0x0016c7d0
+// 0x0012e7b8
 __declspec(selectany) BYTE g_audioStreamRadioActive;
 
 #include "fontrender.h"
@@ -19,23 +19,23 @@ __declspec(selectany) BYTE g_audioStreamRadioActive;
 #include "gui.h"
 #include <stdio.h>
 #include <string.h>
-// 0x0016c5c0
+// 0x0012e5a8
 __declspec(selectany) char g_audioStreamTitle[257];
-// 0x0016c3b0
+// 0x0012e398
 __declspec(selectany) char g_audioStreamStation[257];
-// 0x0011bbf0
+// 0x000e9bb8
 extern __declspec(selectany) const char g_audioStreamInfoFormat[8] = "%s - %s";
 
 #include <stdlib.h>
-// 0x001407ba
+// 0x001027d2
 BYTE g_audioStreamStopRequested = 1;
-// 0x0011bc08
+// 0x000e9bd0
 extern __declspec(selectany) const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
-// 0x0011bc00
+// 0x000e9bc8
 extern __declspec(selectany) const char g_audioStreamArtistMarker[8] = "artist=";
-// 0x0011bbf8
+// 0x000e9bc0
 extern __declspec(selectany) const char g_audioStreamTitleMarker[7] = "title=";
-// 0x001185d8
+// 0x000e6548
 extern __declspec(selectany) const char g_audioStreamStringFormat[3] = "%s";
 
 #include "chatwindow.h"
@@ -45,39 +45,39 @@ extern __declspec(selectany) const char g_audioStreamStringFormat[3] = "%s";
 #include <process.h>
 #include "NetworkTypes.h"
 // MSVC CRT conversion helper, supplied by selected static runtime.
-// 0x000f9324
+// 0x000c7444
 extern "C" __int64 __cdecl _ftol2();
-// 0x0016c4b8
+// 0x0012e4a0
 __declspec(selectany) char g_audioStreamUrl[257];
-// 0x0016c6c8
+// 0x0012e6b0
 __declspec(selectany) char g_audioStreamStationUrl[257];
-// 0x0016c7d4
+// 0x0012e7bc
 __declspec(selectany) CVector g_audioStreamPosition;
-// 0x0016c7e0
+// 0x0012e7c8
 __declspec(selectany) BYTE g_audioStreamSpatial;
-// 0x001407bc
+// 0x001027d4
 float g_audioStreamRadius = 5e+01f;
-// 0x0011bbec
+// 0x000e9bb4
 extern __declspec(selectany) const float g_audioStreamVolumeScale = 7000.0f;
-// 0x0011bc18
+// 0x000e9be0
 extern __declspec(selectany) const float g_audioStreamSpatialVolumeScale = 8000.0f;
-// 0x0011bc28
+// 0x000e9bf0
 extern __declspec(selectany) const char g_audioStreamStationMarker[10] = "icy-name:";
-// 0x0011bc1c
+// 0x000e9be4
 extern __declspec(selectany) const char g_audioStreamStationUrlMarker[9] = "icy-url:";
-// 0x0011bc48
+// 0x000e9c10
 extern __declspec(selectany) const char g_audioStreamMessageOffKey[12] = "audiomsgoff";
-// 0x0011bc34
+// 0x000e9bfc
 extern __declspec(selectany) const char g_audioStreamMessageFormat[17] = "Audio stream: %s";
 
-// 0x0011bc98
+// 0x000e9c60
 extern __declspec(selectany) const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-// 0x0011bc74
+// 0x000e9c3c
 extern __declspec(selectany) const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
-// 0x0011bc54
+// 0x000e9c1c
 extern __declspec(selectany) const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 
-// 0x00065f00
+// 0x00066480
 BOOL CAudioStream::Reset()
 {
     g_audioStreamHandle = 0;
@@ -100,7 +100,7 @@ BOOL CAudioStream::Reset()
     return FALSE;
 }
 
-// 0x00065fe0
+// 0x00066560
 BOOL CAudioStream::Stop(bool wait)
 {
     if (!initialized)
@@ -115,7 +115,7 @@ BOOL CAudioStream::Stop(bool wait)
     return TRUE;
 }
 
-// 0x00066040
+// 0x000665c0
 void CAudioStream::ReadMetadata()
 {
     memset(g_audioStreamTitle, 0, 257);
@@ -151,14 +151,14 @@ void CAudioStream::ReadMetadata()
         _snprintf(g_audioStreamTitle, 256, g_audioStreamStringFormat, title);
 }
 
-// 0x00066170
+// 0x000666f0
 void CALLBACK CAudioStream::MetadataSync(DWORD, DWORD, DWORD, void*)
 {
     ReadMetadata();
 }
 
 
-// 0x00066180
+// 0x00066700
 void __cdecl CAudioStream::Worker(void*)
 {
     g_audioStreamRadioActive = 1;
@@ -217,7 +217,7 @@ void __cdecl CAudioStream::Worker(void*)
     g_audioStreamRadioActive = 0;
 }
 
-// 0x000663e0
+// 0x00066960
 BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius, bool spatial)
 {
     if (!initialized)
@@ -247,7 +247,7 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
     return TRUE;
 }
 
-// 0x00066500
+// 0x00066a80
 void CAudioStream::ControlGameRadio()
 {
     if (initialized && g_audioStreamRadioActive)
@@ -257,7 +257,7 @@ void CAudioStream::ControlGameRadio()
     }
 }
 
-// 0x00066530
+// 0x00066ab0
 void CAudioStream::DrawInfo()
 {
     if (!initialized || !g_audioStreamRadioActive)
@@ -277,7 +277,7 @@ void CAudioStream::DrawInfo()
     g_deviceFonts->DrawLittleText(0, text, rect, 0x100, 0x99ffffff, FALSE);
 }
 
-// 0x00066610
+// 0x00066b90
 void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
 {
     output->x = -input->x;
@@ -285,7 +285,7 @@ void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
     output->z = input->y;
 }
 
-// 0x00066630
+// 0x00066bb0
 void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
 {
     output->x = input->x;
@@ -302,7 +302,7 @@ struct AudioStreamAim
 {
     CVector front, source;
 };
-// 0x00066650
+// 0x00066bd0
 void CAudioStream::Update3D()
 {
     CPed* ped = g_pGame->GetPlayerPed();

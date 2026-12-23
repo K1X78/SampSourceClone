@@ -5,41 +5,41 @@
 #include "game/gta_globals.h"
 #include "gui.h"
 #include <string.h>
-// 0x0011c37c
+// 0x000ea354
 extern __declspec(selectany) const char g_downloadWindowTitle[18] = "Updating models..";
 #include "game/vehicle.h"
 #include "objectedit.h"
 #include <stdio.h>
 #include <stdlib.h>
-// 0x0011c414
+// 0x000ea3ec
 extern __declspec(selectany) const char g_downloadModel[6] = "Model";
-// 0x0011c40c
+// 0x000ea3e4
 extern __declspec(selectany) const char g_downloadTexture[8] = "Texture";
-// 0x0011c404
+// 0x000ea3dc
 extern __declspec(selectany) const char g_downloadIdFormat[5] = "0x%X";
-// 0x0011c400
+// 0x000ea3d8
 extern __declspec(selectany) const char g_downloadZeroFormat[4] = "0%%";
-// 0x0011c3f8
+// 0x000ea3d0
 extern __declspec(selectany) const char g_downloadPercentFormat[7] = "%.0f%%";
-// 0x0011c3e0
+// 0x000ea3b8
 extern __declspec(selectany) const char g_downloadDetailFormat[21] = "{CC8888}(%d) %.16s..";
-// 0x0011c3c8
+// 0x000ea3a0
 extern __declspec(selectany) const char g_downloadErrorFormat[24] = "{CC8888}Error(%d) %d/%d";
-// 0x0011c3b8
+// 0x000ea390
 extern __declspec(selectany) const char g_downloadCompleteFormat[15] = "{77AA77}%.0f%%";
-// 0x0011c390
+// 0x000ea368
 extern __declspec(selectany) const char g_downloadCaptionFormat[38] = "Updating models.. [%d/%d] (%.2f KB/s)";
-// 0x0011b918
+// 0x000e98e0
 extern __declspec(selectany) const float g_downloadKilobytesPerByte = 0.0009765625f;
 
-// 0x0006a190
+// 0x0006a750
 // Not called.
 BOOL CDownloadWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     return FALSE;
 }
 
-// 0x0006a1a0
+// 0x0006a760
 void CDownloadWindow::ResetFonts()
 {
     dialog->SetSize(width, height);
@@ -57,7 +57,7 @@ void CDownloadWindow::ResetFonts()
     list->SetSize(width - 4, contentHeight - measured.cy - 4);
 }
 
-// 0x0006a280
+// 0x0006a840
 void CDownloadWindow::GetRect(RECT* out)
 {
     out->left = left;
@@ -66,7 +66,7 @@ void CDownloadWindow::GetRect(RECT* out)
     out->bottom = (LONG)(height + (DWORD)out->top);
 }
 
-// 0x0006a2b0
+// 0x0006a870
 void CDownloadWindow::Show(DWORD fileCount)
 {
     totalFiles = fileCount;
@@ -86,7 +86,7 @@ void CDownloadWindow::Show(DWORD fileCount)
     visible = TRUE;
 }
 
-// 0x0006a350
+// 0x0006a910
 void CDownloadWindow::Draw()
 {
     if (!visible)
@@ -105,7 +105,7 @@ void CDownloadWindow::Draw()
     }
 }
 
-// 0x0006a500
+// 0x0006aac0
 void CDownloadWindow::ResetDialogControls(CDXUTDialog* newDialog)
 {
     dialog = newDialog;
@@ -128,7 +128,7 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* newDialog)
     created->SetColumnWidth(1, columnWidths[1]);
 }
 
-// 0x0006a610
+// 0x0006abd0
 int CDownloadWindow::FindRecord(DWORD id)
 {
     for (int i = 0; i != GetRecordCount(); i++)
@@ -137,7 +137,7 @@ int CDownloadWindow::FindRecord(DWORD id)
     return -1;
 }
 
-// 0x0006a6e0
+// 0x0006aca0
 void CDownloadWindow::ClearRecords()
 {
     int count = GetRecordCount();
@@ -153,7 +153,7 @@ void CDownloadWindow::ClearRecords()
     list->RemoveAllItems();
 }
 
-// 0x0006a720
+// 0x0006ace0
 void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail)
 {
     int index = FindRecord(id);
@@ -232,7 +232,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
 }
 
-// 0x0006aa10
+// 0x0006afd0
 CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
 {
     this->device = device;
@@ -256,7 +256,7 @@ CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
     speedTime = started;
 }
 
-// 0x0006ab10
+// 0x0006b0d0
 void CDownloadWindow::Hide()
 {
     dialog->SetVisible(false);

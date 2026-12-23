@@ -32,12 +32,12 @@ namespace DataStructures
 	/// It then is followed by MapNode, followed by NodeComparisonFunc
 	template <class key_type>
 
-		// 0x00053700
-		// 0x00049e10
-		// 0x00049df0
-		// 0x00049dd0
-		// 0x0002c580
-		// 0x00020860
+		// 0x00053c40
+		// 0x0004a350
+		// 0x0004a330
+		// 0x0004a310
+		// 0x0002cac0
+		// 0x00020da0
 		int defaultMapKeyComparison(const key_type &a, const key_type &b)
 	{
 		if (a<b) return -1; if (a==b) return 0; return 1;
@@ -48,16 +48,16 @@ namespace DataStructures
 	class RAK_DLL_EXPORT Map
 	{
 	public:
-		// 0x0002cf00
-		// 0x00053840
+		// 0x0002d440
+		// 0x00053d80
 		static void IMPLEMENT_DEFAULT_COMPARISON(void) {DataStructures::defaultMapKeyComparison<key_type>(key_type(),key_type());}
 
 		struct MapNode
 		{
 
 			MapNode() {}
-			// 0x00021030
-			// 0x00020b90
+			// 0x00021570
+			// 0x000210d0
 			MapNode(key_type _key, data_type _data) : mapNodeKey(_key), mapNodeData(_data) {}
 			key_type mapNodeKey;
 			data_type mapNodeData;
@@ -108,11 +108,11 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053e20
-	// 0x00022a90
-	// 0x00023070
-	// 0x0002d610
-	// 0x0002fee0
+	// 0x00054360
+	// 0x00022fd0
+	// 0x000235b0
+	// 0x0002db50
+	// 0x00030420
 	Map<key_type, data_type, key_comparison_func>::Map()
 	{
 		lastSearchIndexValid=false;
@@ -120,12 +120,12 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053e30
-	// 0x0002fef0
-	// 0x0002d620
-	// 0x00023080
-	// 0x00022ef0
-	// 0x00022880
+	// 0x00054370
+	// 0x00030430
+	// 0x0002db60
+	// 0x000235c0
+	// 0x00023430
+	// 0x00022dc0
 	Map<key_type, data_type, key_comparison_func>::~Map()
 	{
 		Clear();
@@ -154,10 +154,10 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053af0
-	// 0x0002f4d0
-	// 0x0002d200
-	// 0x00022390
+	// 0x00054030
+	// 0x0002fa10
+	// 0x0002d740
+	// 0x000228d0
 	data_type& Map<key_type, data_type, key_comparison_func>::Get(const key_type &key)
 	{
 		if (HasSavedSearchResult(key))
@@ -172,7 +172,7 @@ namespace DataStructures
 	}
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-	// 0x0004f690
+	// 0x0004fbd0
 	unsigned Map<key_type, data_type, key_comparison_func>::GetIndexAtKey( const key_type &key )
 	{
 		if (HasSavedSearchResult(key))
@@ -187,7 +187,7 @@ namespace DataStructures
 	}
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-	// 0x0002d770
+	// 0x0002dcb0
 	void Map<key_type, data_type, key_comparison_func>::RemoveAtIndex(const unsigned index)
 	{
 		mapNodeList.RemoveAtIndex(index);
@@ -195,7 +195,7 @@ namespace DataStructures
 	}
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-		// 0x000229f0
+		// 0x00022f30
 		data_type Map<key_type, data_type, key_comparison_func>::Pop(const key_type &key)
 	{
 		bool objectExists;
@@ -215,9 +215,9 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053e80
-	// 0x0002d670
-	// 0x000228d0
+	// 0x000543c0
+	// 0x0002dbb0
+	// 0x00022e10
 	void Map<key_type, data_type, key_comparison_func>::Set(const key_type &key, const data_type &data)
 	{
 		bool objectExists;
@@ -264,8 +264,8 @@ namespace DataStructures
 	}	
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-	// 0x00022a40
-	// 0x0002ff40
+	// 0x00022f80
+	// 0x00030480
 	void Map<key_type, data_type, key_comparison_func>::SetNew(const key_type &key, const data_type &data)
 	{
 #ifdef _DEBUG
@@ -279,11 +279,11 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053b40
-	// 0x0002f520
-	// 0x0002d250
-	// 0x000224c0
-	// 0x000223e0
+	// 0x00054080
+	// 0x0002fa60
+	// 0x0002d790
+	// 0x00022a00
+	// 0x00022920
 	bool Map<key_type, data_type, key_comparison_func>::Has(const key_type &key)
 	{
 		if (HasSavedSearchResult(key))
@@ -298,8 +298,8 @@ namespace DataStructures
 	}
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-	// 0x0002d710
-	// 0x00022990
+	// 0x0002dc50
+	// 0x00022ed0
 	bool Map<key_type, data_type, key_comparison_func>::Delete(const key_type &key)
 	{
 		if (HasSavedSearchResult(key))
@@ -324,11 +324,11 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053ba0
-	// 0x0002f570
-	// 0x0002d2a0
-	// 0x00022870
-	// 0x00022550
+	// 0x000540e0
+	// 0x0002fab0
+	// 0x0002d7e0
+	// 0x00022db0
+	// 0x00022a90
 	void Map<key_type, data_type, key_comparison_func>::Clear(void)
 	{
 		lastSearchIndexValid=false;
@@ -337,30 +337,30 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053b80
-	// 0x0002f560
-	// 0x0002d290
-	// 0x00022500
-	// 0x00022420
+	// 0x000540c0
+	// 0x0002faa0
+	// 0x0002d7d0
+	// 0x00022a40
+	// 0x00022960
 	data_type& Map<key_type, data_type, key_comparison_func>::operator[]( const unsigned int position ) const
 	{
 		return mapNodeList[position].mapNodeData;
 	}
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-		// 0x00022510
-		// 0x00022430
+		// 0x00022a50
+		// 0x00022970
 		key_type Map<key_type, data_type, key_comparison_func>::GetKeyAtIndex( const unsigned int position ) const
 	{
 		return mapNodeList[position].mapNodeKey;
 	}
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
-	// 0x00053b90 thunk to 0x00053910
-	// 0x0002f580 thunk to 0x0002f110
-	// 0x0002d2b0 thunk to 0x0002cff0
-	// 0x00022540 thunk to 0x00021970
-	// 0x00022460 thunk to 0x000218b0
+	// 0x000540d0 thunk to 0x00053e50
+	// 0x0002fac0 thunk to 0x0002f650
+	// 0x0002d7f0 thunk to 0x0002d530
+	// 0x00022a80 thunk to 0x00021eb0
+	// 0x000229a0 thunk to 0x00021df0
 	unsigned Map<key_type, data_type, key_comparison_func>::Size(void) const
 	{
 		return mapNodeList.Size();
@@ -368,11 +368,11 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053740
-	// 0x0002eef0
-	// 0x0002c7b0
-	// 0x00020c30
-	// 0x00020bd0
+	// 0x00053c80
+	// 0x0002f430
+	// 0x0002ccf0
+	// 0x00021170
+	// 0x00021110
 	void Map<key_type, data_type, key_comparison_func>::SaveLastSearch(const key_type &key, const unsigned index)
 	{
 		lastSearchIndex=index;
@@ -382,11 +382,11 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*key_comparison_func)(const key_type&,const key_type&)>
 
-	// 0x00053760
-	// 0x0002ef10
-	// 0x0002c7d0
-	// 0x00020c60
-	// 0x00020c00
+	// 0x00053ca0
+	// 0x0002f450
+	// 0x0002cd10
+	// 0x000211a0
+	// 0x00021140
 	bool Map<key_type, data_type, key_comparison_func>::HasSavedSearchResult(const key_type &key) const
 	{
 		return lastSearchIndexValid && key_comparison_func(key,lastSearchKey)==0;

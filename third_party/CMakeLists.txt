@@ -4,6 +4,7 @@
 # LZMA SDK codec is a wire-compatible implementation dependency, with its own
 # upstream version and hashes; it is not claimed as the embedded SDK version:
 #
+#   (The 0.3.7-R5 samp.dll holds neither zlib nor curl; the 0.3.DL one does.)
 #   zlib   1.2.11   samp.dll: "1.2.11" and the zlib/crc32/adler32 symbol
 #                   strings; CRC32 and other recovered compression paths.
 #   curl   7.57.0   samp.dll: "libcurl/7.57.0" and the CURLOPT strings; the
@@ -11,7 +12,7 @@
 
 # The transferred client uses the full libcurl API, not the clone's WinHTTP
 # adapter. Build its existing 7.57.0 sources with the original Schannel config.
-if(WIN32 AND MSVC)
+if(WIN32 AND MSVC AND NOT SAMP_VC71)
     add_subdirectory(ports/curl "${CMAKE_CURRENT_BINARY_DIR}/curl")
 endif()
 

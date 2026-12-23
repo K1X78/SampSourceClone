@@ -32,7 +32,6 @@
 #include "BitStream.h"
 #include "LzmaDec.h"
 #include "LzmaLib.h"
-#include <curl/curl.h>
 #include "exceptions.h"
 #include "game/aimstuff.h"
 #include "game/animation.h"
@@ -87,17 +86,19 @@ __declspec(selectany) DWORD g_clientSkipGameFrame;
 __declspec(selectany) DWORD g_clientQuitRequested;
 // 0x002ac9c4
 __declspec(selectany) DWORD g_clientQuitStarted;
-// 0x00155488: no code reads it
+// 0x00117470
+BYTE g_hookHudAspectFix = 0x1;
+// 0x00117474: no code reads it
 DWORD g_clientUnusedColor = 0x00FF00FF;
 DWORD g_clientIntegrityFrameMarker = 0x45;
 
-// 0x000c5110
+// 0x000c3a40
 IDirect3DDevice9* GameGetCurrentD3DDevice()
 {
     return *(IDirect3DDevice9**)0xc97c28;
 }
 
-// 0x000c5120
+// 0x000c3a50
 CTextDrawSelection::CTextDrawSelection()
 {
     enabled = 0;
@@ -105,13 +106,13 @@ CTextDrawSelection::CTextDrawSelection()
     hoverColor = 0xffffffff;
 }
 
-// 0x000c5140
+// 0x000c3a70
 CAudioStream::CAudioStream()
 {
     initialized = 0;
 }
 
-// 0x000c5150
+// 0x000c3a80
 void __cdecl ClientStartupThread(void* argument)
 {
     (void)argument;
@@ -124,19 +125,19 @@ void __cdecl ClientStartupThread(void* argument)
     ExitThread(0);
 }
 
-// 0x000c51a0
+// 0x000c3ad0
 const char* ClientGetDataDirectory()
 {
     return g_clientDataDirectory;
 }
 
-// 0x000c51b0
+// 0x000c3ae0
 const char* ClientGetCacheDirectory()
 {
     return g_clientCacheDirectory;
 }
 
-// 0x000c51c0
+// 0x000c3af0
 void ClientInitializeCacheDirectory()
 {
     memset(g_clientCacheDirectory, 0, 261);
@@ -159,7 +160,7 @@ void ClientInitializeCacheDirectory()
         CreateDirectoryA(local, 0);
 }
 
-// 0x000c52d0
+// 0x000c3c00
 const char* CustomModelGetProxy()
 {
     memset(g_customProxy, 0, 261);
@@ -171,7 +172,7 @@ const char* CustomModelGetProxy()
     return 0;
 }
 
-// 0x000c5340
+// 0x000c3c70
 void ClientInitializePaths()
 {
     memset(g_clientDataDirectory, 0, 261);
@@ -191,7 +192,7 @@ void ClientInitializePaths()
     ClientInitializeCacheDirectory();
 }
 
-// 0x000c5400
+// 0x000c3d30
 void GameSetupD3DFog(DWORD enabled)
 {
     if (g_hookDisableFog)
@@ -204,7 +205,7 @@ void GameSetupD3DFog(DWORD enabled)
     }
 }
 
-// 0x000c5450
+// 0x000c3d80
 __declspec(naked) void ClientRenderStateHook()
 {
     // clang-format off
@@ -238,7 +239,7 @@ __declspec(naked) void ClientRenderStateHook()
     // clang-format on
 }
 
-// 0x000c54c0
+// 0x000c3df0
 void ClientInstallRenderStateHook()
 {
     // GTA SA VA: 0x00c97b24; capture the engine table once, as native does.
@@ -255,7 +256,7 @@ void ClientInstallRenderStateHook()
     // clang-format on
 }
 
-// 0x000c54f0
+// 0x000c3e20
 void ClientSetRenderState(DWORD state, DWORD value)
 {
     // GTA SA virtual address: RenderWare engine pointer, outside samp.dll.
@@ -267,7 +268,7 @@ void ClientSetRenderState(DWORD state, DWORD value)
     _asm add esp, 8
 }
 
-// 0x000c5510
+// 0x000c3e40
 DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
 {
     // clang-format off
@@ -282,7 +283,7 @@ DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
     // clang-format on
 }
 
-// 0x000c66b0
+// 0x000c4ff0
 void ClientGameLoop()
 {
     _asm pushad
@@ -319,7 +320,7 @@ void ClientGameLoop()
     _asm popad
 }
 
-// 0x000c5550
+// 0x000c3e80
 void ClientRequestQuit()
 {
     if (g_pNetGame && g_pNetGame->GetState() == 5)
@@ -328,7 +329,7 @@ void ClientRequestQuit()
     g_clientQuitStarted = GetTickCount();
 }
 
-// 0x000c5590
+// 0x000c3ec0
 void Settings::GetFromCommandLine(const char* line, char* output)
 {
     while (*line == ' ')
@@ -338,7 +339,7 @@ void Settings::GetFromCommandLine(const char* line, char* output)
     *output = 0;
 }
 
-// 0x000c55e0
+// 0x000c3f10
 void Settings::GetFromQuotes(const char* line, char* output)
 {
     while (*line != '"')
@@ -349,7 +350,7 @@ void Settings::GetFromQuotes(const char* line, char* output)
     *output = 0;
 }
 
-// 0x000c5620
+// 0x000c3f50
 void ClientDeviceObjectsLost()
 {
     if (g_devicePlayerTags)
@@ -415,7 +416,7 @@ void ClientDeviceObjectsLost()
     }
 }
 
-// 0x000c5880
+// 0x000c41b0
 void ClientDeviceObjectsReset()
 {
     SetCursor(0);
@@ -478,7 +479,7 @@ void ClientDeviceObjectsReset()
     }
 }
 
-// 0x000c5b00
+// 0x000c4420
 double __cdecl ClientGetFrameElapsed()
 {
     static BOOL frequencyChecked = FALSE;
@@ -508,7 +509,7 @@ double __cdecl ClientGetFrameElapsed()
     return (float)elapsed;
 }
 
-// 0x000c5c10
+// 0x000c4530
 DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, DWORD f)
 {
     if (g_pNetGame && g_pGame)
@@ -525,10 +526,10 @@ DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWO
     return 69;
 }
 
-// 0x000c5e60
+// 0x000c4780
 inline IDirect3DDevice9Hook::IDirect3DDevice9Hook() {}
 
-// 0x000c5c90
+// 0x000c45b0
 void Settings::Initialize()
 {
     const char* line = GetCommandLineA();
@@ -569,7 +570,7 @@ void Settings::Initialize()
     }
 }
 
-// 0x000c5d90
+// 0x000c46b0
 DWORD __cdecl ClientIntegrityFrame(BYTE check)
 {
     if (g_clientIntegrityFrameMarker == 69)
@@ -592,7 +593,7 @@ DWORD __cdecl ClientIntegrityFrame(BYTE check)
     return ++g_clientIntegrityFrameCounter;
 }
 
-// 0x000c5e70
+// 0x000c4790
 void ClientInitializeDeviceAndGui()
 {
     if (!g_clientDeviceInitialized)
@@ -621,6 +622,8 @@ void ClientInitializeDeviceAndGui()
         }
         if (g_pConfig->GetIntValue("pagesize"))
             g_pChat->SetPageSize(g_pConfig->GetIntValue("pagesize"));
+        if (g_pConfig->GetIntValue("nohudscalefix") == 1)
+            g_hookHudAspectFix = 0;
         ClientInitializeDialogResources();
         if (g_clientSettings.online)
         {
@@ -682,7 +685,7 @@ void ClientInitializeDeviceAndGui()
     }
 }
 
-// 0x000c6630
+// 0x000c4f70
 void ClientProcessFrame()
 {
     ClientInitializeDeviceAndGui();
@@ -703,7 +706,7 @@ void ClientProcessFrame()
         g_pGame->GetAudio()->Process();
 }
 
-// 0x000c6780
+// 0x000c50c0
 BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
     if (reason == DLL_PROCESS_ATTACH)
@@ -743,7 +746,7 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
     return TRUE;
 }
 
-// 0x000c6930
+// 0x000c5270
 extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
     return ClientDllMain(module, reason, reserved);

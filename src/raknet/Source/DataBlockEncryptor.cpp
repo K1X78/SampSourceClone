@@ -24,7 +24,7 @@
 #include "Types.h"
 
 
-// 0x00025080
+// 0x000255c0
 DataBlockEncryptor::DataBlockEncryptor()
 {
 	keySet = false;
@@ -56,7 +56,7 @@ void DataBlockEncryptor::UnsetKey( void )
 	keySet = false;
 }
 
-// 0x00025130
+// 0x00025670
 void DataBlockEncryptor::Encrypt( unsigned char *input, int inputLength, unsigned char *output, int *outputLength )
 {
 	unsigned index, byteIndex, lastBlock;
@@ -140,7 +140,7 @@ void DataBlockEncryptor::Encrypt( unsigned char *input, int inputLength, unsigne
 	}
 }
 
-// 0x000252a0
+// 0x000257e0
 bool DataBlockEncryptor::Decrypt( unsigned char *input, int inputLength, unsigned char *output, int *outputLength )
 {
 	unsigned index, byteIndex, lastBlock;

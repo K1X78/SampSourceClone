@@ -357,8 +357,8 @@ namespace DataStructures
 
 	template <class CircularLinkedListType>
 
-		// 0x000459d0
-		// 0x000269f0
+		// 0x00045f10
+		// 0x00026f30
 		CircularLinkedList<CircularLinkedListType>::~CircularLinkedList()
 	{
 		this->Clear();
@@ -366,10 +366,10 @@ namespace DataStructures
 
 	template <class LinkedListType>
 
-		// 0x00026a10
+		// 0x00026f50
 
-		// 0x000459f0
-		// 0x000465a0
+		// 0x00045f30
+		// 0x00046ae0
 		LinkedList<LinkedListType>::~LinkedList()
 	{
 		this->Clear();
@@ -637,7 +637,7 @@ namespace DataStructures
 
 	template <class CircularLinkedListType>
 
-		// 0x000264d0
+		// 0x00026a10
 		void CircularLinkedList<CircularLinkedListType>::Insert( const CircularLinkedListType& input )
 	{
 		node * new_node;
@@ -716,8 +716,8 @@ namespace DataStructures
 
 	template <class CircularLinkedListType>
 
-		// 0x000265a0
-		// 0x00044220
+		// 0x00026ae0
+		// 0x00044760
 		CircularLinkedListType& CircularLinkedList<CircularLinkedListType>::Add ( const CircularLinkedListType& input )
 	{
 		node * new_node;
@@ -804,8 +804,8 @@ namespace DataStructures
 
 	template <class CircularLinkedListType>
 
-		// 0x000266c0
-		// 0x00044860
+		// 0x00026c00
+		// 0x00044da0
 		void CircularLinkedList<CircularLinkedListType>::Del()
 	{
 		node * new_position;
@@ -921,8 +921,8 @@ namespace DataStructures
 
 	template <class CircularLinkedListType>
 
-		// 0x00026a00
-		// 0x000459e0
+		// 0x00026f40
+		// 0x00045f20
 		CircularLinkedListType CircularLinkedList<CircularLinkedListType>::Pop( void )
 	{
 		CircularLinkedListType element;
@@ -993,8 +993,8 @@ namespace DataStructures
 
 	template <class CircularLinkedListType>
 
-		// 0x000448d0
-		// 0x00026730
+		// 0x00044e10
+		// 0x00026c70
 		void CircularLinkedList<CircularLinkedListType>::Clear( void )
 	{
 		if ( this->list_size == 0 )
@@ -1241,8 +1241,8 @@ namespace DataStructures
 	// Prefix
 	template <class LinkedListType>
 
-		// 0x000266a0
-		// 0x00044920
+		// 0x00026be0
+		// 0x00044e60
 		LinkedList<LinkedListType>& LinkedList<LinkedListType>::operator++()
 	{
 		if ( ( this->list_size != 0 ) && ( this->position->next != this->root ) )
@@ -1265,7 +1265,7 @@ namespace DataStructures
 	// Postfix
 	template <class LinkedListType>
 
-		// 0x00045a40
+		// 0x00045f80
 		LinkedList<LinkedListType>& LinkedList<LinkedListType>::operator++( int )
 	{
 		return this->operator++();

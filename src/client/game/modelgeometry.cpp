@@ -15,9 +15,69 @@ struct MaterialChunkHeader
 {
     DWORD type, length, version;
 };
+// Triangle of a geometry chunk, in the file's vertex order.
+struct ModelGeometryTriangle
+{
+    WORD vertex1, vertex2, material, vertex3;
+};
 
-// 0x000bc510
-DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
+// Lights the red, green and blue of a vertex colour; a zero light keeps the colour.
+// 0x000bab10
+void CalculateLitColor(BYTE* out, const BYTE* color, const CVector* normal, const CVector* light, float minimum, float maximum)
+{
+    if (light->x == 0.0f && light->y == 0.0f && light->z == 0.0f)
+    {
+        out[0] = color[0];
+        out[1] = color[1];
+        out[2] = color[2];
+        return;
+    }
+    float intensity = ModelVectorDot(normal, light) > 0.0f ? ModelVectorDot(normal, light) : 0.0f;
+    if (intensity > maximum)
+        intensity = maximum;
+    if (intensity < minimum)
+        intensity = minimum;
+    out[0] = (BYTE)(color[0] * intensity);
+    out[1] = (BYTE)(color[1] * intensity);
+    out[2] = (BYTE)(color[2] * intensity);
+}
+
+// 0x000bac10
+void CModelGeometry::CalculateNormals()
+{
+    for (DWORD i = 0; i != (DWORD)triangleCount; ++i)
+    {
+        CVector* first = &((CVector*)morph.vertices)[((ModelGeometryTriangle*)triangles)[i].vertex2];
+        CVector* second = &((CVector*)morph.vertices)[((ModelGeometryTriangle*)triangles)[i].vertex1];
+        CVector* third = &((CVector*)morph.vertices)[((ModelGeometryTriangle*)triangles)[i].vertex3];
+        CVector normal, edge1, edge2;
+        ModelVectorSubtract(&edge2, second, first);
+        ModelVectorSubtract(&edge1, third, first);
+        ModelVectorCross(&normal, &edge2, &edge1);
+        ModelVectorAdd(&((CVector*)morph.normals)[((ModelGeometryTriangle*)triangles)[i].vertex1], &((CVector*)morph.normals)[((ModelGeometryTriangle*)triangles)[i].vertex1], &normal);
+        ModelVectorAdd(&((CVector*)morph.normals)[((ModelGeometryTriangle*)triangles)[i].vertex2], &((CVector*)morph.normals)[((ModelGeometryTriangle*)triangles)[i].vertex2], &normal);
+        ModelVectorAdd(&((CVector*)morph.normals)[((ModelGeometryTriangle*)triangles)[i].vertex3], &((CVector*)morph.normals)[((ModelGeometryTriangle*)triangles)[i].vertex3], &normal);
+    }
+    for (DWORD i = 0; i != (DWORD)vertexCount; ++i)
+        ModelVectorNormalize(&((CVector*)morph.normals)[i], &((CVector*)morph.normals)[i]);
+}
+
+// 0x000bad20
+DWORD CModelGeometry::BuildNormals()
+{
+    if (!(flags & 0x10) && !morph.hasNormals && !morph.normals)
+    {
+        flags |= 0x10;
+        morph.hasNormals = 1;
+        morph.normals = calloc(vertexCount, sizeof(CVector));
+        CalculateNormals();
+        return 1;
+    }
+    return 0;
+}
+
+// 0x000bad70
+DWORD CModelGeometry::SetLitVertexColors(const BYTE* day, const BYTE* night, const CVector* dayLight, const CVector* nightLight, float minimum, float maximum)
 {
     modified = 1;
     flags = (WORD)((flags & 0xffdf) | 8);
@@ -37,19 +97,38 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
     nightColors = calloc(vertexCount, 4);
     for (DWORD i = 0; i != (DWORD)vertexCount; ++i)
     {
-        ((BYTE*)colors)[i * 4] = first[0];
-        ((BYTE*)colors)[i * 4 + 1] = first[1];
-        ((BYTE*)colors)[i * 4 + 2] = first[2];
-        ((BYTE*)colors)[i * 4 + 3] = first[3];
-        ((BYTE*)nightColors)[i * 4] = second[0];
-        ((BYTE*)nightColors)[i * 4 + 1] = second[1];
-        ((BYTE*)nightColors)[i * 4 + 2] = second[2];
-        ((BYTE*)nightColors)[i * 4 + 3] = second[3];
+        ((BYTE*)colors)[i * 4] = day[0];
+        ((BYTE*)colors)[i * 4 + 1] = day[1];
+        ((BYTE*)colors)[i * 4 + 2] = day[2];
+        ((BYTE*)colors)[i * 4 + 3] = day[3];
+        if (morph.hasNormals && dayLight)
+        {
+            CVector normal;
+            normal.x = ((CVector*)morph.normals)[i].x;
+            normal.y = ((CVector*)morph.normals)[i].y;
+            normal.z = ((CVector*)morph.normals)[i].z;
+            CalculateLitColor(&((BYTE*)colors)[i * 4], day, &normal, dayLight, minimum, maximum);
+        }
+    }
+    for (DWORD i = 0; i != (DWORD)vertexCount; ++i)
+    {
+        ((BYTE*)nightColors)[i * 4] = night[0];
+        ((BYTE*)nightColors)[i * 4 + 1] = night[1];
+        ((BYTE*)nightColors)[i * 4 + 2] = night[2];
+        ((BYTE*)nightColors)[i * 4 + 3] = night[3];
+        if (morph.hasNormals && nightLight)
+        {
+            CVector normal;
+            normal.x = ((CVector*)morph.normals)[i].x;
+            normal.y = ((CVector*)morph.normals)[i].y;
+            normal.z = ((CVector*)morph.normals)[i].z;
+            CalculateLitColor(&((BYTE*)nightColors)[i * 4], night, &normal, nightLight, minimum, maximum);
+        }
     }
     return 1;
 }
 
-// 0x000bc600
+// 0x000baf30
 CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
 {
     if (!input->length)
@@ -74,7 +153,7 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
     return chunk;
 }
 
-// 0x000bc710
+// 0x000bb040
 DWORD CModelGeometry::AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
 {
     if (!parent || !child)
@@ -85,7 +164,7 @@ DWORD CModelGeometry::AppendChunk(CModelFileChunk* parent, const CModelFileChunk
     return 1;
 }
 
-// 0x000bc760
+// 0x000bb090
 bool CModelGeometry::ReadSkin(CModelFileStream* input)
 {
     if (vertexCount <= 0)
@@ -112,7 +191,7 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     return true;
 }
 
-// 0x000bc900
+// 0x000bb230
 CModelFileChunk* CModelGeometry::BuildStructure()
 {
     CModelFileChunk* chunk = new CModelFileChunk;
@@ -159,7 +238,7 @@ CModelFileChunk* CModelGeometry::BuildStructure()
     return chunk;
 }
 
-// 0x000bca90
+// 0x000bb3c0
 bool CModelGeometry::RemoveExtension(DWORD type)
 {
     CModelFileChunk* replacement = new CModelFileChunk;
@@ -186,7 +265,7 @@ bool CModelGeometry::RemoveExtension(DWORD type)
     return true;
 }
 
-// 0x000bcbc0
+// 0x000bb4f0
 bool CModelGeometry::CopySecondaryColors(CModelGeometry* other)
 {
     if (!other->HasVertexColors())
@@ -207,7 +286,7 @@ bool CModelGeometry::CopySecondaryColors(CModelGeometry* other)
     return true;
 }
 
-// 0x000bcc40
+// 0x000bb570
 CModelFileChunk* CModelGeometry::BuildChunk()
 {
     CModelFileChunk* chunk = new CModelFileChunk;
@@ -236,7 +315,7 @@ CModelFileChunk* CModelGeometry::BuildChunk()
     return chunk;
 }
 
-// 0x000bce70
+// 0x000bb7a0
 bool CModelGeometry::ReadExtensions(CModelFileStream* input)
 {
     extension = ReadChunk(input);
@@ -316,7 +395,7 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
     }
 }
 
-// 0x000bd180
+// 0x000bbab0
 bool CModelGeometry::ReadMaterial(CModelFileStream* input)
 {
     CModelMaterialRecord* record = (CModelMaterialRecord*)calloc(1, 0xa4);
@@ -443,7 +522,7 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
     }
 }
 
-// 0x000bd5f0
+// 0x000bbf20
 bool CModelGeometry::ReadMaterials(CModelFileStream* input)
 {
     material = ReadChunk(input);
@@ -482,7 +561,7 @@ bool CModelGeometry::ReadMaterials(CModelFileStream* input)
     }
 }
 
-// 0x000bd700
+// 0x000bc030
 bool CModelGeometry::Read(CModelFileStream* input, WORD version)
 {
     flags = input->ReadWord();

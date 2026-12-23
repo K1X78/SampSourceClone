@@ -26,7 +26,7 @@ public:
 };
 #pragma pack(pop)
 typedef char CameraExtent[(sizeof(CCamera) == 8) ? 1 : -1];
-// 0x0009fda0 (header inline, emitted with game.cpp)
+// 0x0009ff60 (header inline, emitted with game.cpp)
 inline CCamera::CCamera()
 {
     m_pMatrix = (CMatrix*)0xb6f99c;

@@ -13,13 +13,13 @@ BOOL GameLoadObjectDff(const char* path, int model);
 void __stdcall GameSetModelField8(int model, WORD value);
 // 0x002ac9b8
 __declspec(selectany) int g_gameVersion;
-// 0x0011f414
+// 0x000ed304
 extern __declspec(selectany) const char g_rwMaterialCountText[] = "NumMaterials = %d";
-// 0x0011f3f0
+// 0x000ed2e0
 extern __declspec(selectany) const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
-// 0x0011f3cc
+// 0x000ed2bc
 extern __declspec(selectany) const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
-// 0x0015535c
+// 0x00117384
 CVector g_rwPreviewAxes[3] = {
     { 1.0f, 0.0f, 0.0f },
     { 0.0f, 1.0f, 0.0f },
@@ -29,7 +29,7 @@ CVector g_rwPreviewAxes[3] = {
 // Raw return ABI: stack cleanup POPs intentionally overwrite backend EAX.
 // GTA SA engine slot C97B24, entry+20; slot purpose remains unresolved.
 // Two raw words are passed, and the final popped second word is returned.
-// 0x000b0ff0
+// 0x000b13f0
 DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second)
 {
     // clang-format off
@@ -46,7 +46,7 @@ DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second)
 }
 
 // GTA SA virtual address: 0x007498E0 (fixed).
-// 0x000b1010
+// 0x000b1410
 int GameRwCountClumpAtomics(void* clump)
 {
     int result = 0;
@@ -64,7 +64,7 @@ int GameRwCountClumpAtomics(void* clump)
 
 // Native object tag must be1 before the raw +48 field is read.
 // B5E30 establishes this field as the atomic render callback; keep raw view.
-// 0x000b1030
+// 0x000b1430
 void* GameRwQueryAtomic48(const void* object)
 {
     const RpAtomic* atomic = (const RpAtomic*)object;
@@ -72,7 +72,7 @@ void* GameRwQueryAtomic48(const void* object)
 }
 
 // Return the address at +7C, not the pointer stored there; tag1 only.
-// 0x000b1050
+// 0x000b1450
 void* GameRwQueryAtomic7c(void* object)
 {
     RpAtomic* atomic = (RpAtomic*)object;
@@ -80,7 +80,7 @@ void* GameRwQueryAtomic7c(void* object)
 }
 
 // Clear the observed collision slot only; no destructor or release is native.
-// 0x000b1070
+// 0x000b1470
 void GameClearModelCollision(int model)
 {
     GtaModelInfo* info = (GtaModelInfo*)GameGetModelInfo(model);
@@ -89,7 +89,7 @@ void GameClearModelCollision(int model)
 }
 
 // GTA SA virtual address: 0x00749B70 (fixed).
-// 0x000b1090
+// 0x000b1490
 void* GameRwForAllAtomics(void* clump, GameRwObjectCallback callback, void* data)
 {
     void* result = 0;
@@ -111,7 +111,7 @@ void* GameRwForAllAtomics(void* clump, GameRwObjectCallback callback, void* data
 }
 
 // GTA SA virtual address: 0x007F1200; every non-USA version uses +0x40.
-// 0x000b10c0
+// 0x000b14c0
 void* GameRwForAllFrameObjects(void* frame, GameRwObjectCallback callback, void* data)
 {
     DWORD target = g_gameVersion == 1 ? 0x7f1200 : 0x7f1240;
@@ -133,7 +133,7 @@ void* GameRwForAllFrameObjects(void* frame, GameRwObjectCallback callback, void*
 }
 
 // GTA SA virtual address74C800. Return input word, not backend result.
-// 0x000b1100
+// 0x000b1500
 void* GameRwUnlockGeometry(void* geometry)
 {
     // clang-format off
@@ -147,7 +147,7 @@ void* GameRwUnlockGeometry(void* geometry)
 }
 
 // GTA SA virtual address74C7D0. Pass lock maskFFF, then return that word.
-// 0x000b1110
+// 0x000b1510
 DWORD GameRwLockGeometry(void* geometry)
 {
     // clang-format off
@@ -163,7 +163,7 @@ DWORD GameRwLockGeometry(void* geometry)
 }
 
 // Nullable raw +34 read; no full backend object layout is inferred.
-// 0x000b1130
+// 0x000b1530
 void* __stdcall GameRwGetRasterTexture(const void* object)
 {
     void* result = 0;
@@ -184,7 +184,7 @@ void* __stdcall GameRwGetRasterTexture(const void* object)
     return 0;
 }
 
-// 0x000b1170
+// 0x000b1570
 void __stdcall GameRwReplaceRasterTexture(void* object, void* replacement)
 {
     IUnknown* previous = 0;
@@ -215,7 +215,7 @@ void __stdcall GameRwReplaceRasterTexture(void* object, void* replacement)
     }
 }
 
-// 0x000b11c0
+// 0x000b15c0
 void* GameRwDumpAtomicMaterials(void* object, void* data)
 {
     RpAtomic* atomic = (RpAtomic*)object;
@@ -246,7 +246,7 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
     return object;
 }
 
-// 0x000b1260
+// 0x000b1660
 void* __stdcall GameRwDumpObjectFrameMaterials(void* object)
 {
     void* frame = ((RwObject*)object)->parent;
@@ -255,13 +255,13 @@ void* __stdcall GameRwDumpObjectFrameMaterials(void* object)
     return frame;
 }
 
-// 0x000b1280
+// 0x000b1680
 void* GameRwKeepType1Object(void* object, void* data)
 {
     return ((RwObject*)object)->type == RW_OBJECT_ATOMIC ? object : 0;
 }
 
-// 0x000b12a0
+// 0x000b16a0
 void* __stdcall GameRwEnumerateObjectFrameType1(void* object)
 {
     void* frame = ((RwObject*)object)->parent;
@@ -270,7 +270,7 @@ void* __stdcall GameRwEnumerateObjectFrameType1(void* object)
     return GameRwForAllFrameObjects(frame, GameRwKeepType1Object, 0);
 }
 
-// 0x000b12d0
+// 0x000b16d0
 void* GameRwCreateRaster(int width, int height, int depth, int flags)
 {
     void* result = 0;
@@ -293,7 +293,7 @@ void* GameRwCreateRaster(int width, int height, int depth, int flags)
     return result;
 }
 
-// 0x000b1320
+// 0x000b1720
 void* GameRwCreateTexture(void* raster)
 {
     void* result = 0;
@@ -311,7 +311,7 @@ void* GameRwCreateTexture(void* raster)
 }
 
 // GTA SA virtual address: 0x007F3820; every non-USA version uses +0x40.
-// 0x000b1360
+// 0x000b1760
 void GameRwDestroyTexture(void* texture)
 {
     DWORD target = g_gameVersion == 1 ? 0x7f3820 : 0x7f3860;
@@ -325,7 +325,7 @@ void GameRwDestroyTexture(void* texture)
     // clang-format on
 }
 
-// 0x000b1390
+// 0x000b1790
 void* GameRwCreateFrame()
 {
     void* result = 0;
@@ -341,7 +341,7 @@ void* GameRwCreateFrame()
 }
 
 // GTA SA virtual address: 0x007F05A0; every non-USA version uses +0x40.
-// 0x000b13d0
+// 0x000b17d0
 void GameRwDestroyFrame(void* frame)
 {
     DWORD target = g_gameVersion == 1 ? 0x7f05a0 : 0x7f05e0;
@@ -356,7 +356,7 @@ void GameRwDestroyFrame(void* frame)
 }
 
 // GTA SA virtual address: 0x00749DC0; every non-USA version uses +0x50.
-// 0x000b1400
+// 0x000b1800
 void GameRwDestroyAtomic(void* atomic)
 {
     DWORD target = g_gameVersion == 1 ? 0x749dc0 : 0x749e10;
@@ -370,7 +370,7 @@ void GameRwDestroyAtomic(void* atomic)
     // clang-format on
 }
 
-// 0x000b1430
+// 0x000b1830
 void* GameRwCreateCamera()
 {
     void* result = 0;
@@ -386,7 +386,7 @@ void* GameRwCreateCamera()
 }
 
 // GTA SA virtual address: 0x007FB020; every non-USA version uses +0x40.
-// 0x000b1470
+// 0x000b1870
 void GameRwDestroyRaster(void* raster)
 {
     DWORD target = g_gameVersion == 1 ? 0x7fb020 : 0x7fb060;
@@ -402,7 +402,7 @@ void GameRwDestroyRaster(void* raster)
 
 // Preserves raw EAX from the fixed GTA backend; argument meaning unresolved.
 // GTA SA virtual address: 0x00705B60.
-// 0x000b14a0
+// 0x000b18a0
 DWORD GameCall705B60(DWORD argument)
 {
     // the result stays in eax
@@ -414,7 +414,7 @@ DWORD GameCall705B60(DWORD argument)
 
 // Each entry snapshots GTA world slot C17038 once, and tests only that world.
 // GTA SA virtual backend: 0x00750F20; non-USA fallback +0x50.
-// 0x000b14b0
+// 0x000b18b0
 void GameRwWorldAddCamera(void* camera)
 {
     void* world = *(void**)0xc17038;
@@ -435,7 +435,7 @@ void GameRwWorldAddCamera(void* camera)
 }
 
 // GTA SA virtual address: 0x007EE340; every non-USA version uses +0x40.
-// 0x000b14f0
+// 0x000b18f0
 void GameRwClearCamera(void* camera, const void* color, DWORD flags)
 {
     DWORD target = g_gameVersion == 1 ? 0x7ee340 : 0x7ee380;
@@ -454,7 +454,7 @@ void GameRwClearCamera(void* camera, const void* color, DWORD flags)
 }
 
 // GTA SA virtual address: 0x007EE190; every non-USA version uses +0x40.
-// 0x000b1520
+// 0x000b1920
 void GameRwBeginCameraUpdate(void* camera)
 {
     DWORD target = g_gameVersion == 1 ? 0x7ee190 : 0x7ee1d0;
@@ -469,7 +469,7 @@ void GameRwBeginCameraUpdate(void* camera)
 }
 
 // GTA SA virtual address: 0x007EE180; every non-USA version uses +0x40.
-// 0x000b1550
+// 0x000b1950
 void GameRwEndCameraUpdate(void* camera)
 {
     DWORD target = g_gameVersion == 1 ? 0x7ee180 : 0x7ee1c0;
@@ -483,7 +483,7 @@ void GameRwEndCameraUpdate(void* camera)
     // clang-format on
 }
 
-// 0x000b1580
+// 0x000b1980
 void GameRwSetObjectFrame(void* object, void* frame)
 {
     DWORD target = g_gameVersion == 1 ? 0x804ef0 : 0x804f30;
@@ -499,7 +499,7 @@ void GameRwSetObjectFrame(void* object, void* frame)
     // clang-format on
 }
 
-// 0x000b15b0
+// 0x000b19b0
 void GameRwSetCameraRasters(void* camera, void* color, void* depth)
 {
     // clang-format off
@@ -514,7 +514,7 @@ void GameRwSetCameraRasters(void* camera, void* color, void* depth)
 }
 
 // GTA SA virtual address: 0x00749B20; every non-USA version uses +0x50.
-// 0x000b15d0
+// 0x000b19d0
 void GameRwRenderClump(void* clump)
 {
     DWORD target = g_gameVersion == 1 ? 0x749b20 : 0x749b70;
@@ -529,7 +529,7 @@ void GameRwRenderClump(void* clump)
 }
 
 // GTA SA virtual backend: 0x00751300 (fixed for every version).
-// 0x000b1600
+// 0x000b1a00
 void GameRwWorldAddClump(void* clump)
 {
     void* world = *(void**)0xc17038;
@@ -549,7 +549,7 @@ void GameRwWorldAddClump(void* clump)
 }
 
 // GTA SA virtual backend: 0x00751460 (fixed for every version).
-// 0x000b1630
+// 0x000b1a30
 void GameRwWorldRemoveClump(void* clump)
 {
     void* world = *(void**)0xc17038;
@@ -569,7 +569,7 @@ void GameRwWorldRemoveClump(void* clump)
 }
 
 // GTA SA virtual backend: 0x0074F570 (fixed for every version).
-// 0x000b1660
+// 0x000b1a60
 void GameRwWorldRender()
 {
     void* world = *(void**)0xc17038;
@@ -586,7 +586,7 @@ void GameRwWorldRender()
     }
 }
 
-// 0x000b1680
+// 0x000b1a80
 void GameRwSetClipDistances(void* camera, float farClip, float nearClip)
 {
     DWORD farAddress, nearAddress;
@@ -618,7 +618,7 @@ void GameRwSetClipDistances(void* camera, float farClip, float nearClip)
     // clang-format on
 }
 
-// 0x000b16d0
+// 0x000b1ad0
 void GameRwSetViewWindow(void* camera, const float* window)
 {
     DWORD target = g_gameVersion == 1 ? 0x7ee410 : 0x7ee450;
@@ -634,7 +634,7 @@ void GameRwSetViewWindow(void* camera, const float* window)
     // clang-format on
 }
 
-// 0x000b1700
+// 0x000b1b00
 void* GameRwCreateLight(int lightType)
 {
     void* result = 0;
@@ -652,7 +652,7 @@ void* GameRwCreateLight(int lightType)
 }
 
 // GTA SA virtual address: 0x0074A4F0; every non-USA version uses +0x50.
-// 0x000b1740
+// 0x000b1b40
 void GameRwAddClumpLight(void* clump, void* light)
 {
     DWORD target = g_gameVersion == 1 ? 0x74a4f0 : 0x74a540;
@@ -671,7 +671,7 @@ void GameRwAddClumpLight(void* clump, void* light)
     // clang-format on
 }
 
-// 0x000b1770
+// 0x000b1b70
 void GameRwSetLightColor(void* light, const float* rgba)
 {
     DWORD target = g_gameVersion == 1 ? 0x751a90 : 0x751ae0;
@@ -688,7 +688,7 @@ void GameRwSetLightColor(void* light, const float* rgba)
 }
 
 // GTA SA virtual address: 0x00751A70 (fixed).
-// 0x000b17a0
+// 0x000b1ba0
 void GameRwSetLightRadius(void* light, float radius)
 {
     DWORD target = 0x751a70;
@@ -705,7 +705,7 @@ void GameRwSetLightRadius(void* light, float radius)
 }
 
 // GTA SA virtual backend: 0x00751910; non-USA fallback +0x50.
-// 0x000b17c0
+// 0x000b1bc0
 void GameRwWorldAddLight(void* light)
 {
     void* world = *(void**)0xc17038;
@@ -726,7 +726,7 @@ void GameRwWorldAddLight(void* light)
 }
 
 // GTA SA virtual backend: 0x00751960; non-USA fallback +0x50.
-// 0x000b1800
+// 0x000b1c00
 void GameRwWorldRemoveLight(void* light)
 {
     void* world = *(void**)0xc17038;
@@ -747,7 +747,7 @@ void GameRwWorldRemoveLight(void* light)
 }
 
 // GTA SA virtual address: 0x007328C0, static visibility camera setter.
-// 0x000b1840
+// 0x000b1c40
 void GameRwSetVisibilityCamera(void* camera)
 {
     // clang-format off
@@ -761,7 +761,7 @@ void GameRwSetVisibilityCamera(void* camera)
 }
 
 // GTA SA virtual address: 0x00749F70, fixed even for non-USA version values.
-// 0x000b1850
+// 0x000b1c50
 void* GameRwCloneClump(void* clump)
 {
     void* result = 0;
@@ -780,7 +780,7 @@ void* GameRwCloneClump(void* clump)
 }
 
 // GTA SA virtual address: 0x0074A310; every non-USA version uses +0x50.
-// 0x000b1880
+// 0x000b1c80
 BOOL GameRwDestroyClump(void* clump)
 {
     int result = 0;
@@ -797,7 +797,7 @@ BOOL GameRwDestroyClump(void* clump)
     return result;
 }
 
-// 0x000b18c0
+// 0x000b1cc0
 void GameRwSetProjection(void* camera, int projection)
 {
     DWORD target = g_gameVersion == 1 ? 0x7ee3a0 : 0x7ee3e0;
@@ -813,7 +813,7 @@ void GameRwSetProjection(void* camera, int projection)
     // clang-format on
 }
 
-// 0x000b18f0
+// 0x000b1cf0
 void GameRwTranslateFrame(void* frame, const CVector* position, int combine)
 {
     DWORD target = g_gameVersion == 1 ? 0x7f0e30 : 0x7f0e70;
@@ -831,7 +831,7 @@ void GameRwTranslateFrame(void* frame, const CVector* position, int combine)
     // clang-format on
 }
 
-// 0x000b1920
+// 0x000b1d20
 void GameRwRotateFrame(void* frame, int axis, float angle)
 {
     const CVector* direction = g_rwPreviewAxes + axis;
@@ -852,7 +852,7 @@ void GameRwRotateFrame(void* frame, int axis, float angle)
     // clang-format on
 }
 
-// 0x000b1970
+// 0x000b1d70
 void* GameRwGetObjectFrame(const void* object)
 {
     if (!object)
@@ -862,7 +862,7 @@ void* GameRwGetObjectFrame(const void* object)
 
 // GTA SA virtual addresses: hierarchy lookup734A40, matrix update7C51D0.
 // No additional null hierarchy guard is native.
-// 0x000b1980
+// 0x000b1d80
 void GameRwUpdateClumpHierarchy(void* clump)
 {
     // clang-format off
@@ -880,7 +880,7 @@ void GameRwUpdateClumpHierarchy(void* clump)
 }
 
 // GTA SA virtual address: 0x004D34F0; full native on-screen word is forwarded.
-// 0x000b19a0
+// 0x000b1da0
 void GameRwUpdateClumpAnimations(void* clump, float timeStep, DWORD onScreen)
 {
     // clang-format off
@@ -897,7 +897,7 @@ void GameRwUpdateClumpAnimations(void* clump, float timeStep, DWORD onScreen)
     // clang-format on
 }
 
-// 0x000b19c0
+// 0x000b1dc0
 void* GameRwStreamOpen(int kind, int access, const void* data)
 {
     void* result = 0;
@@ -918,7 +918,7 @@ void* GameRwStreamOpen(int kind, int access, const void* data)
     return result;
 }
 
-// 0x000b1a00
+// 0x000b1e00
 BOOL GameRwStreamClose(void* stream, void* data)
 {
     BOOL result = 0;
@@ -937,7 +937,7 @@ BOOL GameRwStreamClose(void* stream, void* data)
     return result;
 }
 
-// 0x000b1a40
+// 0x000b1e40
 DWORD GameReadStream(void* stream, void* buffer, DWORD bytes)
 {
     DWORD result = 0;
@@ -958,7 +958,7 @@ DWORD GameReadStream(void* stream, void* buffer, DWORD bytes)
     return result;
 }
 
-// 0x000b1a80
+// 0x000b1e80
 BOOL GameRwFindChunk(void* stream, DWORD kind, DWORD* bytes, DWORD* version)
 {
     BOOL result = 0;
@@ -981,7 +981,7 @@ BOOL GameRwFindChunk(void* stream, DWORD kind, DWORD* bytes, DWORD* version)
     return result;
 }
 
-// 0x000b1ad0
+// 0x000b1ed0
 void* GameRwReadClump(void* stream)
 {
     void* result = 0;
@@ -998,7 +998,7 @@ void* GameRwReadClump(void* stream)
     return result;
 }
 
-// 0x000b1b10
+// 0x000b1f10
 void* GameLoadPedDff(const char* path)
 {
     void* stream = GameRwStreamOpen(2, 1, path);
@@ -1022,7 +1022,7 @@ void* GameLoadPedDff(const char* path)
     return 0;
 }
 
-// 0x000b1ba0
+// 0x000b1fa0
 DWORD GameLoadAtomicStream(void* stream, int model)
 {
     // GTA SA virtual address; zero-extends AL.
@@ -1038,7 +1038,7 @@ DWORD GameLoadAtomicStream(void* stream, int model)
     return result;
 }
 
-// 0x000b1bc0
+// 0x000b1fc0
 BOOL GameLoadObjectDff(const char* path, int model)
 {
     void* stream = GameRwStreamOpen(2, 1, path);
@@ -1063,7 +1063,7 @@ BOOL GameLoadObjectDff(const char* path, int model)
 
 // Native preserves the first model-info pointer across the second lookup made
 // by the TXD-index helper. Backend call is ECX, no added failure cleanup.
-// 0x000b1c40
+// 0x000b2040
 BOOL GameCleanupModelAndTxd(int model)
 {
     void* info = GameGetModelInfo(model);
@@ -1086,7 +1086,7 @@ BOOL GameCleanupModelAndTxd(int model)
 }
 
 // GTA SA virtual addresses: USA734820, all other version values734880 (+60).
-// 0x000b1ca0
+// 0x000b20a0
 void* GameRwGetFirstAtomic(void* clump)
 {
     void* result = 0;
@@ -1104,7 +1104,7 @@ void* GameRwGetFirstAtomic(void* clump)
 }
 
 // GTA SA virtual addresses: USA7C7550, fallback7C7590. Exactly one argument.
-// 0x000b1ce0
+// 0x000b20e0
 void* GameRwGetGeometrySkin(void* geometry)
 {
     void* result = 0;
@@ -1121,7 +1121,7 @@ void* GameRwGetGeometrySkin(void* geometry)
     return result;
 }
 
-// 0x000b1d20
+// 0x000b2120
 void* GameRwGetClumpSkin(void* clump)
 {
     void* atomic = GameRwGetFirstAtomic(clump);
@@ -1129,7 +1129,7 @@ void* GameRwGetClumpSkin(void* clump)
 }
 
 // GTA SA virtual address: 0x00734B10, exactly one clump argument.
-// 0x000b1d40
+// 0x000b2140
 void* GameRwGetClumpAnimHierarchy(void* clump)
 {
     void* result = 0;
@@ -1143,7 +1143,7 @@ void* GameRwGetClumpAnimHierarchy(void* clump)
 }
 
 // GTA SA virtual address: 0x004D60E0, exactly one hierarchy argument.
-// 0x000b1d70
+// 0x000b2170
 void* GameRwCreateHierarchyAnimation(void* hierarchy)
 {
     void* result = 0;
@@ -1157,14 +1157,14 @@ void* GameRwCreateHierarchyAnimation(void* hierarchy)
 
 // GTA SA virtual addresses: backend74BDD0/+50; initialization flag C97B20.
 // Callback addresses are opaque GTA code pointers; no invented callable types.
-// 0x000b1d90
+// 0x000b2190
 // Not called.
 int GameRwUnused0b1d90()
 {
     return 0;
 }
 
-// 0x000b1da0
+// 0x000b21a0
 int GameRwRegisterClumpPlugin(DWORD pluginId)
 {
     int result = 0;
@@ -1193,7 +1193,7 @@ int GameRwRegisterClumpPlugin(DWORD pluginId)
 
 // GTA SA virtual addresses: backend74BE70/+50, callbacks41B2F0/41B300.
 // Native forces the flag back to1, not to its previous value, even on failure.
-// 0x000b1e00
+// 0x000b2200
 int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
 {
     int result = 0;
@@ -1219,7 +1219,7 @@ int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
 }
 
 // GTA SA virtual addresses: USA7F3560, fallback7F35A0; fixed enable argument1.
-// 0x000b1e60
+// 0x000b2260
 void GameRwEnableAutoMipmapping()
 {
     DWORD target = g_gameVersion == 1 ? 0x7f3560 : 0x7f35a0;
@@ -1233,7 +1233,7 @@ void GameRwEnableAutoMipmapping()
     // clang-format on
 }
 
-// 0x000b1e90
+// 0x000b2290
 void* GameRwGetClumpWord8Minus64(void* clump, int index)
 {
     int count = GameRwCountClumpAtomics(clump);

@@ -22,7 +22,7 @@ struct PedAccessoryState
     DWORD materialColor1, materialColor2;
 };
 typedef char PedAccessoryExtent[(sizeof(PedAccessoryState) == 52) ? 1 : -1];
-// samp.dll vtable RVA: 0x0011f24c
+// samp.dll vtable RVA: 0x000ed140
 class CPed : public CEntity
 {
 public:
@@ -112,9 +112,9 @@ public:
     BOOL IsOnScreen();
     void* GetContactEntity();
     void* GetContactVehicle();
-    // 0x000141e0
+    // 0x00014340
     void SetCameraMode(BYTE mode) { AimStuff::SetPlayerCameraMode(mode, m_nPlayerNumber); }
-    // 0x00014200
+    // 0x00014360
     void SetCameraExtZoomAndAspectRatio(float zoom, float aspect) { AimStuff::SetPlayerCamera(m_nPlayerNumber, zoom, aspect); }
     BYTE GetCameraMode()
     {
@@ -128,7 +128,7 @@ public:
     PedAccessoryState m_accessoryInfo[10];
     void* m_accessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
-    // 0x00013570
+    // 0x00013670
     void* GetGtaActor() { return m_pGamePed; }
     GtaPed* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
@@ -212,14 +212,14 @@ public:
     void SetFightingStyle(int style);
     void ResetDamageEntity();
     // samp.dll inlines it, and keeps the body its first unit emits
-    // 0x00013580
+    // 0x00013680
     void* GetAccessory(int index)
     {
         if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
             return 0;
         return m_accessoryObjects[index];
     }
-    // 0x000715d0
+    // 0x00071b30
     PedAccessoryState* GetAccessoryInfo(int index)
     {
         if (index < 0 || index >= 10 || !m_accessoryOccupied[index])

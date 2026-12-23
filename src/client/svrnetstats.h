@@ -5,7 +5,7 @@ struct IDirect3DDevice9;
 class CSrvNetStats
 {
 public:
-    // Only set by the constructor: 0.3.DL doesn't draw these statistics.
+    // Only set by the constructor: 0.3.7-R5 doesn't draw these statistics.
     DWORD bytesReceived, bytesSent;
     DWORD updateTime;
     DWORD receiveRate, sendRate;

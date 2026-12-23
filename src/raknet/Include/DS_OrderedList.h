@@ -26,9 +26,9 @@
 namespace DataStructures
 {
 	template <class key_type, class data_type>
-	// 0x00020690
-	// 0x000208c0
-	// 0x00020890
+	// 0x00020bd0
+	// 0x00020e00
+	// 0x00020dd0
 	int defaultOrderedListComparison(const key_type &a, const data_type &b)
 	{
 		if (a<b) return -1; if (a==b) return 0; return 1;
@@ -39,7 +39,7 @@ namespace DataStructures
 	class RAK_DLL_EXPORT OrderedList
 	{
 	public:
-		// 0x00021590
+		// 0x00021ad0
 		static void IMPLEMENT_DEFAULT_COMPARISON(void) {DataStructures::defaultOrderedListComparison<key_type, data_type>(key_type(),data_type());}
 
 		OrderedList();
@@ -68,62 +68,62 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x0003abf0
-	// 0x000457d0
-	// 0x000458a0
-	// 0x00046c90
-	// 0x00053860
-	// 0x00054440
-	// 0x000201b0
-	// 0x00020790
-	// 0x000216c0
-	// 0x00021710
-	// 0x00022560
-	// 0x00022700
-	// 0x00026a70
-	// 0x00027b60
-	// 0x00028240
-	// 0x0002cf20
-	// 0x0002ee50
-	// 0x0002ee70
-	// 0x0002f050
-	// 0x000469a0
-	// 0x0004a8c0
-	// 0x0004aa10
-	// 0x0004ab50
-	// 0x0004acb0
-	// 0x0004f6d0
-	// 0x000548d0
+	// 0x0003b130
+	// 0x00045d10
+	// 0x00045de0
+	// 0x000471d0
+	// 0x00053da0
+	// 0x00054980
+	// 0x000206f0
+	// 0x00020cd0
+	// 0x00021c00
+	// 0x00021c50
+	// 0x00022aa0
+	// 0x00022c40
+	// 0x00026fb0
+	// 0x000280a0
+	// 0x00028780
+	// 0x0002d460
+	// 0x0002f390
+	// 0x0002f3b0
+	// 0x0002f590
+	// 0x00046ee0
+	// 0x0004ae00
+	// 0x0004af50
+	// 0x0004b090
+	// 0x0004b1f0
+	// 0x0004fc10
+	// 0x00054e10
 	OrderedList<key_type, data_type, comparison_function>::OrderedList()
 	{
 	}
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x0003c740
+	// 0x0003cc80
 
-	// 0x000469b0
-	// 0x00046c30
+	// 0x00046ef0
+	// 0x00047170
 
-	// 0x00047ac0
+	// 0x00048000
 
-	// 0x00053bb0
+	// 0x000540f0
 
-	// 0x00054740
-	// 0x00050050
-	// 0x0004b2d0
-	// 0x0004b250
-	// 0x0004b1d0
-	// 0x0004b150
-	// 0x0002f590
-	// 0x0002d2c0
-	// 0x00028be0
-	// 0x00022aa0
-	// 0x00022580
-	// 0x00022470
-	// 0x00022230
-	// 0x000221d0
-	// 0x00020480
+	// 0x00054c80
+	// 0x00050590
+	// 0x0004b810
+	// 0x0004b790
+	// 0x0004b710
+	// 0x0004b690
+	// 0x0002fad0
+	// 0x0002d800
+	// 0x00029120
+	// 0x00022fe0
+	// 0x00022ac0
+	// 0x000229b0
+	// 0x00022770
+	// 0x00022710
+	// 0x000209c0
 	OrderedList<key_type, data_type, comparison_function>::~OrderedList()
 	{
 		Clear();
@@ -145,11 +145,11 @@ namespace DataStructures
 	}
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
-	// 0x00022280
-	// 0x0004b2a0
-	// 0x0004b220
-	// 0x0004b1a0
-	// 0x00021610
+	// 0x000227c0
+	// 0x0004b7e0
+	// 0x0004b760
+	// 0x0004b6e0
+	// 0x00021b50
 	bool OrderedList<key_type, data_type, comparison_function>::HasData(const key_type &key) const
 	{
 		bool objectExists;
@@ -171,29 +171,29 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x0003ac00
-	// 0x000458b0
+	// 0x0003b140
+	// 0x00045df0
 
 
 
-	// 0x00045a60
+	// 0x00045fa0
 
-	// 0x00053870
-	// 0x0002f060
-	// 0x000444e0
-	// 0x00054450
-	// 0x0004e760
-	// 0x0004acc0
-	// 0x0004ab60
-	// 0x0004aa20
-	// 0x0004a8d0
-	// 0x0002cf30
-	// 0x00028320
-	// 0x000218c0
-	// 0x00021800
-	// 0x00021720
-	// 0x000207a0
-	// 0x000201c0
+	// 0x00053db0
+	// 0x0002f5a0
+	// 0x00044a20
+	// 0x00054990
+	// 0x0004eca0
+	// 0x0004b200
+	// 0x0004b0a0
+	// 0x0004af60
+	// 0x0004ae10
+	// 0x0002d470
+	// 0x00028860
+	// 0x00021e00
+	// 0x00021d40
+	// 0x00021c60
+	// 0x00020ce0
+	// 0x00020700
 	unsigned OrderedList<key_type, data_type, comparison_function>::GetIndexFromKey(const key_type &key, bool *objectExists) const
 	{
 		int index, upperBound, lowerBound;
@@ -242,28 +242,28 @@ namespace DataStructures
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
 
-	// 0x000457e0
+	// 0x00045d20
 
-	// 0x00045940
+	// 0x00045e80
 
-	// 0x00046ca0
+	// 0x000471e0
 
-	// 0x00053c00
-	// 0x0003c790
-	// 0x0002f5e0
-	// 0x0002d310
-	// 0x000544f0
-	// 0x0004f150
-	// 0x0004ad60
-	// 0x0004ac00
-	// 0x0004aac0
-	// 0x0004a970
-	// 0x00028c30
-	// 0x00022660
-	// 0x000225d0
-	// 0x000222a0
-	// 0x00021630
-	// 0x00020260
+	// 0x00054140
+	// 0x0003ccd0
+	// 0x0002fb20
+	// 0x0002d850
+	// 0x00054a30
+	// 0x0004f690
+	// 0x0004b2a0
+	// 0x0004b140
+	// 0x0004b000
+	// 0x0004aeb0
+	// 0x00029170
+	// 0x00022ba0
+	// 0x00022b10
+	// 0x000227e0
+	// 0x00021b70
+	// 0x000207a0
 	unsigned OrderedList<key_type, data_type, comparison_function>::Insert(const key_type &key, const data_type &data)
 	{
 		bool objectExists;
@@ -288,10 +288,10 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x0003c820
-	// 0x0004b320
-	// 0x0004af40
-	// 0x00022300
+	// 0x0003cd60
+	// 0x0004b860
+	// 0x0004b480
+	// 0x00022840
 	unsigned OrderedList<key_type, data_type, comparison_function>::Remove(const key_type &key)
 	{
 		bool objectExists;
@@ -309,15 +309,15 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x00046c80 thunk to 0x00045bf0
-	// 0x00046d00 thunk to 0x00045e50
-	// 0x0004b2c0 thunk to 0x0004ae90
-	// 0x0004b240 thunk to 0x0004ae50
-	// 0x0004b1c0 thunk to 0x0004ae00
-	// 0x0002d390 thunk to 0x0002d1c0
-	// 0x000226f0 thunk to 0x00021ed0
-	// 0x00022650 thunk to 0x00021c70
-	// 0x00022220 thunk to 0x000216d0
+	// 0x000471c0 thunk to 0x00046130
+	// 0x00047240 thunk to 0x00046390
+	// 0x0004b800 thunk to 0x0004b3d0
+	// 0x0004b780 thunk to 0x0004b390
+	// 0x0004b700 thunk to 0x0004b340
+	// 0x0002d8d0 thunk to 0x0002d700
+	// 0x00022c30 thunk to 0x00022410
+	// 0x00022b90 thunk to 0x000221b0
+	// 0x00022760 thunk to 0x00021c10
 	void OrderedList<key_type, data_type, comparison_function>::RemoveAtIndex(const unsigned index)
 	{
 		orderedList.RemoveAtIndex(index);
@@ -325,7 +325,7 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-		// 0x00046d10
+		// 0x00047250
 		void OrderedList<key_type, data_type, comparison_function>::InsertAtIndex(const data_type &data, const unsigned index)
 	{
 		orderedList.Insert(data, index);
@@ -333,7 +333,7 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-		// 0x00046d20
+		// 0x00047260
 		void OrderedList<key_type, data_type, comparison_function>::InsertAtEnd(const data_type &data)
 	{
 		orderedList.Insert(data);
@@ -341,7 +341,7 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-		// 0x00045af0
+		// 0x00046030
 		void OrderedList<key_type, data_type, comparison_function>::Del(const unsigned num)
 	{
 		orderedList.Del(num);
@@ -349,27 +349,27 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x00046d30
+	// 0x00047270
 
-	// 0x0003acb0
-	// 0x000459b0
-	// 0x00045a50
-	// 0x00053920
-	// 0x00054590
-	// 0x0004f960
-	// 0x0004ae40
-	// 0x0004adf0
-	// 0x0004add0
-	// 0x0004ac90
-	// 0x0002f100
-	// 0x0002cfe0
-	// 0x000283b0
-	// 0x00022570
-	// 0x00021980
-	// 0x000217f0
-	// 0x000217b0
-	// 0x000216b0
-	// 0x00020300
+	// 0x0003b1f0
+	// 0x00045ef0
+	// 0x00045f90
+	// 0x00053e60
+	// 0x00054ad0
+	// 0x0004fea0
+	// 0x0004b380
+	// 0x0004b330
+	// 0x0004b310
+	// 0x0004b1d0
+	// 0x0002f640
+	// 0x0002d520
+	// 0x000288f0
+	// 0x00022ab0
+	// 0x00021ec0
+	// 0x00021d30
+	// 0x00021cf0
+	// 0x00021bf0
+	// 0x00020840
 	void OrderedList<key_type, data_type, comparison_function>::Clear(void)
 	{
 		orderedList.Clear();
@@ -377,38 +377,38 @@ namespace DataStructures
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
 
-	// 0x0003aca0
-	// 0x00043cd0
-	// 0x000459a0
-	// 0x00045840
+	// 0x0003b1e0
+	// 0x00044210
+	// 0x00045ee0
+	// 0x00045d80
 
 
-	// 0x00053900
-	// 0x00054570
-	// 0x0002f0f0
-	// 0x0002cfd0
-	// 0x00028250
-	// 0x00021960
-	// 0x000218a0
-	// 0x000202e0
+	// 0x00053e40
+	// 0x00054ab0
+	// 0x0002f630
+	// 0x0002d510
+	// 0x00028790
+	// 0x00021ea0
+	// 0x00021de0
+	// 0x00020820
 	data_type& OrderedList<key_type, data_type, comparison_function>::operator[]( const unsigned int position ) const
 	{
 		return orderedList[position];
 	}
 
 	template <class key_type, class data_type, int (*comparison_function)(const key_type&, const data_type&)>
-	// 0x00043ce0
-	// 0x00045850
-	// 0x000459c0
+	// 0x00044220
+	// 0x00045d90
+	// 0x00045f00
 
-	// 0x00053910
-	// 0x00054580
-	// 0x0002f110
-	// 0x0002cff0
-	// 0x00028260
-	// 0x00021970
-	// 0x000218b0
-	// 0x000202f0
+	// 0x00053e50
+	// 0x00054ac0
+	// 0x0002f650
+	// 0x0002d530
+	// 0x000287a0
+	// 0x00021eb0
+	// 0x00021df0
+	// 0x00020830
 	unsigned OrderedList<key_type, data_type, comparison_function>::Size(void) const
 	{
 		return orderedList.Size();

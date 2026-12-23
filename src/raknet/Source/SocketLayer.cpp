@@ -87,7 +87,7 @@ static const unsigned char datagramEncryptionTable[256] =
 
 #ifdef SAMP_RAKNET_CLIENT
 // samp.dll encodes every outgoing datagram into this buffer
-// 0x00157a50 (0x8000 bytes)
+// 0x00119a38 (0x8000 bytes)
 __declspec(selectany) unsigned char datagramBuffer[0x8000];
 
 // DatagramEncoder.cpp
@@ -198,7 +198,7 @@ extern void ProcessPortUnreachable( const unsigned int binaryAddress, const unsi
 #endif
 
 
-// 0x000532e0
+// 0x00053820
 SocketLayer::SocketLayer()
 {
 	if ( socketLayerStarted == false )
@@ -239,7 +239,7 @@ SocketLayer::~SocketLayer()
 }
 
 // for samp compatibility
-// 0x0001f1d0
+// 0x0001f710
 
 void SocketLayer::SetDatagramPort( unsigned short port )
 {
@@ -266,7 +266,7 @@ bool SocketLayer::IsServerDatagramMode() const
 }
 #endif
 
-// 0x00053330
+// 0x00053870
 SOCKET SocketLayer::Connect( SOCKET writeSocket, unsigned int binaryAddress, unsigned short port )
 {
 	assert( writeSocket != INVALID_SOCKET );
@@ -298,7 +298,7 @@ SOCKET SocketLayer::Connect( SOCKET writeSocket, unsigned int binaryAddress, uns
 #pragma warning( disable : 4100 ) // warning C4100: <variable name> : unreferenced formal parameter
 #endif
 
-// 0x00053370
+// 0x000538b0
 SOCKET SocketLayer::CreateBoundSocket( unsigned short port, bool blockingSocket, const char *forceHostAddress )
 {
 	SOCKET listenSocket;
@@ -456,7 +456,7 @@ SOCKET SocketLayer::CreateBoundSocket( unsigned short port, bool blockingSocket,
 
 #if !defined(_COMPATIBILITY_1) && !defined(_COMPATIBILITY_2)
 
-// 0x00053480
+// 0x000539c0
 const char* SocketLayer::DomainNameToIP( const char *domainName )
 {
 	struct hostent * phe = gethostbyname( domainName );
@@ -538,7 +538,7 @@ bool SocketLayer::AssociateSocketWithCompletionPortAndRead( SOCKET readSocket, u
 }
 
 
-// 0x000534c0
+// 0x00053a00
 int SocketLayer::RecvFrom( const SOCKET s, RakPeer *rakPeer, int *errorCode )
 {
 	int len;
@@ -670,7 +670,7 @@ int SocketLayer::RecvFrom( const SOCKET s, RakPeer *rakPeer, int *errorCode )
 #pragma warning( disable : 4702 ) // warning C4702: unreachable code
 #endif
 
-// 0x00053570
+// 0x00053ab0
 #ifdef SAMP_RAKNET_CLIENT
 int SocketLayer::SendTo( SOCKET s, const char *data, int length, unsigned int binaryAddress, unsigned short port )
 {
@@ -769,7 +769,7 @@ int SocketLayer::SendTo( SOCKET s, const char *data, int length, unsigned int bi
 #endif
 
 
-// 0x00053600
+// 0x00053b40
 int SocketLayer::SendTo( SOCKET s, const char *data, int length, char ip[ 16 ], unsigned short port )
 {
 	unsigned int binaryAddress;
@@ -779,7 +779,7 @@ int SocketLayer::SendTo( SOCKET s, const char *data, int length, char ip[ 16 ], 
 
 #if !defined(_COMPATIBILITY_1) && !defined(_COMPATIBILITY_2)
 
-// 0x00053630
+// 0x00053b70
 void SocketLayer::GetMyIP( char ipList[ 10 ][ 16 ] )
 {
 	char ac[ 80 ];
@@ -834,7 +834,7 @@ void SocketLayer::GetMyIP( char ipList[ 10 ][ 16 ] )
 #endif
 
 
-// 0x000536b0
+// 0x00053bf0
 unsigned short SocketLayer::GetLocalPort ( SOCKET s )
 {
 	sockaddr_in sa;

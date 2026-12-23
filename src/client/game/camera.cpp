@@ -3,12 +3,12 @@
 #include <math.h>
 #include <string.h>
 #include "NetworkTypes.h"
-// 0x0009d280
+// 0x0009d440
 void CCamera::Fade(BOOL in)
 {
     Scripting::ProcessCommand(&g_cameraFade, 500, in);
 }
-// 0x0009d2a0
+// 0x0009d460
 void CCamera::GetMatrix(CMatrix* matrix)
 {
     matrix->right.x = m_pMatrix->right.x;
@@ -24,7 +24,7 @@ void CCamera::GetMatrix(CMatrix* matrix)
     matrix->position.y = m_pMatrix->position.y;
     matrix->position.z = m_pMatrix->position.z;
 }
-// 0x0009d320
+// 0x0009d4e0
 void CCamera::SetMatrix(CMatrix matrix)
 {
     m_pMatrix->right.x = matrix.right.x;
@@ -40,7 +40,7 @@ void CCamera::SetMatrix(CMatrix matrix)
     m_pMatrix->position.y = matrix.position.y;
     m_pMatrix->position.z = matrix.position.z;
 }
-// 0x0009d3b0
+// 0x0009d570
 void CCamera::TakeControl(void* target, int mode, int switchType)
 {
     // The native adapter forwards complete stack DWORDs to GTA's thiscall.
@@ -56,20 +56,20 @@ void CCamera::TakeControl(void* target, int mode, int switchType)
     }
     // clang-format on
 }
-// 0x0009d3d0
+// 0x0009d590
 void CCamera::SetMoveVector(CVector* from, CVector* to, int time, BYTE mode)
 {
     Scripting::ProcessCommand(&g_cameraStop);
     Scripting::ProcessCommand(&g_cameraPersistPosition, 1);
     Scripting::ProcessCommand(&g_cameraMove, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
 }
-// 0x0009d440
+// 0x0009d600
 void CCamera::SetTrackVector(CVector* from, CVector* to, int time, BYTE mode)
 {
     Scripting::ProcessCommand(&g_cameraPersistTrack, 1);
     Scripting::ProcessCommand(&g_cameraTrack, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
 }
-// 0x0009d4a0
+// 0x0009d660
 void CCamera::Attach(CEntity* owner)
 {
     m_pAttachedTo = owner;
@@ -81,7 +81,7 @@ void CCamera::Attach(CEntity* owner)
             SetMoveVector(&matrix.position, &matrix.position, 100, true);
     }
 }
-// 0x0009d4f0
+// 0x0009d6b0
 void CCamera::SetToOwner()
 {
     if (m_pAttachedTo && m_pAttachedTo->m_pGameEntity)
@@ -93,7 +93,7 @@ void CCamera::SetToOwner()
     }
 }
 // VC7 /O2 keeps these intermediates in x87 and returns the native unspilled result.
-// 0x0009d540
+// 0x0009d700
 float CCamera::GetDistanceToPoint(CVector* point)
 {
     // GTA SA camera position VA: 0x00b6f9cc; native read order is Z, Y, X.
@@ -102,7 +102,7 @@ float CCamera::GetDistanceToPoint(CVector* point)
     float x = point->x - *(const float*)0xb6f9cc;
     return (float)sqrt(x * x + y * y + z * z);
 }
-// 0x0009d580
+// 0x0009d740
 void CCamera::Restore()
 {
     Scripting::ProcessCommand(&g_cameraPersistPosition, 0);
@@ -111,21 +111,21 @@ void CCamera::Restore()
     Scripting::ProcessCommand(&g_cameraRestoreJumpcut);
     Scripting::ProcessCommand(&g_cameraRestore);
 }
-// 0x0009d5c0
+// 0x0009d780
 void CCamera::Set(float x, float y, float z, float rotationX, float rotationY, float rotationZ)
 {
     Scripting::ProcessCommand(&g_cameraStop);
     m_pAttachedTo = 0;
     Scripting::ProcessCommand(&g_cameraSet, (double)x, (double)y, (double)z, (double)rotationX, (double)rotationY, (double)rotationZ);
 }
-// 0x0009d620
+// 0x0009d7e0
 void CCamera::PointAt(float x, float y, float z, int switchStyle)
 {
     Scripting::ProcessCommand(&g_cameraStop);
     m_pAttachedTo = 0;
     Scripting::ProcessCommand(&g_cameraPointAt, (double)x, (double)y, (double)z, switchStyle);
 }
-// 0x0009d670
+// 0x0009d830
 void CCamera::Detach()
 {
     m_pAttachedTo = 0;

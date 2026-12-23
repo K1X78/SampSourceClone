@@ -34,7 +34,7 @@ __declspec(selectany) DataStructures::AVLBalancedBinarySearchTree<NetworkIDNode>
 __declspec(selectany) PlayerID NetworkIDGenerator::externalPlayerId=UNASSIGNED_PLAYER_ID;
 
 
-// 0x00032430
+// 0x00032970
 bool NetworkIDNode::operator==( const NetworkIDNode& right ) const
 {
 	if ( networkID == right.networkID )
@@ -44,7 +44,7 @@ bool NetworkIDNode::operator==( const NetworkIDNode& right ) const
 }
 
 
-// 0x00032450
+// 0x00032990
 bool NetworkIDNode::operator > ( const NetworkIDNode& right ) const
 {
 	if ( networkID > right.networkID )
@@ -54,7 +54,7 @@ bool NetworkIDNode::operator > ( const NetworkIDNode& right ) const
 }
 
 
-// 0x00032470
+// 0x000329b0
 bool NetworkIDNode::operator < ( const NetworkIDNode& right ) const
 {
 	if ( networkID < right.networkID )
@@ -63,13 +63,13 @@ bool NetworkIDNode::operator < ( const NetworkIDNode& right ) const
 	return 0;
 }
 
-// 0x00032490
+// 0x000329d0
 NetworkIDNode::NetworkIDNode()
 {
 	object = 0;
 }
 
-// 0x000324a0
+// 0x000329e0
 NetworkIDNode::NetworkIDNode( NetworkID _networkID, NetworkIDGenerator *_object )
 {
 	networkID = _networkID;
@@ -81,7 +81,7 @@ NetworkIDNode::NetworkIDNode( NetworkID _networkID, NetworkIDGenerator *_object 
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-// 0x000324c0
+// 0x00032a00
 NetworkIDGenerator::NetworkIDGenerator()
 {
 	callGenerationCode=true;
@@ -92,8 +92,8 @@ NetworkIDGenerator::NetworkIDGenerator()
 //-------------------------------------------------------------------------------------
 
 
-// 0x000330d0
-// 0x00032ee0
+// 0x00033610
+// 0x00033420
 NetworkIDGenerator::~NetworkIDGenerator()
 {
 	if (networkID!=UNASSIGNED_NETWORK_ID)
@@ -108,7 +108,7 @@ NetworkIDGenerator::~NetworkIDGenerator()
 // Public Methods
 //////////////////////////////////////////////////////////////////////
 
-// 0x000330f0
+// 0x00033630
 NetworkID NetworkIDGenerator::GetNetworkID( void )
 {
 	if (callGenerationCode && IsNetworkIDAuthority())
@@ -159,7 +159,7 @@ bool NetworkIDGenerator::RequiresSetParent(void) const
 
 //-------------------------------------------------------------------------------------
 
-// 0x00032f50
+// 0x00033490
 void NetworkIDGenerator::SetNetworkID( NetworkID id )
 {
 	callGenerationCode=false;
@@ -241,7 +241,7 @@ void* NetworkIDGenerator::GetParent( void ) const
 	return parent;
 }
 //-------------------------------------------------------------------------------------
-// 0x00033040
+// 0x00033580
 void NetworkIDGenerator::GenerateID(void)
 {
 	assert(IsNetworkIDAuthority());
@@ -264,7 +264,7 @@ void NetworkIDGenerator::GenerateID(void)
 }
 
 //-------------------------------------------------------------------------------------
-// 0x00032c80
+// 0x000331c0
 void* NetworkIDGenerator::GET_BASE_OBJECT_FROM_ID( NetworkID x )
 {
 	if ( x == UNASSIGNED_NETWORK_ID )

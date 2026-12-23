@@ -5,18 +5,18 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
-// 0x00117690
+// 0x000e5620
 extern __declspec(selectany) const int g_scmEventRpcId = 96;
-// 0x00156988
+// 0x00118868
 __declspec(selectany) DWORD g_scmEventParameters[4];
-// 0x00156980
+// 0x00118860
 __declspec(selectany) CPed* g_driverPed;
-// 0x00156998
+// 0x00118878
 __declspec(selectany) BOOL g_driverCompareFlag;
-// 0x0015699c
+// 0x0011887c
 __declspec(selectany) void* g_driverScriptThread;
 
-// 0x00001aa0
+// 0x00001a60
 void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD param2, DWORD param3)
 {
     if (!g_pNetGame || g_localSkipInitialState)
@@ -81,7 +81,7 @@ void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD 
     }
 }
 
-// 0x00001c60
+// 0x00001c30
 __declspec(naked) void GamePlayerDriverOpcode()
 {
     // clang-format off
@@ -115,7 +115,7 @@ __declspec(naked) void GamePlayerDriverOpcode()
     // clang-format on
 }
 
-// 0x00001d10
+// 0x00001ce0
 void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
 {
     if (g_pNetGame)
@@ -184,7 +184,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
     }
 }
 
-// 0x000020c0
+// 0x00002090
 __declspec(naked) void GameSetEventOpcode()
 {
     // clang-format off
@@ -210,7 +210,7 @@ __declspec(naked) void GameSetEventOpcode()
     // clang-format on
 }
 
-// 0x00002130
+// 0x00002100
 void GameInstallEventOpcodes()
 {
     *(DWORD*)0x47bf54 = (DWORD)GameSetEventOpcode;

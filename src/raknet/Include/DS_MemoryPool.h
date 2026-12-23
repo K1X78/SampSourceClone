@@ -23,8 +23,8 @@ namespace DataStructures
 
 	template<class MemoryBlockType>
 
-	// 0x00045b00
-	// 0x00028270
+	// 0x00046040
+	// 0x000287b0
 	MemoryPool<MemoryBlockType>::MemoryPool()
 	{
 #ifdef _DEBUG
@@ -33,8 +33,8 @@ namespace DataStructures
 	}
 	template<class MemoryBlockType>
 
-	// 0x00045b10
-	// 0x00028280
+	// 0x00046050
+	// 0x000287c0
 	MemoryPool<MemoryBlockType>::~MemoryPool()
 	{
 #ifdef _DEBUG
@@ -47,7 +47,7 @@ namespace DataStructures
 
 	template<class MemoryBlockType>
 
-	// 0x00045b80
+	// 0x000460c0
 	void MemoryPool<MemoryBlockType>::Preallocate(unsigned numElements)
 	{
 		unsigned i;
@@ -59,8 +59,8 @@ namespace DataStructures
 
 	template<class MemoryBlockType>
 
-	// 0x00045bc0
-	// 0x000282f0
+	// 0x00046100
+	// 0x00028830
 	MemoryBlockType* MemoryPool<MemoryBlockType>::Allocate(void)
 	{
 #ifdef _DEBUG
@@ -78,8 +78,8 @@ namespace DataStructures
 	}
 	template<class MemoryBlockType>
 
-	// 0x00045be0
-	// 0x00028310
+	// 0x00046120
+	// 0x00028850
 	void MemoryPool<MemoryBlockType>::Release(MemoryBlockType *m)
 	{
 		pool.Insert(m);

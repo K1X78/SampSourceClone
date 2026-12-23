@@ -6,20 +6,20 @@
 #include "NetworkTypes.h"
 #include "objectedit.h"
 extern "C" __int64 __cdecl _ftol2();
-// 0x0011c330
+// 0x000ea308
 extern __declspec(selectany) const char g_deathAuxFontFace[9] = "SAMPAUX3";
-// 0x0011c34c
+// 0x000ea324
 extern __declspec(selectany) const char g_deathWeaponFontFace[11] = "GTAWEAPON3";
-// 0x0011c358
+// 0x000ea330
 extern __declspec(selectany) const char g_deathLongestNick[25] = "LONGESTNICKNICK_NICKNICK";
-// 0x00118354
+// 0x000e62d0
 extern __declspec(selectany) const char g_deathWeaponBackgroundGlyph[2] = "G";
-// 0x0011c374
+// 0x000ea34c
 extern __declspec(selectany) const float g_deathWindowHorizontalFactor = 0.75f;
-// 0x0011c378
+// 0x000ea350
 extern __declspec(selectany) const float g_deathWindowVerticalFactor = 0.3f;
 
-// 0x00069580
+// 0x00069b40
 CDeathWindow::~CDeathWindow()
 {
     if (font)
@@ -45,7 +45,7 @@ CDeathWindow::~CDeathWindow()
     // Auxiliary fonts are deliberately untouched by the native destructor.
 }
 
-// 0x000695f0
+// 0x00069bb0
 void CDeathWindow::CreateAuxiliaryFonts()
 {
     D3DXCreateFontA(device, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathAuxFontFace, &auxiliaryFont);
@@ -53,14 +53,14 @@ void CDeathWindow::CreateAuxiliaryFonts()
     auxiliaryFontsInitialized = TRUE;
 }
 
-// 0x00069660
+// 0x00069c20
 void CDeathWindow::PushBack()
 {
     for (int i = 0; i < 236; i++)
         ((char*)entries)[i] = ((char*)(entries + 1))[i];
 }
 
-// 0x00069680
+// 0x00069c40
 void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format)
 {
     rect.top--;
@@ -76,7 +76,7 @@ void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format
     font->DrawTextA(sprite, text, -1, &rect, format | 0x100, color);
 }
 
-// 0x00069780
+// 0x00069d40
 void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
 {
     rect.top -= 5;
@@ -85,7 +85,7 @@ void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
     weaponFont->DrawTextA(sprite, glyph, -1, &rect, 0x105, color);
 }
 
-// 0x00069810
+// 0x00069dd0
 SIZE* CDeathWindow::GetWeaponSpriteRectSize(SIZE* size)
 {
     RECT rect;
@@ -102,150 +102,150 @@ SIZE* CDeathWindow::GetWeaponSpriteRectSize(SIZE* size)
     return size;
 }
 
-// 0x00069890
+// 0x00069e50
 const char* CDeathWindow::GetWeaponSpriteId(BYTE weapon)
 {
     switch (weapon)
     {
         case 0:
-            // Native glyph literal RVA: 0x00117f68
+            // Native glyph literal RVA: 0x000e5edc
             return "%";
         case 1:
-            // Native glyph literal RVA: 0x001184c0
+            // Native glyph literal RVA: 0x000e6430
             return "B";
         case 2:
-            // Native glyph literal RVA: 0x0011c348
+            // Native glyph literal RVA: 0x000ea320
             return ">";
         case 3:
-            // Native glyph literal RVA: 0x00117f58
+            // Native glyph literal RVA: 0x000e5ecc
             return "(";
         case 4:
-            // Native glyph literal RVA: 0x00118388
+            // Native glyph literal RVA: 0x000e6304
             return g_playerTagStatusBack;
         case 5:
-            // Native glyph literal RVA: 0x00117f44
+            // Native glyph literal RVA: 0x000e5eb8
             return "?";
         case 6:
-            // Native glyph literal RVA: 0x00117f64
+            // Native glyph literal RVA: 0x000e5ed8
             return "&";
         case 7:
-            // Native glyph literal RVA: 0x00117f8c
+            // Native glyph literal RVA: 0x000e5f00
             return "\"";
         case 8:
-            // Native glyph literal RVA: 0x00118390
+            // Native glyph literal RVA: 0x000e630c
             return "!";
         case 9:
-            // Native glyph literal RVA: 0x0011c344
+            // Native glyph literal RVA: 0x000ea31c
             return "1";
         case 10:
         case 11:
         case 12:
         case 13:
-            // Native glyph literal RVA: 0x00118370
+            // Native glyph literal RVA: 0x000e62ec
             return g_playerTagStatusFront;
         case 14:
-            // Native glyph literal RVA: 0x00117f88
+            // Native glyph literal RVA: 0x000e5efc
             return "$";
         case 15:
-            // Native glyph literal RVA: 0x0011838c
+            // Native glyph literal RVA: 0x000e6308
             return "#";
         case 16:
-            // Native glyph literal RVA: 0x0011830c
+            // Native glyph literal RVA: 0x000e6288
             return "@";
         case 17:
-            // Native glyph literal RVA: 0x00118374
+            // Native glyph literal RVA: 0x000e62f0
             return "D";
         case 22:
-            // Native glyph literal RVA: 0x0011c340
+            // Native glyph literal RVA: 0x000ea318
             return "6";
         case 23:
-            // Native glyph literal RVA: 0x0011c310
+            // Native glyph literal RVA: 0x000ea2e8
             return "2";
         case 24:
-            // Native glyph literal RVA: 0x0011c33c, pooled with the object edit glyph.
+            // Native glyph literal RVA: 0x000ea314, pooled with the object edit glyph.
             return g_objectEditGlyphXRotation;
         case 25:
-            // Native glyph literal RVA: 0x00117f7c
+            // Native glyph literal RVA: 0x000e5ef0
             return "=";
         case 26:
-            // Native glyph literal RVA: 0x001182d8
+            // Native glyph literal RVA: 0x000e6254
             return "0";
         case 27:
-            // Native glyph literal RVA: 0x00118378
+            // Native glyph literal RVA: 0x000e62f4
             return "+";
         case 28:
-            // Native glyph literal RVA: 0x0011834c
+            // Native glyph literal RVA: 0x000e62c8
             return "I";
         case 29:
-            // Native glyph literal RVA: 0x001183e0
+            // Native glyph literal RVA: 0x000e635c
             return "8";
         case 30:
-            // Native glyph literal RVA: 0x00118350
+            // Native glyph literal RVA: 0x000e62cc
             return "H";
         case 31:
-            // Native glyph literal RVA: 0x00117950
+            // Native glyph literal RVA: 0x000e58e0
             return "5";
         case 32:
-            // Native glyph literal RVA: 0x00118304
+            // Native glyph literal RVA: 0x000e6280
             return "7";
         case 33:
-            // Native glyph literal RVA: 0x001183bc
+            // Native glyph literal RVA: 0x000e6338
             return ".";
         case 34:
-            // Native glyph literal RVA: 0x00118308
+            // Native glyph literal RVA: 0x000e6284
             return "A";
         case 35:
-            // Native glyph literal RVA: 0x00117880
+            // Native glyph literal RVA: 0x000e5810
             return "4";
         case 36:
-            // Native glyph literal RVA: 0x00118380
+            // Native glyph literal RVA: 0x000e62fc
             return ")";
         case 37:
-            // Native glyph literal RVA: 0x001183b4
+            // Native glyph literal RVA: 0x000e6330
             return "P";
         case 38:
-            // Native glyph literal RVA: 0x00118358
+            // Native glyph literal RVA: 0x000e62d4
             return "F";
         case 39:
-            // Native glyph literal RVA: 0x00117fa8
+            // Native glyph literal RVA: 0x000e5f1c
             return "<";
         case 40:
-            // Native glyph literal RVA: 0x00117f80
+            // Native glyph literal RVA: 0x000e5ef4
             return ";";
         case 41:
-            // Native glyph literal RVA: 0x00117694
+            // Native glyph literal RVA: 0x000e5624
             return "/";
         case 42:
-            // Native glyph literal RVA: 0x001183c4
+            // Native glyph literal RVA: 0x000e6340
             return ",";
         case 46:
-            // Native glyph literal RVA: 0x00117f84
+            // Native glyph literal RVA: 0x000e5ef8
             return ":";
         case 49:
-            // Native glyph literal RVA: 0x0011843c
+            // Native glyph literal RVA: 0x000e6250
             return "L";
         case 50:
-            // Native glyph literal RVA: 0x001182fc
+            // Native glyph literal RVA: 0x000e6278
             return "R";
         case 51:
-            // Native glyph literal RVA: 0x00118300
+            // Native glyph literal RVA: 0x000e627c
             return "Q";
         case 53:
             return "J";
         case 54:
-            // Native glyph literal RVA: 0x00118440
+            // Native glyph literal RVA: 0x000e63b0
             return "K";
         case 200:
         case 201:
-            // Native glyph literal RVA: 0x00118434
+            // Native glyph literal RVA: 0x000e6248
             return "N";
-        // Native default glyph literal RVA: 0x00118444
+        // Native default glyph literal RVA: 0x000e63b4
         default:
             return "J";
     }
 }
 
-// 0x00069b90
+// 0x0006a150
 void CDeathWindow::ResetFonts()
 {
     if (!device)
@@ -284,7 +284,7 @@ void CDeathWindow::ResetFonts()
     weaponHeight = GetWeaponSpriteRectSize(&second)->cy;
 }
 
-// 0x00069d20
+// 0x0006a2e0
 void CDeathWindow::Draw()
 {
     RECT rect;
@@ -339,7 +339,7 @@ void CDeathWindow::Draw()
     sprite->End();
 }
 
-// 0x0006a010
+// 0x0006a5d0
 void CDeathWindow::AddEntry(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
 {
     PushBack();
@@ -356,7 +356,7 @@ void CDeathWindow::AddEntry(const char* killer, const char* victim, DWORD killer
         entries[4].victim[0] = 0;
 }
 
-// 0x0006a090
+// 0x0006a650
 CDeathWindow::CDeathWindow(IDirect3DDevice9* device)
 {
     font = 0;
@@ -372,7 +372,7 @@ CDeathWindow::CDeathWindow(IDirect3DDevice9* device)
     memset(entries, 0, sizeof(entries));
 }
 
-// 0x0006a0f0
+// 0x0006a6b0
 void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
 {
     AddEntry(killer, victim, killerColor, victimColor, weapon);

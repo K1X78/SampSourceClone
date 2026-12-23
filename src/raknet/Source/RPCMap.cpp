@@ -20,21 +20,21 @@
 // for samp compatibility: use a direct 256-entry RPC table
 
 
-// 0x000510f0
+// 0x00051630
 RPCMap::RPCMap()
 {
     memset(rpcSet, 0, sizeof(rpcSet));
 }
 
 
-// 0x000511a0
+// 0x000516e0
 RPCMap::~RPCMap()
 {
 	Clear();
 }
 
 
-// 0x00051110
+// 0x00051650
 void RPCMap::Clear(void)
 {
     for (unsigned i = 0; i < 256; ++i)
@@ -46,20 +46,20 @@ void RPCMap::Clear(void)
 }
 
 
-// 0x00051140
+// 0x00051680
 RPCNode *RPCMap::GetNodeFromIndex(RPCIndex index)
 {
     return rpcSet[(unsigned char)index];
 }
 
-// 0x00051150
+// 0x00051690
 RPCNode *RPCMap::GetNodeFromFunctionName(unsigned char uniqueIdentifier)
 {
     return rpcSet[uniqueIdentifier];
 }
 
 
-// 0x00051160
+// 0x000516a0
 RPCIndex RPCMap::GetIndexFromFunctionName(unsigned char uniqueIdentifier)
 {
     return uniqueIdentifier;
@@ -78,7 +78,7 @@ RPCIndex RPCMap::GetIndexFromFunctionName(int *uniqueIdentifier)
 #endif
 
 
-// 0x00051170
+// 0x000516b0
 void RPCMap::AddIdentifierWithFunction(unsigned char uniqueIdentifier, void *functionPointer, bool isPointerToMember)
 {
     RPCNode *node = new RPCNode;

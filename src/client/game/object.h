@@ -81,9 +81,9 @@ class CObject : public CEntity
 
 public:
     // Direct pointer to the internal Euler vector; no copy or backend query.
-    // 0x000715c0
+    // 0x00071b20
     CVector* GetRotation() { return &eulerRotation; }
-    // 0x00017750
+    // 0x00017c40
     void DisableCameraCollision();
     // Native eleven-word entry; lightingRequest retains its raw byte.
     CObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);

@@ -12,13 +12,13 @@
     }
 #include "d3dhook/ID3DXFontHook.h"
 #include <stdlib.h>
-// 0x00118400
+// 0x000e637c
 extern __declspec(selectany) const char g_fontMeasureProbe[2] = "Y";
 // 0x002aca2c
 __declspec(selectany) CFonts* g_deviceFonts;
 
-// 0x0006ab40
-// 0x00070610 scalar deleting destructor
+// 0x0006b100
+// 0x00070b70 scalar deleting destructor
 CFonts::~CFonts()
 {
     RELEASE_FONT(m_pFont)
@@ -29,7 +29,7 @@ CFonts::~CFonts()
     RELEASE_FONT(m_pLicensePlateFont)
 }
 
-// 0x0006abc0
+// 0x0006b180
 void CFonts::OnLostDevice()
 {
     m_pFont->OnLostDevice();
@@ -40,7 +40,7 @@ void CFonts::OnLostDevice()
     m_pLicensePlateFont->OnLostDevice();
 }
 
-// 0x0006ac00
+// 0x0006b1c0
 void CFonts::OnResetDevice()
 {
     m_pFont->OnResetDevice();
@@ -51,7 +51,7 @@ void CFonts::OnResetDevice()
     m_pLicensePlateFont->OnResetDevice();
 }
 
-// 0x0006ac40
+// 0x0006b200
 FontSize CFonts::GetTextScreenSize(const char* text, int format)
 {
     FontSize size;
@@ -68,7 +68,7 @@ FontSize CFonts::GetTextScreenSize(const char* text, int format)
     return size;
 }
 
-// 0x0006acf0
+// 0x0006b2b0
 FontSize CFonts::GetLittleTextScreenSize(const char* text, int format)
 {
     FontSize size;
@@ -85,7 +85,7 @@ FontSize CFonts::GetLittleTextScreenSize(const char* text, int format)
     return size;
 }
 
-// 0x0006ada0
+// 0x0006b360
 void CFonts::DrawText(ID3DXSprite* sprite, const char* text, RECT rect, D3DCOLOR color, BOOL shadow)
 {
     if (!text || !*text)
@@ -120,7 +120,7 @@ void CFonts::DrawText(ID3DXSprite* sprite, const char* text, RECT rect, D3DCOLOR
         sprite->End();
 }
 
-// 0x0006af20
+// 0x0006b4e0
 void CFonts::DrawLittleText(ID3DXSprite* sprite, const char* text, RECT rect, int format, D3DCOLOR color, BOOL shadow)
 {
     if (!text || !*text)
@@ -155,7 +155,7 @@ void CFonts::DrawLittleText(ID3DXSprite* sprite, const char* text, RECT rect, in
         sprite->End();
 }
 
-// 0x0006b090
+// 0x0006b650
 void CFonts::DrawLicensePlateText(const char* text, RECT rect, D3DCOLOR color)
 {
     if (!text || !*text)
@@ -183,7 +183,7 @@ void CFonts::DrawLicensePlateText(const char* text, RECT rect, D3DCOLOR color)
     sprite->End();
 }
 
-// 0x0006b210
+// 0x0006b7d0
 DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount)
 {
     BYTE alpha = (BYTE)(color >> 24), red = (BYTE)(color >> 16), green = (BYTE)(color >> 8), blue = (BYTE)color;
@@ -202,7 +202,7 @@ DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount)
     return ((DWORD)alpha << 24) | ((DWORD)red << 16) | ((DWORD)green << 8) | blue;
 }
 
-// 0x0006b270
+// 0x0006b830
 DWORD __stdcall FontLightenColor(DWORD color, BYTE amount)
 {
     BYTE alpha = (BYTE)(color >> 24);
@@ -224,7 +224,7 @@ DWORD __stdcall FontLightenColor(DWORD color, BYTE amount)
     return D3DCOLOR_ARGB(alpha, red, green, blue);
 }
 
-// 0x0006b320
+// 0x0006b8e0
 void CFonts::Reset()
 {
     if (!m_pDevice)
@@ -286,7 +286,7 @@ void CFonts::Reset()
     m_nLittleFontHeight = GetLittleTextScreenSize(g_fontMeasureProbe, 0).cy;
 }
 
-// 0x0006b530
+// 0x0006baf0
 CFonts::CFonts(IDirect3DDevice9* device)
 {
     m_pDevice = device;

@@ -12,22 +12,22 @@
 #include "NetworkTypes.h"
 // 0x002aca38
 __declspec(selectany) CModelPreview* g_modelPreview;
-// 0x0011c654
+// 0x000ea62c
 extern __declspec(selectany) const float g_previewPedDistanceScale = -2.25f;
-// 0x0011c658
+// 0x000ea630
 extern __declspec(selectany) const float g_previewBoatDistance = -5.5f;
-// 0x0011c65c
+// 0x000ea634
 extern __declspec(selectany) const float g_previewBoatRadiusScale = 2.5f;
-// 0x0011c660
+// 0x000ea638
 extern __declspec(selectany) const float g_previewVehicleDistance = -1.0f;
-// 0x0011c664
+// 0x000ea63c
 extern __declspec(selectany) const float g_previewHeight = 50.0f;
-// 0x0011c668
+// 0x000ea640
 extern __declspec(selectany) const float g_previewObjectDistance = -0.1f;
-// 0x0011c66c
+// 0x000ea644
 extern __declspec(selectany) const float g_previewObjectRadiusScale = 2.25f;
 
-// 0x0006b830
+// 0x0006bdf0
 // Not called.
 // The parent frame of the scene camera.
 DWORD GameSceneCameraFrame()
@@ -47,13 +47,13 @@ DWORD GameSceneCameraFrame()
     return frame;
 }
 
-// 0x0006b870
+// 0x0006be30
 // Not called.
 void ModelPreviewUnused06b870()
 {
 }
 
-// 0x0006b880
+// 0x0006be40
 bool CModelPreview::Reset()
 {
     light = GameRwCreateLight(2);
@@ -84,7 +84,7 @@ bool CModelPreview::Reset()
     return false;
 }
 
-// 0x0006b9d0
+// 0x0006bf90
 void CModelPreview::RenderTestScene(int model)
 {
     CVector zero = {0.0f, 0.0f, 0.0f};
@@ -114,7 +114,7 @@ void CModelPreview::RenderTestScene(int model)
     GameRwWorldRemoveLight(light);
 }
 
-// 0x0006bb80
+// 0x0006c140
 void* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotation, float zoom)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
@@ -161,7 +161,7 @@ void* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotat
     return result;
 }
 
-// 0x0006be00
+// 0x0006c3c0
 void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* rotation, float zoom, int primary, int secondary)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
@@ -210,7 +210,7 @@ void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* r
     return result;
 }
 
-// 0x0006c0b0
+// 0x0006c670
 void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVector* rotation, float zoom)
 {
     CVector zero = {0.0f, 0.0f, 0.0f};
@@ -265,7 +265,7 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     return result;
 }
 
-// 0x0006c3f0
+// 0x0006c9b0
 void* CModelPreview::RenderObject(int model, DWORD background, const CVector* rotation, float zoom)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
@@ -330,7 +330,7 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     return result;
 }
 
-// 0x0006c6b0
+// 0x0006cc70
 void CModelPreview::Draw()
 {
     if (texture)
@@ -345,7 +345,7 @@ void CModelPreview::Draw()
     }
 }
 
-// 0x0006c700
+// 0x0006ccc0
 CModelPreview::CModelPreview()
 {
     camera = 0;

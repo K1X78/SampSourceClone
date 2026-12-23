@@ -97,14 +97,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038c40
+		// 0x00039180
 
 
-		// 0x00038e50
-		// 0x00039010
-		// 0x000553d0
-		// 0x00055590
-		// 0x00055750
+		// 0x00039390
+		// 0x00039550
+		// 0x00055910
+		// 0x00055ad0
+		// 0x00055c90
 		SingleProducerConsumer<SingleProducerConsumerType>::SingleProducerConsumer()
 	{
 		// Preallocate
@@ -129,14 +129,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038cc0
+		// 0x00039200
 
-		// 0x00038ec0
+		// 0x00039400
 
-		// 0x00039080
-		// 0x00055440
-		// 0x00055600
-		// 0x000557c0
+		// 0x000395c0
+		// 0x00055980
+		// 0x00055b40
+		// 0x00055d00
 		SingleProducerConsumer<SingleProducerConsumerType>::~SingleProducerConsumer()
 	{
 		volatile DataPlusPtr *next;
@@ -152,14 +152,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038d10
+		// 0x00039250
 
 
-		// 0x00038f00
-		// 0x000390c0
-		// 0x00055480
-		// 0x00055640
-		// 0x00055800
+		// 0x00039440
+		// 0x00039600
+		// 0x000559c0
+		// 0x00055b80
+		// 0x00055d40
 		SingleProducerConsumerType* SingleProducerConsumer<SingleProducerConsumerType>::WriteLock( void )
 	{
 		if (writeAheadPointer->next==readPointer ||
@@ -187,14 +187,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038d70
+		// 0x000392b0
 
-		// 0x00038f40
+		// 0x00039480
 
-		// 0x00039100
-		// 0x00055840
-		// 0x00055680
-		// 0x000554c0
+		// 0x00039640
+		// 0x00055d80
+		// 0x00055bc0
+		// 0x00055a00
 		void SingleProducerConsumer<SingleProducerConsumerType>::WriteUnlock( void )
 	{
 		//	DataPlusPtr *dataContainer = (DataPlusPtr *)structure;
@@ -212,14 +212,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038d90
-		// 0x00038f60
+		// 0x000392d0
+		// 0x000394a0
 
 
-		// 0x00039120
-		// 0x000554e0
-		// 0x000556a0
-		// 0x00055860
+		// 0x00039660
+		// 0x00055a20
+		// 0x00055be0
+		// 0x00055da0
 		SingleProducerConsumerType* SingleProducerConsumer<SingleProducerConsumerType>::ReadLock( void )
 	{
 			if (readAheadPointer==writePointer ||
@@ -246,14 +246,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038dc0
-		// 0x00038f80
+		// 0x00039300
+		// 0x000394c0
 
 
-		// 0x00039140
-		// 0x000556c0
-		// 0x00055880
-		// 0x00055500
+		// 0x00039680
+		// 0x00055c00
+		// 0x00055dc0
+		// 0x00055a40
 		void SingleProducerConsumer<SingleProducerConsumerType>::ReadUnlock( void )
 	{
 #ifdef _DEBUG
@@ -269,14 +269,14 @@ namespace DataStructures
 
 	template <class SingleProducerConsumerType>
 
-		// 0x00038de0
+		// 0x00039320
 
-		// 0x00038fa0
+		// 0x000394e0
 
-		// 0x00039160
-		// 0x00055520
-		// 0x000556e0
-		// 0x000558a0
+		// 0x000396a0
+		// 0x00055a60
+		// 0x00055c20
+		// 0x00055de0
 		void SingleProducerConsumer<SingleProducerConsumerType>::Clear( void )
 	{
 		// Shrink the list down to MINIMUM_LIST_SIZE elements

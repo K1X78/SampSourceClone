@@ -25,19 +25,19 @@
 
 __declspec(selectany) const unsigned char CommandParserInterface::VARIABLE_NUMBER_OF_PARAMETERS=255;
 
-// 0x0001fd70
+// 0x000202b0
 int RegisteredCommandComp( const char* const & key, const RegisteredCommand &data )
 {
 	return _stricmp(key,data.command);
 }
 
-// 0x000204d0
+// 0x00020a10
 CommandParserInterface::CommandParserInterface() {}
-// 0x00020500
-// 0x000204f0
+// 0x00020a40
+// 0x00020a30
 CommandParserInterface::~CommandParserInterface() {}
 
-// 0x0001fd90
+// 0x000202d0
 void CommandParserInterface::ParseConsoleString(char *str, const char delineator, unsigned char delineatorToggle, unsigned *numParameters, char **parameterList, unsigned parameterListLength)
 {
 	unsigned strIndex, parameterListIndex;
@@ -84,7 +84,7 @@ void CommandParserInterface::ParseConsoleString(char *str, const char delineator
 	parameterList[parameterListIndex]=0;
 	*numParameters=parameterListIndex;
 }
-// 0x00020310
+// 0x00020850
 void CommandParserInterface::SendCommandList(TransportInterface *transport, PlayerID playerId)
 {
 	unsigned i;
@@ -101,7 +101,7 @@ void CommandParserInterface::SendCommandList(TransportInterface *transport, Play
 	else
 		transport->Send(playerId, "No registered commands\r\n");
 }
-// 0x000203f0
+// 0x00020930
 void CommandParserInterface::RegisterCommand(unsigned char parameterCount, const char *command, const char *commandHelp)
 {
 	RegisteredCommand rc;
@@ -164,7 +164,7 @@ void CommandParserInterface::ReturnResult(char *res, const char *command, Transp
 {
 	transport->Send(playerId, "%s returned %s.\r\n", command, res);
 }
-// 0x0001ff90
+// 0x000204d0
 void CommandParserInterface::ReturnResult(PlayerID res, const char *command, TransportInterface *transport, PlayerID playerId)
 {
 #if !defined(_COMPATIBILITY_1)
@@ -176,7 +176,7 @@ void CommandParserInterface::ReturnResult(PlayerID res, const char *command, Tra
 	transport->Send(playerId, "%s returned %i:%i\r\n", command,res.binaryAddress, res.port);
 #endif
 }
-// 0x0001ffe0
+// 0x00020520
 PlayerID CommandParserInterface::IntegersToPlayerID(int binaryAddress, int port)
 {
 	PlayerID playerId;

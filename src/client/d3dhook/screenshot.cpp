@@ -11,7 +11,7 @@
 #undef GetSystemMetrics
 #endif
 
-// 0x00075040
+// 0x000755c0
 void ClientCaptureScreenshot()
 {
     g_renderScreenshotRequested = 0;

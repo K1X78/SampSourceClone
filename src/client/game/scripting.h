@@ -52,7 +52,6 @@ extern const Scripting::OpcodeInfo g_pedSetArmedWeaponCommand;
 extern const Scripting::OpcodeInfo g_pedFightingStyleCommand;
 extern const Scripting::OpcodeInfo g_pedCellphoneCommand;
 extern const Scripting::OpcodeInfo g_pedDeleteArrowCommand;
-extern const Scripting::OpcodeInfo g_pedSpawnInfoCommand;
 extern const Scripting::OpcodeInfo g_pedHandsUpCommand;
 extern const Scripting::OpcodeInfo g_pedImmunitiesCommand;
 extern const Scripting::OpcodeInfo g_pedRotationCommand;

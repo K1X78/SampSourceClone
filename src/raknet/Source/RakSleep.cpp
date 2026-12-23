@@ -9,7 +9,7 @@
 #endif
 
 
-// 0x00043560
+// 0x00043aa0
 void RakSleep(unsigned int ms)
 {
 #ifdef _WIN32

@@ -1,6 +1,6 @@
 #include "game/modelfile.h"
 
-// 0x000bda10
+// 0x000bc340
 CModelFileChunk* CTxdFile::ReadChunk(CModelFileStream* input)
 {
     if (!input->length)
@@ -24,7 +24,7 @@ CModelFileChunk* CTxdFile::ReadChunk(CModelFileStream* input)
     input->Skip(chunk->length);
     return chunk;
 }
-// 0x000bdb20
+// 0x000bc450
 DWORD CTxdFile::ReadStructure(CModelFileChunk* chunk)
 {
     if (!structure)
@@ -38,7 +38,7 @@ DWORD CTxdFile::ReadStructure(CModelFileChunk* chunk)
     else
         return 0;
 }
-// 0x000bdb60
+// 0x000bc490
 DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
 {
     DWORD header[3];
@@ -88,7 +88,7 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
     ++parsedCount;
     return 1;
 }
-// 0x000bdd80
+// 0x000bc6b0
 DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)
 {
     CModelFileStream* input = &parent->stream;
@@ -119,7 +119,7 @@ DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)
     }
     return 1;
 }
-// 0x000bde10
+// 0x000bc740
 DWORD CTxdFile::LoadFile(const char* filename)
 {
     if (!stream.LoadFile(filename))

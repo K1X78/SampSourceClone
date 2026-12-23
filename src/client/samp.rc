@@ -1,4 +1,4 @@
-// Native PE resources from SA-MP 0.3.DL-R1. Kept as readable RC source.
+// Native PE resources from SA-MP 0.3.7-R5. Kept as readable RC source.
 // Dialog spelling, styles, control order, font and language are intentional.
 LANGUAGE 9, 1
 
@@ -18,8 +18,8 @@ END
 LANGUAGE 9, 3
 
 1 VERSIONINFO
- FILEVERSION 0,3,8,0
- PRODUCTVERSION 0,3,8,0
+ FILEVERSION 0,3,7,5
+ PRODUCTVERSION 0,3,7,5
  FILEFLAGSMASK 0x17L
  FILEFLAGS 0x0L
  FILEOS 0x4L
@@ -33,12 +33,12 @@ BEGIN
             VALUE "Comments", "A library that extends GTA: San Andreas to give it multiplayer functionality."
             VALUE "CompanyName", "SA-MP TEAM"
             VALUE "FileDescription", "SA-MP Client DLL"
-            VALUE "FileVersion", "0, 3, 8, 0"
+            VALUE "FileVersion", "0, 3, 7, 5"
             VALUE "InternalName", "samp"
-            VALUE "LegalCopyright", "Copyright (C) 2004-2017 SA-MP Team"
+            VALUE "LegalCopyright", "Copyright (C) 2004-2022 SA-MP Team"
             VALUE "OriginalFilename", "samp.dll"
             VALUE "ProductName", "SA-MP"
-            VALUE "ProductVersion", "0, 3, 8, 0"
+            VALUE "ProductVersion", "0, 3, 7, 5"
         END
     END
     BLOCK "VarFileInfo"

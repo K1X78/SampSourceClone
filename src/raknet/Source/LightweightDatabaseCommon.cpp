@@ -15,7 +15,7 @@ void DatabaseFilter::Serialize(RakNet::BitStream *out)
 		TableSerializer::SerializeCell(out, &cellValue, columnType);
 	}
 }
-// 0x0002ec90
+// 0x0002f1d0
 bool DatabaseFilter::Deserialize(RakNet::BitStream *in)
 {
 	unsigned char temp;
@@ -38,7 +38,7 @@ void DatabaseCellUpdate::Serialize(RakNet::BitStream *out)
 	out->Write((unsigned char)columnType);
 	TableSerializer::SerializeCell(out, &cellValue, columnType);
 }
-// 0x0002ed60
+// 0x0002f2a0
 bool DatabaseCellUpdate::Deserialize(RakNet::BitStream *in)
 {
 	unsigned char temp;

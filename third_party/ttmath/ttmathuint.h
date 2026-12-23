@@ -1,4 +1,4 @@
-#line 1 "c:\\sampcvs\\main\\ttmath\\ttmathuint.h"
+#line 1 "c:\\sampcvs037r4\\sampcvs\\main\\ttmath\\ttmathuint.h"
 /*
  * This file is a part of TTMath Bignum Library
  * and is distributed under the (new) BSD licence.

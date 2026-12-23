@@ -28,27 +28,27 @@ class CGame
 {
 public:
     // GTA SA VA: 0x00c17044; raw screen-width global, without a device query.
-    // 0x000607b0
+    // 0x00060d30
     int GetScreenWidth() { return *(int*)0xc17044; }
     // GTA SA VA: 0x00c17048; same raw signed screen metric as the 0.2x wrapper.
-    // 0x00065ee0
+    // 0x00066460
     int GetScreenHeight() { return *(int*)0xc17048; }
     // GTA SA VA: 0x00859524; returns the raw HUD vertical scale in ST0.
     float GetHudVertScale();
     // GTA SA VA: 0x00859520; returns the raw HUD horizontal scale in ST0.
     float GetHudHorizScale();
-    // 0x00060d20
+    // 0x000612a0
     int GetCursorMode() { return m_nCursorMode; }
     // Clears the delay only; no immediate cursor/input backend calls.
-    // 0x0006d430
+    // 0x0006d9f0
     void ResetInputEnableWait() { m_nInputEnableWaitFrames = 0; }
     // Stores the raw BOOL DWORD without normalization.
-    // 0x00067f10
+    // 0x000684a0
     void SetHeadMovement(BOOL enabled) { m_bHeadMove = enabled; }
     // Raw DWORD setters; no marker creation/deletion or bool normalization.
-    // 0x000080f0
+    // 0x00008400
     void SetCheckpointEnabled(DWORD enabled) { m_checkpoints.enabled = enabled; }
-    // 0x00008100
+    // 0x00008410
     void SetRacingCheckpointEnabled(DWORD enabled) { m_checkpoints.raceEnabled = enabled; }
     // Uses the native preview-ped buffer and a temporary vehicle when requested.
     void ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color);
@@ -86,7 +86,7 @@ public:
     int GetTimer();
     BOOL UsingGamepad();
 
-    // 0x00061ff0
+    // 0x00062570
     void CountTrackedNameDigestMatch() { ++m_nTrackedNameDigestMatches; }
     CObject* NewObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE firstHour, BYTE lastHour);
     CAudio* m_pAudio;
@@ -167,13 +167,13 @@ public:
     void ProcessFrameLimiter();
     void Sleep(int elapsed, int limit);
     void EnableClock(bool);
-    // 0x00002d40
+    // 0x00002d10
     void* GetWindowHandle() { return *(void**)0xc97c1c; }
-    // 0x00002d50
+    // 0x00002d20
     CAudio* GetAudio() { return m_pAudio; }
-    // 0x00002d60
+    // 0x00002d30
     CCamera* GetCamera() { return m_pCamera; }
-    // 0x00002d70
+    // 0x00002d40
     BOOL DoesHeadMoves() { return m_bHeadMove; }
     void EnableHUD(BOOL enabled);
 };
@@ -210,11 +210,11 @@ struct GameCustomModelBank
     DWORD prefix[32767];
     void* info[32768];
 };
-// 0x001a0448 (info at 0x001c0444)
+// 0x001625b0 (info at 0x001825ac)
 extern GameCustomModelBank g_gameCustomModels;
 #define g_gameCustomModelPrefix g_gameCustomModels.prefix
 #define g_gameCustomModelInfo g_gameCustomModels.info
-// 0x001e0444
+// 0x001a25ac
 extern DWORD g_gameUseCustomModelInfo;
 extern void** g_gameModelInfoTable;
 #pragma pack(push, 1)

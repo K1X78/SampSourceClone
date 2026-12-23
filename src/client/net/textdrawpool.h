@@ -11,7 +11,7 @@ class CTextDrawPool
     CTextDraw* draws[2304];
 
 public:
-    // 0x000177d0
+    // 0x00017cc0
     CTextDraw* Get(WORD id)
     {
         if (id >= 2304)
