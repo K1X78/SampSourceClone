@@ -513,84 +513,92 @@ void GameIncreasePoolLimits()
     UnFuck((void*)0x551106, 5);
     memcpy((void*)0x551106, g_gamePoolPatchTwo, 5);
 }
-// Legacy helper name retained from the 0.2x source; API failures are ignored.
-// 0x000a9d10
-void _patch(DWORD address, BYTE* data, int byteCount)
-{
-    DWORD protection[2];
-    VirtualProtect((void*)address, byteCount, PAGE_EXECUTE_READWRITE, &protection[0]);
-    memcpy((void*)address, data, byteCount);
-    VirtualProtect((void*)address, byteCount, protection[0], &protection[1]);
-}
 #include <stdlib.h>
-// Legacy allocation patches; native retains these allocations indefinitely.
-#define patch(a, b) _patch(a, b, sizeof(b))
-#define memadd(num, arr)                                                                                                                                                           \
-    dwAlloc += num;                                                                                                                                                                \
-    cBytes = (char*)&dwAlloc;                                                                                                                                                      \
-    for (int i = 0; i < 4; i++)                                                                                                                                                    \
-    arr[i] = cBytes[i]
-// 0x000a9d60
-void SetIPLs(int iIPLs, int iGtaVersion)
+// Writes over game code or data, whatever its page protection. Failures are ignored.
+// 0x000A9D10
+void GameWriteCode(DWORD address, const void *data, int size)
 {
-    DWORD dwAlloc = (DWORD)malloc((DWORD)iIPLs + 4);
-    if (dwAlloc)
+    DWORD protection[2];                                        // the original one, then the one we set (unused)
+
+    VirtualProtect((void *)address, size, PAGE_EXECUTE_READWRITE, &protection[0]);
+    memcpy((void *)address, data, size);
+    VirtualProtect((void *)address, size, protection[0], &protection[1]);
+}
+
+// A macro on purpose: an inline helper would leave a standalone copy, which the DLL does not have.
+#define STORE_BYTES(target, value) \
+    (target)[0] = LOBYTE(((WORD *)&(value))[0]); \
+    (target)[1] = HIBYTE(((WORD *)&(value))[0]); \
+    (target)[2] = LOBYTE(((WORD *)&(value))[1]); \
+    (target)[3] = HIBYTE(((WORD *)&(value))[1])
+
+// Moves the IPL table to a new block of the given size.
+// 0x000A9D60
+void GameRelocateIplTable(int tableSize, int gameVersion)
+{
+    BYTE address[4];
+    BYTE *table = (BYTE *)malloc(tableSize + 4);
+    if (table)
     {
-        memset((void*)dwAlloc, 0x0, (DWORD)iIPLs + 4);
-        char* cBytes = (char*)&dwAlloc;
-
-        BYTE bIPLs[] = {cBytes[0], cBytes[1], cBytes[2], cBytes[3]};
-
-        if (iGtaVersion == 1)
+        memset(table, 0, tableSize + 4);
+        STORE_BYTES(address, table);
+        if (gameVersion == 1)
         {
-            patch(0x1569777, bIPLs);
-            patch(0x15649FA, bIPLs);
-            patch(0x1561160, bIPLs);
+            GameWriteCode(0x1569777, address, 4);
+            GameWriteCode(0x15649FA, address, 4);
+            GameWriteCode(0x1561160, address, 4);
         }
         else
         {
-            patch(0x1569717, bIPLs);
-            patch(0x156495A, bIPLs);
-            patch(0x156115C, bIPLs);
+            GameWriteCode(0x1569717, address, 4);
+            GameWriteCode(0x156495A, address, 4);
+            GameWriteCode(0x156115C, address, 4);
         }
-        patch(0x40619B, bIPLs);
-        patch(0x405C3D, bIPLs);
+        GameWriteCode(0x40619B, address, 4);
+        GameWriteCode(0x405C3D, address, 4);
     }
 }
-// 0x000a9e70
-void SetTimedObjects(int iTimedObjects)
+
+// Moves the timed object records to a new block with room for recordCount of them.
+// 0x000A9E70
+void GameRelocateTimedObjects(int recordCount)
 {
-    DWORD dwAlloc = (DWORD)malloc((0x24 * (DWORD)iTimedObjects) + 4);
-    if (dwAlloc)
+    DWORD table = (DWORD)malloc(0x24 * (DWORD)recordCount + 4);
+    if (table)
     {
-        memset((LPVOID)dwAlloc, 0x00, (0x24 * (DWORD)iTimedObjects) + 4);
-        for (DWORD i = dwAlloc + 4; i < (dwAlloc + 4 + (0x24 * (DWORD)iTimedObjects)); i += 0x24)
+        memset((void *)table, 0, 0x24 * (DWORD)recordCount + 4);
+        // Every 36-byte record starts out empty: the low bytes of its vtable address, and -1 for its two indices.
+        for (DWORD record = table + 4; record < table + 4 + 0x24 * (DWORD)recordCount; record += 0x24)
         {
-            *(BYTE*)i = 0xB0;
-            *(BYTE*)(i + 1) = 0xBC;
-            *(BYTE*)(i + 2) = 0x85;
-            *(BYTE*)(i + 10) = 0xFF;
-            *(BYTE*)(i + 11) = 0xFF;
-            *(BYTE*)(i + 34) = 0xFF;
-            *(BYTE*)(i + 35) = 0xFF;
+            *(BYTE *)record = 0xB0;
+            *(BYTE *)(record + 1) = 0xBC;
+            *(BYTE *)(record + 2) = 0x85;
+            *(BYTE *)(record + 10) = 0xFF;
+            *(BYTE *)(record + 11) = 0xFF;
+            *(BYTE *)(record + 34) = 0xFF;
+            *(BYTE *)(record + 35) = 0xFF;
         }
-        char* cBytes = (char*)&dwAlloc;
-        BYTE bTimedObjects[] = {cBytes[0], cBytes[1], cBytes[2], cBytes[3]};
-        patch(0x4C66B1, bTimedObjects);
-        patch(0x4C66C2, bTimedObjects);
-        patch(0x84BC51, bTimedObjects);
-        patch(0x856261, bTimedObjects);
-        patch(0x4C683B, bTimedObjects);
-        memadd(4, bTimedObjects);
-        patch(0x4C6464, bTimedObjects);
-        patch(0x4C66BD, bTimedObjects);
-        cBytes = (char*)&iTimedObjects;
-        BYTE pushTimedObjects[] = {0x68, cBytes[0], cBytes[1], cBytes[2], cBytes[3]};
-        patch(0x4C58A5, pushTimedObjects);
+        char *bytes = (char *)&table;
+        BYTE address[] = { bytes[0], bytes[1], bytes[2], bytes[3] };
+        GameWriteCode(0x4C66B1, address, sizeof(address));
+        GameWriteCode(0x4C66C2, address, sizeof(address));
+        GameWriteCode(0x84BC51, address, sizeof(address));
+        GameWriteCode(0x856261, address, sizeof(address));
+        GameWriteCode(0x4C683B, address, sizeof(address));
+
+        // The records themselves start after the 4-byte count.
+        table += 4;
+        bytes = (char *)&table;
+        for (int i = 0; i < 4; i++)
+            address[i] = bytes[i];
+        GameWriteCode(0x4C6464, address, sizeof(address));
+        GameWriteCode(0x4C66BD, address, sizeof(address));
+
+        bytes = (char *)&recordCount;
+        BYTE pushCount[] = { 0x68, bytes[0], bytes[1], bytes[2], bytes[3] };
+        GameWriteCode(0x4C58A5, pushCount, sizeof(pushCount));
     }
 }
-#undef patch
-#undef memadd
 // 0x000aa0d0
 void GamePatchCount44(DWORD count)
 {

@@ -262,7 +262,7 @@ void Commands::SavePosition(char* params)
     }
     else
     {
-        GtaPed* gtaPed = (GtaPed*)ped->GetGtaActor();
+        GtaPed* gtaPed = (GtaPed*)ped->GetGamePed();
         Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
         CMatrix* matrix = gtaPed->matrix;
         fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->position.x, matrix->position.y,
@@ -296,7 +296,7 @@ void Commands::SavePositionOnly(char* params)
     }
     else
     {
-        GtaPed* gtaPed = (GtaPed*)ped->GetGtaActor();
+        GtaPed* gtaPed = (GtaPed*)ped->GetGamePed();
         Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
         char path[260];
         sprintf(path, "%s\\rawpositions.txt", ClientGetDataDirectory());

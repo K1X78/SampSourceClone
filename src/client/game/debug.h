@@ -2,8 +2,7 @@
 #define SAMP_GAME_DEBUG_H
 #include <stdio.h>
 #include <windows.h>
-// Names follow the 0.2x task helper family; DL name lookup is disabled natively.
-// The unused task parameter follows that reference; DL consumes no argument.
+// Always returns the same text: samp.dll has the task name lookup switched off and ignores the task.
 const char* GameGetTaskName(void* task);
 extern const char g_taskNoneName[5];
 DWORD GameGetTaskType(void* task);

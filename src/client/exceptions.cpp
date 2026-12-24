@@ -7,8 +7,8 @@
 #undef MODULEENTRY32
 #undef Module32First
 #undef Module32Next
-#include "httpclient.h"
-#include "runutil.h"
+#include "http.h"
+#include "text_util.h"
 #include <stdio.h>
 #include <string.h>
 #include "NetworkTypes.h"
@@ -137,13 +137,13 @@ void ClientConstructCrashText(BOOL includeModules)
 // 0x00060260
 void ClientSendCrashReport()
 {
-    CHttpClient http;
+    HttpClient http;
     char url[256], encoded[16384];
     ClientConstructCrashText(TRUE);
     strcpy(encoded, "data=");
-    Util_Base64Encode(g_clientCrashText, encoded + 5);
+    encodeBase64(g_clientCrashText, encoded + 5);
     sprintf(url, "team.sa-mp.com/report_037.php?addr=0x%X&gta=sa", g_clientExceptionContext->Eip);
-    http.ProcessURL(HTTP_POST, url, encoded, "www.sa-mp.com");
+    http.request(HttpPost, url, encoded, "www.sa-mp.com");
 }
 
 // 0x00060330

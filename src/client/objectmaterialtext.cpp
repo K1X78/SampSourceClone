@@ -1,5 +1,5 @@
 #include "objectmaterialtext.h"
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "chatwindow.h"
 #include "d3dhook/ID3DXFontHook.h"
 #include "game/entity.h"

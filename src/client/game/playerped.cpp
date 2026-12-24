@@ -1822,8 +1822,8 @@ void CPed::ProcessDrunk()
                                 delta = -0.015f;
                         }
                     }
-                    if (FloatOffset(vehicle->moveSpeed.x, 0.0f) > g_pedDrunkSpeedThreshold ||
-                        FloatOffset(vehicle->moveSpeed.y, 0.0f) > g_pedDrunkSpeedThreshold)
+                    if (GameAbsoluteDifference(vehicle->moveSpeed.x, 0.0f) > g_pedDrunkSpeedThreshold ||
+                        GameAbsoluteDifference(vehicle->moveSpeed.y, 0.0f) > g_pedDrunkSpeedThreshold)
                         vehicle->turnSpeed.z += delta;
                     g_pedDrunkVehicleTick = GetTickCount();
                 }

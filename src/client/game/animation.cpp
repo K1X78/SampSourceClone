@@ -1,5 +1,5 @@
 #include "game/animation.h"
-#include "runutil.h"
+#include "text_util.h"
 #include <stdio.h>
 #include <string.h>
 #include "NetworkTypes.h"
@@ -20,7 +20,7 @@ WORD GameFindAnimation(const char* library, const char* name)
         return 0xffff;
     char combined[40];
     sprintf(combined, "%s:%s", library, name);
-    Util_strupr(combined);
+    upperText(combined);
     for (; i != 1812; i++)
         if (!strcmp(combined, g_animationNames[i]))
             return (WORD)(i + 1);

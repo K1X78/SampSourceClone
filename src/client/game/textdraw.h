@@ -4,7 +4,7 @@
 #include <windows.h>
 #pragma pack(push, 1)
 // Packed native transmit record; fields are transferred as raw bits by the constructor.
-// DL places flags first, unlike the 0.2x record. No standalone native constructor.
+// The flags byte comes first. samp.dll has no constructor for this record.
 struct TextDrawTransmit
 {
     union
@@ -29,7 +29,7 @@ struct TextDrawTransmit
     };
 };
 // Native format/preview block cleared as 91 bytes by the constructor.
-// Unknown bytes remain explicit; the 0.2x layout is not used as a DL offset map.
+// Bytes with no known use keep an unknownNN name, where NN is their offset.
 struct TextDrawData
 {
     float letterWidth, letterHeight;

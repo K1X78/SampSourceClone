@@ -1,6 +1,6 @@
 #include "net/netgame.h"
 #include "main.h"
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "filechecks.h"
 #include "game/camera.h"
 #include "game/playerped.h"
@@ -50,10 +50,10 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     BYTE result[20];
     memcpy(result, digest, 20);
     g_pGame->GetPlayerPed()->GetDistanceToCamera();
-    DWORD index = g_pArchive->GetFileIndex((DWORD)0xbaddea6b);
+    DWORD index = g_pArchive->findEntryByHash((DWORD)0xbaddea6b);
     if (index != 0xffffffff)
     {
-        BYTE* data = g_pArchive->GetFileData(index);
+        BYTE* data = g_pArchive->getEntryData(index);
         // Each byte is mixed with all 100 archive bytes and its group's key.
         int k;
         for (k = 0; k != 5; ++k)

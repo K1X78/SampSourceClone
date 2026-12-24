@@ -1,5 +1,5 @@
 #include "spawnscreen.h"
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "chatwindow.h"
 #include "d3dhook/ID3DXFontHook.h"
 #include "game/entity.h"
@@ -47,11 +47,11 @@ void CSpawnScreen::OnResetDevice()
     {
         if (texture)
             texture->Release();
-        DWORD index = g_pArchive->GetFileIndex(0xbaddea6b);
+        DWORD index = g_pArchive->findEntryByHash(0xbaddea6b);
         if (index != 0xffffffff)
         {
-            BYTE* data = g_pArchive->GetFileData(index);
-            DWORD size = g_pArchive->GetFileSize(index);
+            BYTE* data = g_pArchive->getEntryData(index);
+            DWORD size = g_pArchive->getEntrySize(index);
             D3DXCreateTextureFromFileInMemory(device, data, size, &texture);
         }
         for (int i = 0; i < 2; i++)

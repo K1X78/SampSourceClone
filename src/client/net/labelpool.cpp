@@ -9,7 +9,7 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
-#include "runutil.h"
+#include "text_util.h"
 #include <DXUTgui.h>
 #include <stdlib.h>
 // Native label text uses the CRT calloc/free entries.

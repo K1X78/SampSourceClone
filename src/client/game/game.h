@@ -30,7 +30,7 @@ public:
     // GTA SA VA: 0x00c17044; raw screen-width global, without a device query.
     // 0x000607b0
     int GetScreenWidth() { return *(int*)0xc17044; }
-    // GTA SA VA: 0x00c17048; same raw signed screen metric as the 0.2x wrapper.
+    // GTA SA VA: 0x00c17048; raw screen-height global.
     // 0x00065ee0
     int GetScreenHeight() { return *(int*)0xc17048; }
     // GTA SA VA: 0x00859524; returns the raw HUD vertical scale in ST0.

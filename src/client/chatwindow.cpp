@@ -1,9 +1,8 @@
 #include "main.h"
-// Reconstructed from 0.3.DL-R1 machine code; 0.2x is structural context only.
-// Build with the pinned VC++ 2003 flags. See analysis/chat-build-v51-O2-Ob2.json.
+// The chat window: message history, scrolling and drawing.
 #include "chatwindow.h"
 #include "cmdwindow.h"
-#include "runutil.h"
+#include "text_util.h"
 #include <DXUT.h>
 #include <DXUTgui.h>
 #include <DXUTmisc.h>

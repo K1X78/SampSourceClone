@@ -16,7 +16,7 @@ set(SAMP_CLIENT_NET_SOURCES
     net/actorpool.cpp
     events.cpp
     net/gangzonepool.cpp
-    httpclient.cpp
+    http.cpp
     net/localplayer.cpp
     net/menupool.cpp
     net/netgame.cpp
@@ -30,7 +30,7 @@ set(SAMP_CLIENT_POOL_SOURCES
 )
 set(SAMP_CLIENT_SCRIPT_SOURCES
     net/remoteplayer.cpp
-    runutil.cpp
+    text_util.cpp
     net/scriptrpc.cpp
     net/textdrawpool.cpp
     net/vehiclepool.cpp
@@ -38,21 +38,20 @@ set(SAMP_CLIENT_SCRIPT_SOURCES
 set(SAMP_CLIENT_UI_SOURCES
     net/netauth.cpp
     exceptions.cpp
-    filesystem.cpp
+    crypto/container.cpp
     netstats.cpp
     subclass.cpp
     filehooks.cpp
     md5.cpp
     filechecks.cpp
     archivesha1.cpp
-    archive_hash.cpp
-    ArchiveFS.cpp
-    CryptoContext.cpp
-    CryptoFns.cpp
-    Hasher.cpp
-    KeyPair.cpp
-    Signer.cpp
-    TinyEncrypt.cpp
+    archive/archive.cpp
+    crypto/context.cpp
+    crypto/imports.cpp
+    crypto/hash.cpp
+    crypto/publickey.cpp
+    crypto/signature.cpp
+    crypto/cipher.cpp
     config.cpp
     audiostream.cpp
     chatbubble.cpp
@@ -67,6 +66,7 @@ set(SAMP_CLIENT_UI_SOURCES
     licenseplate.cpp
     objectselection.cpp
     playertags.cpp
+    nametag3d.cpp
     scoreboard.cpp
     dialog.cpp
     objectmaterialtext.cpp
@@ -257,7 +257,7 @@ samp_vc71_precompile(samp_client_pch dxstdafx.h FORCED ${_pch_sources})
 # per object by comparison with the official functions.
 set_property(SOURCE
     audiostream.cpp config.cpp d3dhook/screenshot.cpp d3dhook/IDirect3DDevice9Hook.cpp dialog.cpp dllmain.cpp downloadwindow.cpp
-    deathwindow.cpp filechecks.cpp archivesha1.cpp filehooks.cpp gui.cpp KeyPair.cpp licenseplate.cpp menu.cpp
+    deathwindow.cpp filechecks.cpp archivesha1.cpp filehooks.cpp gui.cpp licenseplate.cpp menu.cpp
     objectedit.cpp objectmaterialtext.cpp
     anticheat.cpp fontrender.cpp game/animation.cpp net/textdrawpool.cpp
     game/actor.cpp game/building_removal.cpp game/custommodels.cpp
