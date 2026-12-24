@@ -390,7 +390,7 @@ CPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWO
     if (!slot)
         return 0;
     CPed* ped = new CPed(slot, model, x, y, z, rotation);
-    if (ped && ped->GetGtaActor())
+    if (ped && ped->GetGamePed())
     {
         g_gameUsedPlayerSlots[slot] = 1;
         if (playerFlag)
@@ -1193,22 +1193,28 @@ DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
 // 0x000a1370
 IDirect3DDevice9* CGame::GetDevice()
 {
-    // Legacy 0.2x source matches this native body; both RenderWare calls take no stack arguments.
+    // The game function that returns its Direct3D device sits at a different address in each game version.
     IDirect3DDevice9* device = 0;
     if (g_gameVersion == 1)
     {
         // clang-format off
-        __asm mov edx,0x7f9d50
-        __asm call edx
-        __asm mov device,eax
+        __asm
+        {
+            mov edx, 0x7F9D50
+            call edx
+            mov device, eax
+        }
         // clang-format on
     }
     else if (g_gameVersion == 2)
     {
         // clang-format off
-        __asm mov edx,0x7f9d90
-        __asm call edx
-        __asm mov device,eax
+        __asm
+        {
+            mov edx, 0x7F9D90
+            call edx
+            mov device, eax
+        }
         // clang-format on
     }
     return device;

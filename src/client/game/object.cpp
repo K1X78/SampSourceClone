@@ -1031,7 +1031,7 @@ void CObject::Process(float elapsedSeconds)
     speed.x *= 0.02f;
     speed.y *= 0.02f;
     speed.z *= 0.02f;
-    if (FloatOffset(clockDistance, travelled) > 0.1f)
+    if (GameAbsoluteDifference(clockDistance, travelled) > 0.1f)
     {
         if (clockDistance > travelled)
         {

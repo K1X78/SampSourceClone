@@ -1,7 +1,7 @@
 // SA-MP font orchestration; COM/D3DX implementations remain external.
 #include "fontrender.h"
 #include "cmdwindow.h"
-#include "runutil.h"
+#include "text_util.h"
 #include <DXUTgui.h>
 #include <string.h>
 #define RELEASE_FONT(p)                                                                                                                                                            \

@@ -3,7 +3,7 @@
 #include "game/util.h"
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "game/custommodels.h"
-#include "runutil.h"
+#include "text_util.h"
 #include "NetworkTypes.h"
 // The texture-slot helpers are compiled with CTextDraw in textdraw.cpp, as in
 // samp.dll, where calls to them keep caller-saved registers live. This unit

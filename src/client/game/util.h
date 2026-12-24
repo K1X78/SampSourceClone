@@ -18,7 +18,7 @@ extern const float g_objectScaleLowerBound;
 float __cdecl GameNormalizeAngle(float angle);
 // Output may alias the matrix or input; native stores each component before reading the next.
 void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delta);
-float FloatOffset(float first, float second);
+float GameAbsoluteDifference(float first, float second);
 // Descriptive native helper; preserves repeated input reads when output aliases it.
 CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
 extern const double g_aimVectorHalfPi;

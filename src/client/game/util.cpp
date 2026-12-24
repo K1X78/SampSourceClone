@@ -1230,13 +1230,13 @@ float GameSubtractFloats(float first, float second)
     return first - second;
 }
 
-// Native 0.2x name retained; result stays extended in x87 ST0.
+// How far apart two values are.
 // 0x000b48b0
-float FloatOffset(float first, float second)
+float GameAbsoluteDifference(float a, float b)
 {
-    if (first >= second)
-        return first - second;
-    return second - first;
+    if (a >= b)
+        return a - b;
+    return b - a;
 }
 
 // 0x000b48e0

@@ -8,7 +8,7 @@
 #include "RakNetworkFactory.h"
 #include "SocketLayer.h"
 #include "anticheat.h"
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "chatwindow.h"
 #include "config.h"
 #include "filechecks.h"

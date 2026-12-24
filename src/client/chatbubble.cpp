@@ -37,7 +37,7 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
         return;
     DWORD converted = (color >> 8) | 0xff000000;
     strcpy(entries[player].text, text);
-    entries[player].rows = FormatChatBubbleText(entries[player].text, 36, 12);
+    entries[player].rows = wrapText(entries[player].text, 36, 12);
     entries[player].color = converted;
     entries[player].drawDistance = drawDistance;
     entries[player].lifespan = (DWORD)lifespan;

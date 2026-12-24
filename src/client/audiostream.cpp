@@ -331,7 +331,7 @@ void CAudioStream::Update3D()
     }
     else
     {
-        AudioStreamBackend* backend = (AudioStreamBackend*)ped->GetGtaActor();
+        AudioStreamBackend* backend = (AudioStreamBackend*)ped->GetGamePed();
         velocity.x = backend->moveSpeed.x;
         velocity.y = backend->moveSpeed.y;
         velocity.z = backend->moveSpeed.z;

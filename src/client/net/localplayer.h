@@ -4,7 +4,7 @@
 #include "game/scripting.h"
 #include <stddef.h>
 #include <windows.h>
-// Native synchronization records shared by senders and receivers, as in 0.2x.
+// Native synchronization records shared by senders and receivers.
 // Plain packed storage; no standalone native constructors are established.
 #pragma pack(push, 1)
 struct LocalOnfootSyncData

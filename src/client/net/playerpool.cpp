@@ -109,7 +109,7 @@ WORD CPlayerPool::Find(void* ped)
         {
             // Native dereferences the remote player even for inconsistent records.
             CPed* wrapper = GetPlayer(player)->GetPed();
-            if (wrapper && wrapper->GetGtaActor() && ped == wrapper->GetGtaActor())
+            if (wrapper && wrapper->GetGamePed() && ped == wrapper->GetGamePed())
                 return GetPlayer(player)->GetId();
         }
     }

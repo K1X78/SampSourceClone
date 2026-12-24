@@ -1,4 +1,4 @@
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "filehooks.h"
 #include "game/hooks.h"
 #include "main.h"
@@ -9,7 +9,7 @@
 __declspec(selectany) HMODULE g_clientModule;
 
 // 0x002ac9d4
-__declspec(selectany) CArchiveFS* g_pArchive;
+__declspec(selectany) SignedArchive* g_pArchive;
 
 // 0x0014fda4
 __declspec(selectany) DWORD g_clientStartupMarker;

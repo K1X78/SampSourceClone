@@ -1086,8 +1086,8 @@ void CLocalPlayer::SendOnfootData()
     data.position = matrix.position;
     GameQuaternionFromMatrixComponents(&matrix, &data.rotation);
     GameQuaternionNormalize(&data.rotation);
-    if (FloatOffset(data.rotation.w, m_state.onfoot.rotation.w) < g_localQuaternionSyncThreshold && FloatOffset(data.rotation.x, m_state.onfoot.rotation.x) < g_localQuaternionSyncThreshold &&
-        FloatOffset(data.rotation.y, m_state.onfoot.rotation.y) < g_localQuaternionSyncThreshold && FloatOffset(data.rotation.z, m_state.onfoot.rotation.z) < g_localQuaternionSyncThreshold)
+    if (GameAbsoluteDifference(data.rotation.w, m_state.onfoot.rotation.w) < g_localQuaternionSyncThreshold && GameAbsoluteDifference(data.rotation.x, m_state.onfoot.rotation.x) < g_localQuaternionSyncThreshold &&
+        GameAbsoluteDifference(data.rotation.y, m_state.onfoot.rotation.y) < g_localQuaternionSyncThreshold && GameAbsoluteDifference(data.rotation.z, m_state.onfoot.rotation.z) < g_localQuaternionSyncThreshold)
     {
         data.rotation.w = m_state.onfoot.rotation.w;
         data.rotation.x = m_state.onfoot.rotation.x;
@@ -1815,7 +1815,7 @@ void CLocalPlayer::SendIncarData()
     GameQuaternionFromMatrixComponents(&matrix, &rotation);
     GameQuaternionNormalize(&rotation);
     data.rotation = rotation;
-    if (FloatOffset(data.rotation.w, m_state.incar.rotation.w) < 0.00001f && FloatOffset(data.rotation.x, m_state.incar.rotation.x) < 0.00001f && FloatOffset(data.rotation.y, m_state.incar.rotation.y) < 0.00001f && FloatOffset(data.rotation.z, m_state.incar.rotation.z) < 0.00001f)
+    if (GameAbsoluteDifference(data.rotation.w, m_state.incar.rotation.w) < 0.00001f && GameAbsoluteDifference(data.rotation.x, m_state.incar.rotation.x) < 0.00001f && GameAbsoluteDifference(data.rotation.y, m_state.incar.rotation.y) < 0.00001f && GameAbsoluteDifference(data.rotation.z, m_state.incar.rotation.z) < 0.00001f)
         data.rotation = m_state.incar.rotation;
     data.position = matrix.position;
     data.speed = speed;

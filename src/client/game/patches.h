@@ -52,12 +52,10 @@ extern DWORD g_gameScanSecondSites[11];
 extern DWORD g_gamePedReferenceSites[4];
 extern BYTE g_gameDefaultModelFlags[1024];
 
-void _patch(DWORD address, BYTE* data, int byteCount);
-
-// Legacy entry: patches the raw IPL allocation pointer at native GTA sites.
-void SetIPLs(int iIPLs, int iGtaVersion);
-// Native36-byte records; allocation, initialization and pointer/count patches.
-void SetTimedObjects(int iTimedObjects);
+// Limit adjusters: they move fixed tables of the game to larger blocks and patch the code that uses them.
+void GameWriteCode(DWORD address, const void* data, int size);
+void GameRelocateIplTable(int tableSize, int gameVersion);
+void GameRelocateTimedObjects(int recordCount);
 
 // Mutable native operand address table; seven entries.
 extern DWORD g_gameCount44OperandSites[7];

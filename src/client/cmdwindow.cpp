@@ -1,7 +1,7 @@
 #include "cmdwindow.h"
 #include "main.h"
 #include "net/netgame.h"
-#include "runutil.h"
+#include "text_util.h"
 #include <DXUTgui.h>
 
 #include "chatwindow.h"

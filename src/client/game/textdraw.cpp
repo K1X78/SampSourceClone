@@ -7,7 +7,7 @@
 #include "game/model_preview.h"
 #include "game/util.h"
 #include "main.h"
-#include "runutil.h"
+#include "text_util.h"
 DWORD GameTxdLoad(int index, const char* path);
 int GameTxdAdd(const char* name);
 // 0x002a9400

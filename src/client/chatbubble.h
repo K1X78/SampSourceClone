@@ -26,7 +26,7 @@ typedef char ChatBubbleEntryExtent[(sizeof(ChatBubbleEntry) == 280) ? 1 : -1];
 typedef char ChatBubbleCreatedOffset[(offsetof(ChatBubbleEntry, created) == 0x104) ? 1 : -1];
 typedef char ChatBubbleExtent[(sizeof(CChatBubble) == 0x44a20) ? 1 : -1];
 // Mutates the caller buffer; valid length<=512 does not bound resulting length.
-int FormatChatBubbleText(char* text, int width, int tolerance);
+int wrapText(char* text, int width, int tolerance);
 extern const float g_chatBubbleLineDistanceScale;
 extern const float g_chatBubbleDistanceBase;
 extern const float g_chatBubbleHeightLift;

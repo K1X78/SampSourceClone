@@ -8,7 +8,7 @@
 
 namespace samp::client {
 
-// Compatibility wrapper around the existing CArchiveFS owners in ArchiveFS.cpp.
+// Compatibility wrapper around the existing SignedArchive code in archive/archive.cpp.
 class DlArchive {
 public:
     bool load(const std::filesystem::path& path);

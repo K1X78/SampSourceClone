@@ -19,7 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "filehooks.h"
 #include <process.h>
 #include "game/custommodels.h"
@@ -58,7 +58,7 @@
 #include "game/quaternion.h"
 #include <GetTime.h>
 #include "fontrender.h"
-#include "runutil.h"
+#include "text_util.h"
 // Client runtime globals, initialization and frame coordination.
 // 0x002aca3c
 __declspec(selectany) CGame* g_pGame = 0;
@@ -724,8 +724,8 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
                 --end;
             memcpy(archivePath + end + 1, "samp.saa", 9);
             // Native computes archivePath but opens the relative name below.
-            g_pArchive = new CArchiveFS;
-            if (!g_pArchive->Load("samp.saa"))
+            g_pArchive = new SignedArchive;
+            if (!g_pArchive->open("samp.saa"))
             {
                 // clang-format off
                 __asm { int 3 }

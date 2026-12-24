@@ -1,6 +1,6 @@
 #include "filehooks.h"
 #include <detours.h>
-#include "ArchiveFS.h"
+#include "archive/archive.h"
 #include "filechecks.h"
 #include "md5.h"
 #include "main.h"
@@ -79,10 +79,10 @@ BOOL ArchiveIsIdeOrIplExtension(const char* extension)
 // 0x000623d0
 void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
 {
-    DWORD index = g_pArchive->GetFileIndex((DWORD)0xa848b69a);
+    DWORD index = g_pArchive->findEntryByHash((DWORD)0xa848b69a);
     if (index == 0xffffffff)
         return;
-    BYTE* data = g_pArchive->GetFileData(index);
+    BYTE* data = g_pArchive->getEntryData(index);
     BYTE count = *data++;
     BYTE node = 0;
     BYTE* record;
@@ -174,8 +174,8 @@ HANDLE ArchiveCreateRecord(DWORD index)
     g_archiveOpenRecords[slot].handle = (HANDLE)g_archiveNextHandle;
     g_archiveNextHandle += 2;
     g_archiveOpenRecords[slot].position = 0;
-    g_archiveOpenRecords[slot].size = g_pArchive->GetFileSize(index);
-    g_archiveOpenRecords[slot].start = g_pArchive->GetFileData(index);
+    g_archiveOpenRecords[slot].size = g_pArchive->getEntrySize(index);
+    g_archiveOpenRecords[slot].start = g_pArchive->getEntryData(index);
     g_archiveOpenRecords[slot].current = g_archiveOpenRecords[slot].start;
     return g_archiveOpenRecords[slot].handle;
 }
@@ -362,7 +362,7 @@ void ArchivePublishNameDigest(const DWORD* digest)
 // 0x00062b50
 HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile)
 {
-    DWORD index = g_pArchive->GetFileIndex(ArchiveFileNameOnly((char*)name));
+    DWORD index = g_pArchive->findEntry(ArchiveFileNameOnly((char*)name));
     if (index != 0xffffffff)
     {
         HANDLE handle = ArchiveCreateRecord(index);
