@@ -1,6 +1,7 @@
 @echo off
 rem build.bat - builds samp.dll (SA-MP 0.3.DL client) byte for byte identical to the official file
-rem and checks its SHA-256.
+rem and checks its SHA-256. The compiler and SDK files are checked before the build, and when
+rem samp.dll is not identical it says what differs and why (tools\parity\check.py).
 rem
 rem Needs on Windows: CMake 3.25 or newer, Ninja and Python 3. Visual Studio 2022 ships CMake and
 rem Ninja ("C++ CMake tools for Windows"); they are found through vswhere when not on PATH.
@@ -13,10 +14,17 @@ cd /d "%~dp0"
 
 set "EXPECTED=bccdb297464bd382625635be25585df07a8fa6668bc0015650708e3eb4ffcd4b"
 set "BUILD=build\vc71-cmake"
+set "SDK=10.0.26100.0"
 
 if not exist "toolchains\vs2003\bin\cl.exe" (echo Visual C++ .NET 2003 was not found in toolchains\vs2003. See README.md, "Requirements". & exit /b 1)
 if not exist "toolchains\dxsdk-apr2005\Include\d3dx9.h" (echo The DirectX SDK April 2005 was not found in toolchains\dxsdk-apr2005. See README.md, "Requirements". & exit /b 1)
 if not exist "toolchains\dxsdk-apr2005\Lib\x86\dxguid.lib" (echo The DirectX SDK April 2005 was not found in toolchains\dxsdk-apr2005. See README.md, "Requirements". & exit /b 1)
+
+set "SDK_OK="
+if exist "%ProgramFiles(x86)%\Windows Kits\10\Include\%SDK%\um\windows.h" set "SDK_OK=1"
+if exist "toolchains\winsdk\Include\%SDK%\um\windows.h" set "SDK_OK=1"
+if exist "toolchains\winsdk\Include\%SDK%\um\windows.h" if not exist "toolchains\winsdk\bin\%SDK%\x86\rc.exe" (echo rc.exe was not found in toolchains\winsdk\bin\%SDK%\x86. See README.md, "Requirements". & exit /b 1)
+if not defined SDK_OK call :warn_sdk
 
 where cmake >nul 2>nul || call :find_vs_tools
 where ninja >nul 2>nul || call :find_vs_tools
@@ -33,6 +41,9 @@ for /f "delims=" %%n in ('where ninja') do if not defined NINJA set "NINJA=%%n"
 
 echo === Configuring
 cmake -S . -B "%BUILD%" -G Ninja --toolchain cmake\vc71-toolchain.cmake -DCMAKE_BUILD_TYPE=Release -DSAMP_PARITY_FILL=ON "-DCMAKE_MAKE_PROGRAM=%NINJA%" || goto :fail
+
+echo === Checking the compiler and SDK files
+%PY% -I tools\parity\check.py tools "%BUILD%" || goto :fail
 
 echo === Building samp.dll
 cmake --build "%BUILD%" --target samp_client_dll || goto :fail
@@ -54,7 +65,19 @@ if /i "%HASH%"=="%EXPECTED%" (
     exit /b 0
 )
 echo MISMATCH: dist\samp.dll differs from the official samp.dll.
+echo.
+%PY% -I tools\parity\check.py dll "%BUILD%" > dist\mismatch.txt
+type dist\mismatch.txt
+echo.
+echo This report is saved in dist\mismatch.txt.
 exit /b 2
+
+:warn_sdk
+echo WARNING: Windows SDK %SDK% was not found.
+echo The build will use the newest Windows SDK installed, and samp.dll may not match the official file.
+echo See README.md, "Requirements".
+echo.
+exit /b 0
 
 :find_vs_tools
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"

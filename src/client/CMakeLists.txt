@@ -273,9 +273,9 @@ set_property(SOURCE
 # The import libraries of the DLLs samp.dll imports from, with the functions it
 # takes from each one (third_party/ports/vc71/lib).
 # In the order of samp.dll's import directory, which follows the order of the
-# import libraries on the link line (kernel32 and bass are placed below).
+# import libraries on the link line (bass is placed below).
 set(_samp_import_defs)
-foreach(_name user32 comctl32 advapi32 gdi32 wsock32 winmm psapi ws2_32 crypt32 shell32 dsound)
+foreach(_name user32 comctl32 advapi32 kernel32 gdi32 wsock32 winmm psapi ws2_32 crypt32 shell32 dsound)
     list(APPEND _samp_import_defs "${_samp_root}/third_party/ports/vc71/lib/${_name}.def")
 endforeach()
 set(_samp_import_libs)
@@ -323,7 +323,7 @@ endforeach()
 target_link_libraries(samp_client_dll PRIVATE
     "${_samp_dxsdk_dir}/Lib/x86/d3dx9.lib"
     samp_import_user32 samp_import_comctl32 samp_import_advapi32
-    kernel32.lib
+    samp_import_kernel32
     samp_import_gdi32 samp_import_wsock32 samp_import_winmm samp_import_psapi
     "${_samp_root}/third_party/bass/bass.lib"
     # (dxguid's GUIDs precede curl's data in .rdata)
@@ -371,7 +371,7 @@ set_target_properties(samp_client_dll PROPERTIES
 # The parity build takes samp.dll's link-time header fields (time stamp, PDB
 # GUID, Rich header, checksum) from tools/parity/stamp.py, before the deploy.
 if(SAMP_PARITY_FILL)
-    find_package(Python3 COMPONENTS Interpreter QUIET)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         # samp.order places the local statics of the scroll bar and the frame timer.
         add_custom_command(TARGET samp_client_dll PRE_LINK

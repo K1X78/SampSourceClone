@@ -28,10 +28,15 @@ if(NOT EXISTS "${SAMP_VC71_DIR}/bin/cl.exe")
     message(FATAL_ERROR "Set SAMP_VC71_DIR to Visual C++ .NET 2003's Vc7 folder.")
 endif()
 
-# The Windows SDK headers the repository carries (10.0.26100.0), else the
-# newest installed Windows 10/11 SDK, for windows.h and the other headers.
+# The Windows SDK 10.0.26100.0 headers, from toolchains/winsdk or installed, for
+# windows.h and the other headers. Another version can change samp.dll's bytes;
+# without this one the newest installed Windows 10/11 SDK is used.
 if(NOT SAMP_WINSDK_INCLUDE AND EXISTS "${_samp_toolchains}/winsdk/Include/10.0.26100.0/um/windows.h")
     get_filename_component(_samp_sdk "${_samp_toolchains}/winsdk/Include/10.0.26100.0" ABSOLUTE)
+    set(SAMP_WINSDK_INCLUDE "${_samp_sdk}" CACHE PATH "Windows SDK Include/<version> directory")
+endif()
+set(_samp_sdk "C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0")
+if(NOT SAMP_WINSDK_INCLUDE AND EXISTS "${_samp_sdk}/um/windows.h")
     set(SAMP_WINSDK_INCLUDE "${_samp_sdk}" CACHE PATH "Windows SDK Include/<version> directory")
 endif()
 if(NOT SAMP_WINSDK_INCLUDE)
@@ -68,9 +73,12 @@ endforeach()
 set(CMAKE_BUILD_TYPE Release CACHE STRING "")
 set(CMAKE_C_FLAGS_INIT "/D_MBCS")
 set(CMAKE_CXX_FLAGS_INIT "/D_MBCS")
-# Only kernel32 of the toolkit; the other import libraries are generated.
-set(CMAKE_C_STANDARD_LIBRARIES "kernel32.lib" CACHE STRING "")
-set(CMAKE_CXX_STANDARD_LIBRARIES "kernel32.lib" CACHE STRING "")
+# No kernel32.lib: its import hints end up in samp.dll and every copy has its
+# own, so it is generated like the other import libraries. CMake's compiler
+# test then has nothing to link an .exe with and builds a static library.
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CMAKE_C_STANDARD_LIBRARIES "" CACHE STRING "")
+set(CMAKE_CXX_STANDARD_LIBRARIES "" CACHE STRING "")
 set(CMAKE_C_FLAGS_RELEASE_INIT "/O2 /Oi /Ot /DNDEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE_INIT "/O2 /Oi /Ot /DNDEBUG")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
