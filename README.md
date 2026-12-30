@@ -34,14 +34,14 @@ The compiler and SDKs are not included. Get your own copies and put them in a
 |---|---|
 | `toolchains\vs2003` | Visual C++ .NET 2003 (13.10.3077): the `Vc7` folder's `bin`, `include` and `lib`. `bin` needs `cl.exe`, `c1.dll`, `c1xx.dll`, `c2.dll`, `link.exe`, `lib.exe`, `cvtres.exe`, `mspdb71.dll`, `msobj71.dll`, `msvcr71.dll` and `msvcp71.dll` |
 | `toolchains\dxsdk-apr2005` | DirectX SDK (April 2005), the version samp.dll uses (`d3dx9_25.dll`): its `Include` and `Lib\x86` folders |
-| `toolchains\winsdk` | Windows SDK **10.0.26100.0**: its `Include\10.0.26100.0`, `Lib\10.0.26100.0\um\x86` and `bin\10.0.26100.0\x86` folders. Not needed if this version is installed on the PC |
+| `toolchains\winsdk` | Windows SDK **10.0.26100.8249**: its `Include\10.0.26100.0`, `Lib\10.0.26100.0\um\x86` and `bin\10.0.26100.0\x86` folders. Not needed if this version is installed on the PC |
 
 You also need CMake 3.25 or newer, Ninja and Python 3. Visual Studio 2022 with
 "C++ CMake tools for Windows" has CMake and Ninja, and `build.bat` finds them.
 
 ### Versions
 
-- **Windows SDK:** use 10.0.26100.0. Its headers are compiled into samp.dll, so
+- **Windows SDK:** use 10.0.26100.8249. Its headers are compiled into samp.dll, so
   another version can give a different file. If it's missing, `build.bat` prints a
   warning and uses the newest SDK installed.
 - **Compiler:** 13.10.3077 gives the identical file. The compiler, linker and
@@ -64,7 +64,7 @@ It writes `dist\samp.dll` and prints its SHA-256 next to the expected one; the
 last line says `OK` when the file is byte for byte the official samp.dll.
 
 The identical file has been built on macOS, with these same Windows tools running
-under Wine. `build.bat` on Windows with SDK 10.0.26100.0 is not confirmed yet.
+under Wine. `build.bat` on Windows with SDK 10.0.26100.8249 is not confirmed yet.
 
 ### If it says MISMATCH
 
